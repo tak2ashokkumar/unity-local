@@ -133,13 +133,12 @@ export class PduCrudComponent implements OnInit, OnDestroy {
     return cabinetType === CabinetType.SHARED ? CabinetType.SHARED : CabinetType.DEDICATED;
   }
 
-  getCabinets(cabinetType?: CabinetType) {
-    const selectedCabinetType = cabinetType ?? this.cabinetType;
+  getCabinets() {
     const requestId = ++this.cabinetsRequestId;
-    this.crudService.getCabinets(this.dcId, selectedCabinetType).pipe(takeUntil(this.ngUnsubscribe)).subscribe(res => {
+    this.crudService.getCabinets(this.dcId).pipe(takeUntil(this.ngUnsubscribe)).subscribe(res => {
       if (requestId === this.cabinetsRequestId) {
         this.cabinets = res;
-        if (selectedCabinetType === CabinetType.SHARED) {
+        if (this.cabinetType === CabinetType.SHARED) {
           this.setConnectedCabinetOptions(res);
         }
       }
@@ -228,7 +227,7 @@ export class PduCrudComponent implements OnInit, OnDestroy {
       this.pduForm = form;
       const cabinetType = this.pduForm.get('type').value as CabinetType;
       this.updateConnectedCabinetState(cabinetType);
-      this.getCabinets(cabinetType);
+      this.getCabinets();
       this.monitoringEnabled = this.pduForm.controls.snmp_community ? true : false;
       this.managementEnabled = this.pduForm.controls.backend_url ? true : false;
       this.backUpdata.backend_url = this.pduForm.controls.backend_url ? this.pduForm.controls.backend_url.value : '';
@@ -248,7 +247,7 @@ export class PduCrudComponent implements OnInit, OnDestroy {
       });
       this.pduForm.get('type').valueChanges.pipe(takeUntil(this.ngUnsubscribe)).subscribe((cabinetType: CabinetType) => {
         this.updateConnectedCabinetState(cabinetType);
-        this.getCabinets(cabinetType);
+        this.getCabinets();
       });
       this.pduForm.get('sockets').valueChanges.pipe(takeUntil(this.ngUnsubscribe)).subscribe(() => {
         this.crudService.setDerivedSize(this.pduForm, this.pduForm.get('pdu_type').value);

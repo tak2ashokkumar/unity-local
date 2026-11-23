@@ -32,7 +32,7 @@
                   <option [value]="'API'" *ngIf="isAPIOptionRequired">API</option>
                   <option [value]="'Agent'" *ngIf="isAgentOptionRequired">Agent</option>
                   <option [value]="'SNMP'" *ngIf="isSNMPOptionRequired">SNMP</option>
-                  <option [value]="'HTTP'" *ngIf="device?.isCluster">HTTP</option>
+                  <option [value]="'HTTP'" *ngIf="device?.isCluster && !isAPIOnly">HTTP</option>
                   <option [value]="'SSH'" *ngIf="isWmiSshOptionRequired && (platformType === 'Linux' || !platformType)">
                     SSH</option>
                   <option [value]="'WinRM'"

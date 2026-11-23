@@ -1,0 +1,51 @@
+<div class="card main-section-card" [attr.id]="'card-' + view.def.id">
+  <div class="card-header">
+    <span class="sec-title">
+      {{ view.def.title }}
+      <span class="source-note" [class.demo]="view.source === 'demo'">{{ view.sourceNote }}</span>
+    </span>
+    <div class="btn-group btn-group-sm mx-viewtoggle" role="group" [attr.aria-label]="view.def.title + ' view'">
+      <button type="button" class="btn btn-sm" [ngClass]="mode === 'table' ? 'btn-primary' : 'btn-outline-secondary'"
+        [attr.aria-pressed]="mode === 'table'" (click)="setMode('table')">Table View</button>
+      <button type="button" class="btn btn-sm" [ngClass]="mode === 'chart' ? 'btn-primary' : 'btn-outline-secondary'"
+        [attr.aria-pressed]="mode === 'chart'" (click)="setMode('chart')">Chart View</button>
+    </div>
+  </div>
+
+  <div class="card-body">
+    <div *ngIf="view.loading || view.error; else content" class="section-state">
+      <span *ngIf="view.loading"><i class="fas fa-circle-notch fa-spin mr-1"></i>Loading Cisco Viptela and Meraki devices...</span>
+      <span *ngIf="!view.loading && view.error" class="text-danger">
+        <i class="fas fa-exclamation-circle mr-1"></i>Unable to load Cisco Viptela and Meraki devices.</span>
+    </div>
+
+    <ng-template #content>
+      <div class="mx-stats mb-3">
+        <div class="mx-stat" *ngFor="let s of view.stats; trackBy: trackByLabel">
+          <div class="mx-stat-lbl">{{ s.label }}
+            <i *ngIf="s.tip" class="fas fa-info-circle mx-info" [tooltip]="s.tip" container="body" tabindex="0"
+              [attr.aria-label]="s.tip"></i>
+          </div>
+          <div class="mx-stat-val" [ngClass]="s.tone">{{ s.value }}</div>
+        </div>
+      </div>
+
+      <sdwan-data-table *ngIf="mode === 'table'" [columns]="view.def.columns" [rows]="view.rows"
+        [searchPlaceholder]="view.def.searchPlaceholder"></sdwan-data-table>
+
+      <div *ngIf="mode === 'chart'">
+        <div class="mx-legend">
+          <span class="mx-lg-item" *ngFor="let item of legend"><i class="mx-lg-dot" [style.background]="item.color"></i>{{ item.label }}</span>
+          <span class="mx-lg-note">{{ legendNote }}</span>
+        </div>
+        <ng-container *ngIf="visible; else chartPlaceholder">
+          <div class="mx-chart-row" *ngFor="let row of chartRows" [ngClass]="'cols-' + row.cols">
+            <sdwan-chart-card *ngFor="let cell of row.items; trackBy: trackByTitle" [title]="cell.def.title"
+              [tip]="cell.def.tip" [chart]="cell.chart" [tall]="row.cols === 1"></sdwan-chart-card>
+          </div>
+        </ng-container>
+        <ng-template #chartPlaceholder><div class="chart-placeholder"></div></ng-template>
+      </div>
+    </ng-template>
+  </div>
+</div>

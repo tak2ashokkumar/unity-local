@@ -28,10 +28,19 @@
                                     [ngClass]="{'is-invalid' : dockerFormErrors.hostname}">
                                 <div class="invalid-feedback" *ngIf="dockerFormErrors.hostname">{{dockerFormErrors.hostname}}</div>
                             </div>
+                            <div class="form-group">
+                                <label class="form-col-form-label" for="collectorId">Collector<em>*</em></label>
+                                <select id="collectorId" class="form-control" formControlName="collector"
+                                    [ngClass]="{'is-invalid' : dockerFormErrors.collector}">
+                                    <option value="">Select Collector</option>
+                                    <option *ngFor="let collector of collectors" [value]="collector.uuid">{{collector.name}}</option>
+                                </select>
+                                <div class="invalid-feedback" *ngIf="dockerFormErrors.collector">{{dockerFormErrors.collector}}</div>
+                            </div>
                         </form>
                         <form [formGroup]="attachmentForm" *ngIf="attachmentForm">
                             <div class="form-group row">
-                                <label class="col-3 col-form-label" for="file-cert-input">Client Cert<em>*</em></label>
+                                <label class="col-3 col-form-label" for="file-cert-input">Client Cert<em *ngIf="!controllerId">*</em></label>
                                 <div class="col-9">
                                     <input class="form-control" id="file-cert-input" name="file-cert-input" type="file"
                                         accept=".pem" [ngClass]="{'is-invalid' : attachmentFormErrors.cert}"
@@ -40,7 +49,7 @@
                                 </div>
                             </div>
                             <div class="form-group row">
-                                <label class="col-3 col-form-label" for="file-key-input">Client Key<em>*</em></label>
+                                <label class="col-3 col-form-label" for="file-key-input">Client Key<em *ngIf="!controllerId">*</em></label>
                                 <div class="col-9">
                                     <input class="form-control" id="file-key-input" name="file-key-input" type="file"
                                         accept=".pem" [ngClass]="{'is-invalid' : attachmentFormErrors.key}"
@@ -49,7 +58,7 @@
                                 </div>
                             </div>
                             <div class="form-group row">
-                                <label class="col-3 col-form-label" for="file-ca-input">Client CA<em>*</em></label>
+                                <label class="col-3 col-form-label" for="file-ca-input">Client CA<em *ngIf="!controllerId">*</em></label>
                                 <div class="col-9">
                                     <input class="form-control" id="file-ca-input" name="file-ca-input" type="file"
                                         accept=".pem" [ngClass]="{'is-invalid' : attachmentFormErrors.ca}"

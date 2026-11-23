@@ -49,3 +49,6 @@ mtp_export.tar.gz
 # Local production session cookie for tools/proxy - NEVER commit
 tools/proxy/.prod-cookie
 tools/proxy/.cookie-*
+
+# Local copy of the Django cloud backend (reference only) - contains credentials, NEVER commit
+uldb/cloud/

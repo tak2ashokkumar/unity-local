@@ -1,0 +1,132 @@
+<div class="sdwan-dashboard">
+  <!-- ===================== Header & global filters ===================== -->
+  <div class="header-bottom-row">
+    <div class="header-left">
+      <p class="header-title-main mb-0">SD-WAN</p>
+      <div class="header-title-sub">
+        Refreshed: {{ refreshedText || 'Loading' }} <span class="sep">|</span> Scope: {{ scopeText }}
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="filter-group">
+        <label class="filter-label" for="sdwanManufacturer">Manufacturer</label>
+        <select class="select-pill" id="sdwanManufacturer" [(ngModel)]="filters.manufacturer" (ngModelChange)="onFilterChange()">
+          <option *ngFor="let o of manufacturerOptions" [value]="o.value">{{ o.label }}</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label class="filter-label" for="sdwanType">Type</label>
+        <select class="select-pill" id="sdwanType" [(ngModel)]="filters.type" (ngModelChange)="onFilterChange()">
+          <option *ngFor="let o of typeOptions" [value]="o.value">{{ o.label }}</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label class="filter-label" for="sdwanModel">Model</label>
+        <select class="select-pill" id="sdwanModel" [(ngModel)]="filters.model" (ngModelChange)="onFilterChange()">
+          <option *ngFor="let o of modelOptions" [value]="o.value">{{ o.label }}</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label class="filter-label" for="sdwanRange">Time Range</label>
+        <select class="select-pill" id="sdwanRange" [(ngModel)]="filters.range" (ngModelChange)="onFilterChange()">
+          <option *ngFor="let o of rangeOptions" [value]="o.value">{{ o.label }}</option>
+        </select>
+      </div>
+      <button class="icon-btn" type="button" (click)="refresh()" [disabled]="refreshing" [tooltip]="'Refresh'"
+        container="body" aria-label="Refresh dashboard">
+        <i class="fas fa-sync-alt" [class.fa-spin]="refreshing"></i>
+      </button>
+      <button class="icon-btn back-btn" type="button" (click)="goBack()" [tooltip]="'Back'" container="body"
+        aria-label="Back to dashboards">
+        <i class="fa fa-arrow-left"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="content-body">
+    <!-- ===================== Executive Summary ===================== -->
+    <div class="card main-section-card exec-card">
+      <div class="card-header">
+        <span class="sec-title">
+          <i class="fas fa-tachometer-alt exec-icon"></i> Executive Summary
+          <span class="source-note" [class.demo]="view.exec.source === 'demo'">{{ view.exec.sourceNote }}</span>
+        </span>
+      </div>
+      <div class="card-body">
+        <div *ngIf="view.exec.loading || view.exec.error; else execKpis" class="section-state">
+          <span *ngIf="view.exec.loading"><i class="fas fa-circle-notch fa-spin mr-1"></i>Loading Cisco Viptela and Meraki devices...</span>
+          <span *ngIf="!view.exec.loading && view.exec.error" class="text-danger">
+            <i class="fas fa-exclamation-circle mr-1"></i>Unable to load Cisco Viptela and Meraki devices.</span>
+        </div>
+        <ng-template #execKpis>
+          <div class="mx-stats exec-summary">
+            <div class="mx-stat" *ngFor="let k of view.exec.kpis; trackBy: trackByLabel">
+              <div class="mx-stat-lbl">{{ k.label }}
+                <i class="fas fa-info-circle mx-info" [tooltip]="k.tip" container="body" tabindex="0" [attr.aria-label]="k.tip"></i>
+              </div>
+              <div class="mx-stat-val">{{ k.value }}</div>
+              <div class="mx-stat-sub"><span class="pill" [ngClass]="'pill-' + pillTone(k.status)">{{ k.status }}</span></div>
+            </div>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+
+    <!-- ===================== 11 monitoring sections ===================== -->
+    <sdwan-section *ngFor="let section of view.sections; trackBy: trackBySection" [view]="section"></sdwan-section>
+
+    <!-- ===================== Auto-Remediation ===================== -->
+    <div class="remediation-heading">
+      <span class="sec-title">Auto-Remediation
+        <span class="source-note demo">{{ view.remediationNote }}</span>
+      </span>
+    </div>
+    <div class="remediation-card">
+      <div class="remediation-grid">
+        <div class="remediation-left">
+          <div class="remediation-donut-wrap">
+            <div class="remediation-donut" echarts [options]="remediation.chart" [extentions]="chartExtensions"
+              (chartInit)="onRemediationChartInit($event)"></div>
+            <div class="remediation-legend">
+              <div class="remediation-lg-item"><span class="remediation-lg-dot ok"></span><span>Successful {{ remediation.successPct }}</span></div>
+              <div class="remediation-lg-item"><span class="remediation-lg-dot fail"></span><span>Failed {{ remediation.failedPct }}</span></div>
+            </div>
+          </div>
+          <div class="remediation-sub">Total runs: {{ remediation.total }} &middot; Avg duration: {{ remediation.avgMinutes }} min</div>
+        </div>
+
+        <div class="remediation-mid">
+          <div class="remediation-mid-title">Top Auto-Remediation Actions</div>
+          <div class="remediation-actions">
+            <div class="action-row" *ngFor="let a of remediation.actions">
+              <span class="action-name" [title]="a.name">{{ a.name }}</span>
+              <div class="action-track"><div class="action-fill" [style.width.%]="a.width" [style.background]="a.color"></div></div>
+              <span class="action-val">{{ a.count }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="remediation-right">
+          <div class="remediation-kpi-box">
+            <div class="remediation-kpi-item">
+              <div class="remediation-kpi-lbl">Auto-Remediations</div>
+              <div class="remediation-kpi-val kpi-c-blue">{{ remediation.total }}</div>
+            </div>
+            <div class="remediation-kpi-item">
+              <div class="remediation-kpi-lbl">Runbook Success</div>
+              <div class="remediation-kpi-val kpi-c-green">{{ remediation.successPct }}</div>
+            </div>
+            <div class="remediation-kpi-item">
+              <div class="remediation-kpi-lbl">Avg MTTR</div>
+              <div class="remediation-kpi-val kpi-c-blue">{{ remediation.avgMinutes }}m</div>
+            </div>
+            <div class="remediation-kpi-item">
+              <div class="remediation-kpi-lbl">Runbook Failures</div>
+              <div class="remediation-kpi-val kpi-c-red">{{ remediation.failed }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

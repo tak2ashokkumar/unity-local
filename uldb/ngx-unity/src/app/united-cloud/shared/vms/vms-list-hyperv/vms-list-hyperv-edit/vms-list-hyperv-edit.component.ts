@@ -153,7 +153,6 @@ export class VmsListHypervEditComponent implements OnInit, OnDestroy {
         if (!taskId) {
           return throwError(new Error('Task id was not returned'));
         }
-        this.editVmModelRef?.hide();
         this.notification.success(new Notification('Request is being processed. Status will be updated shortly'));
         return this.appService.pollForTask(taskId, 3, 200).pipe(take(1));
       }),
@@ -165,6 +164,7 @@ export class VmsListHypervEditComponent implements OnInit, OnDestroy {
       if (taskError) {
         this.notification.error(new Notification(taskError));
       } else {
+        this.editVmModelRef?.hide();
         this.created.emit();
         this.notification.success(new Notification('VM hardware config has been updated successfully.'));
       }

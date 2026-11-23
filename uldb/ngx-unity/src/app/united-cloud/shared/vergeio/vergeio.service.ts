@@ -1,17 +1,20 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { PRIVATE_CLOUD_WIDGET_DATA, VERGEIO_ACCOUNT_BY_ID, VERGEIO_COMPONENT_SUMMARY } from 'src/app/shared/api-endpoint.const';
+import { PRIVATE_CLOUD_WIDGET_DATA, VERGEIO_MANAGED_ACCOUNT_BY_ID, VERGEIO_COMPONENT_SUMMARY } from 'src/app/shared/api-endpoint.const';
 import { DeviceMonitoringType } from 'src/app/shared/SharedEntityTypes/devices-monitoring.type';
+import { PrivateCloudColocationCloudType } from 'src/app/shared/SharedEntityTypes/private-cloud.type';
+import { AppUtilityService } from 'src/app/shared/app-utility/app-utility.service';
 import { UsageData } from '../entities/usage-data.type';
 
 @Injectable()
 export class VergeioService {
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient,
+    private utilService: AppUtilityService) { }
 
   getAccount(pcId: string): Observable<VergeioAccountSummary> {
-    return this.http.get<VergeioAccountSummary>(VERGEIO_ACCOUNT_BY_ID(pcId));
+    return this.http.get<VergeioAccountSummary>(VERGEIO_MANAGED_ACCOUNT_BY_ID(pcId));
   }
 
   // VergeIO exposes its own component counts (VMs/clusters/hosts/datastores/networks)
@@ -20,8 +23,8 @@ export class VergeioService {
     return this.http.get<VergeioComponentSummary>(VERGEIO_COMPONENT_SUMMARY(pcId));
   }
 
-  getUsageData(pcId: string): Observable<UsageData> {
-    return this.http.get<UsageData>(PRIVATE_CLOUD_WIDGET_DATA(pcId));
+  getUsageData(pcId: string): Observable<VergeioWidgetData> {
+    return this.http.get<VergeioWidgetData>(PRIVATE_CLOUD_WIDGET_DATA(pcId));
   }
 
 
@@ -32,12 +35,18 @@ export class VergeioService {
     view.uuid = data.uuid;
     view.name = data.name;
     view.monitoring = data.monitoring;
+    // VergeIO reports integration health as up/down/error; use the shared status labels.
+    const status = { up: '1', down: '0', error: '-1', unknown: '-1' }[(data.status || '').toLowerCase()] || data.status;
+    view.deviceStatus = this.utilService.getDeviceStatus(status);
     view.isStatsButtonEnabled = true;
     if (data.monitoring?.configured && data.monitoring?.enabled) {
+      view.deviceStatus = view.deviceStatus || this.utilService.getDeviceStatus('-2');
       view.statsTooltipMessage = 'Statistics';
     } else if (data.monitoring?.configured && !data.monitoring?.enabled) {
+      view.deviceStatus = view.deviceStatus || this.utilService.getDeviceStatus('-2');
       view.statsTooltipMessage = 'Enable monitoring';
     } else {
+      view.deviceStatus = view.deviceStatus || 'Not Configured';
       view.statsTooltipMessage = 'Configure Monitoring';
     }
     return view;
@@ -76,6 +85,9 @@ export interface VergeioAccountSummary {
   status: string;
   enabled: boolean;
   is_managed: boolean;
+  display_platform: string;
+  colocation_cloud: PrivateCloudColocationCloudType;
+  total_resources: number;
   monitoring?: DeviceMonitoringType;
 }
 
@@ -83,8 +95,20 @@ export class VergeioIconViewData {
   uuid: string;
   name: string;
   monitoring: DeviceMonitoringType;
+  deviceStatus: string;
   isStatsButtonEnabled: boolean = false;
   statsTooltipMessage: string;
+}
+
+export interface VergeioAlertsSummary {
+  total: number;
+  critical: number;
+  warning: number;
+  information: number;
+}
+
+export interface VergeioWidgetData extends UsageData {
+  alerts: VergeioAlertsSummary;
 }
 
 export interface VergeioComponentSummary {

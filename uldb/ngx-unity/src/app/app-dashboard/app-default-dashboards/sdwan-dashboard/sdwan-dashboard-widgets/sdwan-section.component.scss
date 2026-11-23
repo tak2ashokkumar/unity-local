@@ -1,0 +1,227 @@
+/* Mockup section card, KPI strip, view toggle, legend and chart grid. Scoped to this component. */
+:host {
+  display: block;
+}
+
+.main-section-card {
+  border: none;
+  background-color: transparent;
+  box-shadow: none;
+  margin-bottom: 1.5rem;
+
+  > .card-header {
+    background-color: transparent;
+    border: none;
+    padding: 0 0 8px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  > .card-body {
+    background-color: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 7px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    padding: 1rem 1.25rem;
+  }
+}
+
+.sec-title {
+  font-weight: 700;
+  color: #212529;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.source-note {
+  font-size: 11px;
+  font-weight: 400;
+  font-style: italic;
+  color: #8892a2;
+
+  &.demo {
+    color: #b45309;
+  }
+}
+
+.section-state {
+  min-height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12.5px;
+  color: #8892a2;
+}
+
+/* ---------- View toggle ---------- */
+.mx-viewtoggle .btn {
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.mx-viewtoggle .btn.btn-outline-secondary {
+  color: #5a6a85;
+  border-color: #cbd5e1;
+  background: #fff;
+
+  &:hover {
+    background: #f1f5f9;
+    color: #334155;
+  }
+}
+
+.mx-viewtoggle .btn.btn-primary,
+.mx-viewtoggle .btn.btn-primary:hover,
+.mx-viewtoggle .btn.btn-primary:focus {
+  background-color: #378AD8;
+  border-color: #378AD8;
+  color: #fff;
+  font-weight: 600;
+}
+
+/* ---------- KPI strip ---------- */
+.mx-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  padding: 6px 0 12px;
+  margin: 0;
+  border-bottom: 1px solid #edf2f7;
+}
+
+.mx-stat {
+  position: relative;
+  padding: 2px 28px;
+  text-align: center;
+  flex: 0 0 auto;
+
+  &:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 15%;
+    height: 70%;
+    width: 1px;
+    background-color: #e2e8f0;
+  }
+}
+
+.mx-stat-lbl {
+  font-size: 11px;
+  font-weight: 500;
+  color: #718096;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.mx-stat-val {
+  font-size: 20px;
+  font-weight: 700;
+  color: #378AD8;
+  line-height: 1.2;
+  margin: 0;
+
+  &.text-green { color: #00b050; }
+  &.text-danger { color: #dc3545; }
+  &.text-warn { color: #f79009; }
+  &.text-plain { color: #2d3748; }
+}
+
+.mx-info {
+  color: #a0aec0;
+  font-size: 12px;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: #378AD8;
+  }
+}
+
+/* ---------- Legend ---------- */
+.mx-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding: 8px 14px;
+  margin-bottom: 1rem;
+  background: #f8fafc;
+  border: 1px solid #c8ced3;
+  border-radius: 6px;
+}
+
+.mx-lg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #475569;
+  font-weight: 500;
+}
+
+.mx-lg-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.mx-lg-note {
+  margin-left: auto;
+  font-size: 10.5px;
+  color: #8892a2;
+  font-style: italic;
+}
+
+/* ---------- Chart grid ---------- */
+.mx-chart-row {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1rem;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  &.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  &.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  &.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  &.cols-1 { grid-template-columns: 1fr; }
+}
+
+.chart-placeholder {
+  min-height: 230px;
+}
+
+@media (max-width: 1400px) {
+  .mx-chart-row.cols-4,
+  .mx-chart-row.cols-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 820px) {
+  .mx-chart-row.cols-4,
+  .mx-chart-row.cols-3,
+  .mx-chart-row.cols-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .mx-lg-note {
+    margin-left: 0;
+  }
+}

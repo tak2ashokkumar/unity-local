@@ -38,17 +38,16 @@
                                             [routerLink]="['../','vms']">{{account?.name}}</button>
                                     </td>
                                     <td>
-                                        <p class="mb-0">{{activeCloud?.display_platform || 'VergeIO'}}</p>
+                                        <p class="mb-0">{{account?.display_platform || 'VergeIO'}}</p>
                                     </td>
                                     <td>
-                                        <p class="mb-0">{{activeCloud?.colocation_cloud || 'NA'}}</p>
+                                        <p class="mb-0">{{account?.colocation_cloud?.name || 'NA'}}</p>
                                     </td>
                                     <td>
                                         <p class="mb-0">{{totalResources}}</p>
                                     </td>
                                     <td>
-                                        <shared-device-status [status]="account?.status"
-                                            *ngIf="account?.status"></shared-device-status>
+                                        <shared-device-status [status]="view?.deviceStatus"></shared-device-status>
                                     </td>
                                     <td>
                                         <button class="action-icons mb-0 fas fa-pencil-alt font-sm ml-1" tooltip="Edit"
@@ -78,7 +77,7 @@
 
             <!-- Component Summary -->
             <div class="col-4 pr-0">
-                <div class="card mb-2 h-100">
+                <div class="card mb-2">
                     <div class="card-header p-2">Component Summary</div>
                     <div class="card-body py-2 component-summary">
                         <div class="d-flex align-items-center py-2">
@@ -121,6 +120,32 @@
                                 <span class="font-sm text-muted">Networks</span>
                             </div>
                         </div>
+                    </div>
+                </div>
+                <div class="card mb-2">
+                    <div class="card-header p-2"><span class="font-lg">Alerts</span></div>
+                    <div class="card-body p-2">
+                        <div class="row mx-0" *ngIf="alertSummary; else alertsUnavailable">
+                            <div class="col-3 d-flex flex-column px-1">
+                                <span class="font-xs-sm font-500">Total</span>
+                                <span class="text-primary font-lg font-500">{{alertSummary.total}}</span>
+                            </div>
+                            <div class="col-3 d-flex flex-column border-left px-1">
+                                <span class="font-xs-sm font-500">Critical</span>
+                                <span class="text-primary font-lg font-500">{{alertSummary.critical}}</span>
+                            </div>
+                            <div class="col-3 d-flex flex-column border-left px-1">
+                                <span class="font-xs-sm font-500">Warning</span>
+                                <span class="text-primary font-lg font-500">{{alertSummary.warning}}</span>
+                            </div>
+                            <div class="col-3 d-flex flex-column border-left px-1">
+                                <span class="font-xs-sm font-500">Information</span>
+                                <span class="text-primary font-lg font-500">{{alertSummary.information}}</span>
+                            </div>
+                        </div>
+                        <ng-template #alertsUnavailable>
+                            <div class="text-center text-muted">Alert summary unavailable.</div>
+                        </ng-template>
                     </div>
                 </div>
             </div>

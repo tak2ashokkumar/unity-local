@@ -132,10 +132,7 @@
       <div class="row" *ngIf="!controller.controllerDeleted">
         <div class="col-8">
           <select class="form-control form-control-sm select-md" [(ngModel)]="controller.value">
-            <option [value]="'VirtualLsiLogicSASController'">LSI Logic SAS</option>
-            <option [value]="'VirtualBusLogicController'">BusLogic Parallel</option>
-            <option [value]="'VirtualLsiLogicController'">LSI Logic Parallel</option>
-            <option [value]="'ParaVirtualSCSIController'">VMware Paravirtual</option>
+            <option [value]="'HyperVSCSIController'">Hyper-V SCSI Controller</option>
           </select>
         </div>
         <div class="col">

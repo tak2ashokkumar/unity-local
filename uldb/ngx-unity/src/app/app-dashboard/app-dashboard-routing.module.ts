@@ -1,13 +1,13 @@
 import { NgModule } from "@angular/core";
 import { RouterModule, Routes } from "@angular/router";
+import { AppCustomDashboardCrudComponent } from "./app-custom-dashboards/app-custom-dashboard-crud/app-custom-dashboard-crud.component";
+import { AppCustomDashboardViewComponent } from "./app-custom-dashboards/app-custom-dashboard-view/app-custom-dashboard-view.component";
+import { AppCustomDashboardsComponent } from "./app-custom-dashboards/app-custom-dashboards.component";
 import { AppDashboardCollectionsCrudComponent } from "./app-dashboard-collections/app-dashboard-collections-crud/app-dashboard-collections-crud.component";
 import { AppCollectionDashboardViewComponent } from "./app-dashboard-collections/app-dashboard-collections-view/app-collection-dashboard-view/app-collection-dashboard-view.component";
 import { AppDashboardCollectionsViewComponent } from "./app-dashboard-collections/app-dashboard-collections-view/app-dashboard-collections-view.component";
 import { AppDashboardCollectionsComponent } from "./app-dashboard-collections/app-dashboard-collections.component";
 import { AppDashboardComponent } from "./app-dashboard.component";
-import { AppCustomDashboardCrudComponent } from "./app-custom-dashboards/app-custom-dashboard-crud/app-custom-dashboard-crud.component";
-import { AppCustomDashboardsComponent } from "./app-custom-dashboards/app-custom-dashboards.component";
-import { AppCustomDashboardViewComponent } from "./app-custom-dashboards/app-custom-dashboard-view/app-custom-dashboard-view.component";
 import { DEFAULT_DASHBOARD_ROUTES } from "./app-default-dashboards/app-default-dashboards-routing.const";
 import { AppDefaultDashboardsComponent } from "./app-default-dashboards/app-default-dashboards.component";
 import { AppPersonaDashboardCrudComponent } from "./app-persona-dashboards/app-persona-dashboard-crud/app-persona-dashboard-crud.component";

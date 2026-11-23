@@ -34,6 +34,8 @@ import { OrchestrationOverviewDashboardComponent } from "./orchestration-overvie
 import { PrivateCloudComputeDashboardComponent } from "./private-cloud-compute-dashboard/private-cloud-compute-dashboard.component";
 import { PublicCloudComputeDashboardComponent } from "./public-cloud-compute-dashboard/public-cloud-compute-dashboard.component";
 import { StorageDashboardComponent } from "./storage-dashboard/storage-dashboard.component";
+import { ContainerKubernetesDashboardComponent } from "./container-kubernetes-dashboard/container-kubernetes-dashboard.component";
+import { SdwanDashboardComponent } from "./sdwan-dashboard/sdwan-dashboard.component";
 // import { MockStorageDashboardComponent } from "./mock-storage-dashboard/mock-storage-dashboard.component";
 
 export const DEFAULT_DASHBOARD_ROUTES: Routes = [
@@ -401,6 +403,26 @@ export const DEFAULT_DASHBOARD_ROUTES: Routes = [
         data: {
             breadcrumb: {
                 title: 'Storage Dashboard',
+                stepbackCount: 1
+            }
+        },
+    },
+    {
+        path: 'default/kubernetes',
+        component: ContainerKubernetesDashboardComponent,
+        data: {
+            breadcrumb: {
+                title: 'Container / Kubernetes',
+                stepbackCount: 1
+            }
+        },
+    },
+    {
+        path: 'default/sdwan',
+        component: SdwanDashboardComponent,
+        data: {
+            breadcrumb: {
+                title: 'SD-WAN',
                 stepbackCount: 1
             }
         },

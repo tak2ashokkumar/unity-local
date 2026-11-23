@@ -3,7 +3,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { merge as _merge, isString } from 'lodash-es';
-import { Subject } from 'rxjs';
+import { forkJoin, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { AppNotificationService } from 'src/app/shared/app-notification/app-notification.service';
 import { Notification } from 'src/app/shared/app-notification/notification.type';
@@ -11,6 +11,7 @@ import { AppSpinnerService } from 'src/app/shared/app-spinner/app-spinner.servic
 import { AppUtilityService } from 'src/app/shared/app-utility/app-utility.service';
 import { CONTROLLER_TYPE_MAPPING } from 'src/app/shared/SharedEntityTypes/container-contoller.type';
 import { UsiContainersDockerCrudService } from './usi-containers-docker-crud.service';
+import { DeviceDiscoveryAgentConfigurationType } from 'src/app/unity-setup/unity-setup-on-boarding/advanced-discovery-connectivity/agent-config.type';
 
 @Component({
   selector: 'usi-containers-docker-crud',
@@ -28,6 +29,7 @@ export class UsiContainersDockerCrudComponent implements OnInit, OnDestroy {
   dockerForm: FormGroup;
   dockerFormErrors: any;
   dockerValidationMessages: any;
+  collectors: DeviceDiscoveryAgentConfigurationType[] = [];
 
   attachmentForm: FormGroup;
   attachmentFormErrors: any;
@@ -61,8 +63,12 @@ export class UsiContainersDockerCrudComponent implements OnInit, OnDestroy {
     this.dockerValidationMessages = this.svc.dockerFormMessages;
     this.attachmentForm = this.svc.buildAttachmentForm();
     this.attachmentFormErrors = this.svc.resetAttachmentFormErrors();
-    this.svc.createDockerForm(this.controllerId).pipe(takeUntil(this.ngUnsubscribe)).subscribe(form => {
-      this.dockerForm = form;
+    forkJoin({
+      form: this.svc.createDockerForm(this.controllerId),
+      collectors: this.svc.getCollectors()
+    }).pipe(takeUntil(this.ngUnsubscribe)).subscribe(result => {
+      this.dockerForm = result.form;
+      this.collectors = result.collectors || [];
       this.spinnerSvc.stop('main');
     }, (err: HttpErrorResponse) => {
       this.spinnerSvc.stop('main');
@@ -71,6 +77,7 @@ export class UsiContainersDockerCrudComponent implements OnInit, OnDestroy {
   }
 
   validateAttachmentForm() {
+    if (this.controllerId) { return; }
     if (!this.attachmentForm.get('unity-cert')) {
       this.attachmentFormErrors['cert'] = 'Cert file is required';
     }
@@ -83,6 +90,7 @@ export class UsiContainersDockerCrudComponent implements OnInit, OnDestroy {
   }
 
   isAttachmentFormValid() {
+    if (this.controllerId) { return true; }
     let valid = this.attachmentForm.get('unity-cert') && this.attachmentForm.get('unity-key') && this.attachmentForm.get('unity-ca');
     return valid != null || valid != undefined;
   }

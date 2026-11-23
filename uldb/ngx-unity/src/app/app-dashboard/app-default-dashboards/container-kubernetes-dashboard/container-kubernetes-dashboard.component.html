@@ -1,0 +1,343 @@
+<div class="k8s-dashboard-shell">
+  <!-- ===================== Header & global filters ===================== -->
+  <div class="k8s-dashboard-topbar">
+    <div class="k8s-dashboard-heading">
+      <div class="k8s-dashboard-title">Container / Kubernetes</div>
+      <div class="k8s-dashboard-subtitle">
+        Refreshed: {{ refreshedText || 'Loading' }} <span class="scope-separator">|</span> Scope: {{ scopeText }}
+      </div>
+    </div>
+
+    <form class="k8s-dashboard-filters" [formGroup]="filterForm">
+      <app-spinner [name]="filterLoaderName" [width]="0"></app-spinner>
+      <div class="k8s-filter-control">
+        <label>Cluster</label>
+        <multiselect-dropdown [options]="clusterOptions" [settings]="multiselectSettings" [texts]="clusterTexts"
+          class="form-control p-0 k8s-dashboard-multiselect" formControlName="clusters"
+          (dropdownClosed)="onClustersClosed()">
+        </multiselect-dropdown>
+      </div>
+      <div class="k8s-filter-control">
+        <label>Namespace</label>
+        <multiselect-dropdown [options]="namespaceOptions" [settings]="multiselectSettings" [texts]="namespaceTexts"
+          class="form-control p-0 k8s-dashboard-multiselect" formControlName="namespaces"
+          (dropdownClosed)="onNamespacesClosed()">
+        </multiselect-dropdown>
+      </div>
+      <div class="k8s-filter-control">
+        <label for="k8sTimeRange">Time Range</label>
+        <select id="k8sTimeRange" class="form-control form-control-sm" formControlName="timeRange"
+          (change)="onTimeRangeChange()">
+          <option *ngFor="let option of timeRangeOptions" [value]="option.value">{{ option.label }}</option>
+        </select>
+      </div>
+
+      <span class="k8s-dashboard-action-separator"></span>
+
+      <div class="k8s-dashboard-actions">
+        <button class="k8s-round-action-btn" type="button" (click)="refresh()" [disabled]="refreshing"
+          [tooltip]="'Refresh'" container="body" aria-label="Refresh dashboard">
+          <i class="fas fa-sync-alt" [class.fa-spin]="refreshing"></i>
+        </button>
+        <button class="k8s-round-action-btn" type="button" (click)="goBack()" [tooltip]="'Back to Dashboards'"
+          container="body" aria-label="Back to dashboards">
+          <i class="fa fa-arrow-left"></i>
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="k8s-dashboard-content">
+
+    <!-- ============ 1. Executive Summary / Cluster Inventory ============ -->
+    <k8s-dashboard-section title="Executive Summary / Cluster Inventory"
+      note="*Current inventory from the latest discovery; events reflect the selected time range">
+      <k8s-kpi-strip [kpis]="executive.kpis"></k8s-kpi-strip>
+
+      <div class="row mt-3" *ngIf="executive.clusterCards.length">
+        <div class="col-xl-3 col-md-6 mb-3" *ngFor="let card of executive.clusterCards; trackBy: trackByUuid">
+          <div class="disc-card h-100">
+            <div class="d-flex align-items-center justify-content-between">
+              <span class="dc-name text-truncate" [tooltip]="card.name" container="body">{{ card.name }}</span>
+              <span class="dc-count" [style.color]="card.color" tooltip="Nodes" container="body">{{ card.nodes }}</span>
+            </div>
+            <div class="dc-sub text-truncate">
+              <span class="dc-status" [ngClass]="card.statusTone"><i class="fas fa-circle"></i> {{ card.statusText }}</span>
+              <ng-container *ngIf="card.subtitle"> &middot; {{ card.subtitle }}</ng-container> &middot; Nodes
+            </div>
+            <div class="dc-stat-row"><span>Pods Total</span><b>{{ card.pods }}</b></div>
+            <div class="disc-stackbar">
+              <span *ngIf="card.pods" [style.width.%]="card.running / card.pods * 100" class="seg-green"
+                [tooltip]="'Running ' + card.running" container="body"></span>
+              <span *ngIf="card.pods" [style.width.%]="card.pending / card.pods * 100" class="seg-orange"
+                [tooltip]="'Pending ' + card.pending" container="body"></span>
+              <span *ngIf="card.pods" [style.width.%]="card.unhealthy / card.pods * 100" class="seg-red"
+                [tooltip]="'Not healthy ' + card.unhealthy" container="body"></span>
+              <span *ngIf="card.pods" [style.width.%]="card.other / card.pods * 100" class="seg-gray"
+                [tooltip]="'Completed ' + card.other" container="body"></span>
+            </div>
+            <div class="disc-legend">
+              <span><span class="dot seg-green"></span>Run {{ card.running }}</span>
+              <span><span class="dot seg-orange"></span>Pend {{ card.pending }}</span>
+              <span><span class="dot seg-red"></span>Err {{ card.unhealthy }}</span>
+              <span *ngIf="card.other"><span class="dot seg-gray"></span>Done {{ card.other }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row mt-2">
+        <div class="col-xl-3 col-md-6 mb-3">
+          <k8s-chart-card title="Pod Status Distribution" [tip]="tips.podStatusDonut" [widget]="executive.podStatus"
+            [legend]="executive.podStatusLegend" [height]="190"></k8s-chart-card>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+          <k8s-chart-card title="Node Status by Cluster" [tip]="tips.nodeStatusByCluster"
+            [widget]="executive.nodeStatusByCluster"></k8s-chart-card>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+          <k8s-chart-card title="CPU & Memory Allocation by Cluster (%)" [tip]="tips.allocByCluster"
+            [widget]="executive.allocationByCluster"></k8s-chart-card>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+          <k8s-chart-card title="Workload Count by Kind" [tip]="tips.workloadKindDonut" [widget]="executive.workloadKind"
+            [legend]="executive.workloadKindLegend" [height]="190"></k8s-chart-card>
+        </div>
+      </div>
+    </k8s-dashboard-section>
+
+    <!-- ===================== 2. Cluster & Node Health ===================== -->
+    <k8s-dashboard-section title="Cluster & Node Health" [toggle]="true" [view]="views.node"
+      (viewChange)="setView('node', $event)">
+      <k8s-data-table *ngIf="views.node === 'table'" [columns]="nodeColumns" [widget]="nodeView.table"
+        [searchKeys]="['name']" searchPlaceholder="Search node..."></k8s-data-table>
+      <ng-container *ngIf="views.node === 'chart'">
+        <div class="row">
+          <div class="col-lg-6 mb-3">
+            <k8s-chart-card title="Top 10 Nodes by CPU Utilization" [tip]="tips.top10NodeCpu" [widget]="nodeView.topCpu"
+              [height]="250"></k8s-chart-card>
+          </div>
+          <div class="col-lg-6 mb-3">
+            <k8s-chart-card title="Top 10 Nodes by Memory Allocation" [tip]="tips.top10NodeMem"
+              [widget]="nodeView.topMemory" [height]="250"></k8s-chart-card>
+          </div>
+          <div class="col-lg-6 mb-3 mb-lg-0">
+            <k8s-chart-card title="Node Readiness by Cluster" [tip]="tips.nodeReadyByCluster"
+              [widget]="nodeView.readinessByCluster"></k8s-chart-card>
+          </div>
+          <div class="col-lg-6">
+            <k8s-chart-card title="Kubelet Version Distribution" [tip]="tips.kubeletVersionDist"
+              [widget]="nodeView.kubeletVersions"></k8s-chart-card>
+          </div>
+        </div>
+      </ng-container>
+    </k8s-dashboard-section>
+
+    <!-- ===================== 3. Pod Health & Status ===================== -->
+    <k8s-dashboard-section title="Pod Health & Status" [toggle]="true" [view]="views.pod"
+      (viewChange)="setView('pod', $event)">
+      <k8s-data-table *ngIf="views.pod === 'table'" [columns]="podColumns" [widget]="podView.table"
+        [searchKeys]="['name']" searchPlaceholder="Search pod..."></k8s-data-table>
+      <ng-container *ngIf="views.pod === 'chart'">
+        <div class="row">
+          <div class="col-lg-6 mb-3">
+            <k8s-chart-card title="Pod Status Distribution" [tip]="tips.podStatusDonut" [widget]="podView.status"
+              [legend]="podView.statusLegend"></k8s-chart-card>
+          </div>
+          <div class="col-lg-6 mb-3">
+            <k8s-chart-card title="Top 10 Pods by Restart Count" [tip]="tips.top10Restarts"
+              [widget]="podView.topRestarts" [height]="250"></k8s-chart-card>
+          </div>
+          <div class="col-lg-6 mb-3 mb-lg-0">
+            <k8s-chart-card title="Top 10 Clusters by CPU Usage" [tip]="tips.top10ClusterCpu"
+              [widget]="podView.topClusterCpu" [height]="250"></k8s-chart-card>
+          </div>
+          <div class="col-lg-6">
+            <k8s-chart-card title="Pods by Namespace" [tip]="tips.podsByNamespace" [widget]="podView.byNamespace"
+              [height]="250"></k8s-chart-card>
+          </div>
+        </div>
+      </ng-container>
+    </k8s-dashboard-section>
+
+    <!-- ===================== 4. Workload Deployments ===================== -->
+    <k8s-dashboard-section title="Workload Deployments" [toggle]="true" [view]="views.workload"
+      (viewChange)="setView('workload', $event)">
+      <k8s-data-table *ngIf="views.workload === 'table'" [columns]="workloadColumns" [widget]="workloadView.table"
+        [searchKeys]="['name']" searchPlaceholder="Search workload..."></k8s-data-table>
+      <div class="row" *ngIf="views.workload === 'chart'">
+        <div class="col-lg-4 mb-3 mb-lg-0">
+          <k8s-chart-card title="Replica Health (Ready vs Desired)" [tip]="tips.replicaHealth"
+            [widget]="workloadView.replicaHealth" [height]="240"></k8s-chart-card>
+        </div>
+        <div class="col-lg-4 mb-3 mb-lg-0">
+          <k8s-chart-card title="Workload Count by Kind" [tip]="tips.workloadKindDonut" [widget]="workloadView.kinds"
+            [height]="240"></k8s-chart-card>
+        </div>
+        <div class="col-lg-4">
+          <k8s-chart-card title="Workload Status Distribution" [tip]="tips.workloadStatusDonut"
+            [widget]="workloadView.status" [height]="240"></k8s-chart-card>
+        </div>
+      </div>
+    </k8s-dashboard-section>
+
+    <!-- ===================== 5. Namespace Resource Quotas ===================== -->
+    <k8s-dashboard-section title="Namespace Resource Quotas" [toggle]="true" [view]="views.quota"
+      (viewChange)="setView('quota', $event)">
+      <k8s-data-table *ngIf="views.quota === 'table'" [columns]="quotaColumns" [widget]="quotaView.table"
+        [searchKeys]="['namespace']" searchPlaceholder="Search namespace..."></k8s-data-table>
+      <div class="row" *ngIf="views.quota === 'chart'">
+        <div class="col-lg-6 mb-3 mb-lg-0">
+          <k8s-chart-card title="Top 10 Namespaces by CPU Requested %" [tip]="tips.top10NsCpu" [widget]="quotaView.topCpu"
+            [height]="240"></k8s-chart-card>
+        </div>
+        <div class="col-lg-6">
+          <k8s-chart-card title="Quota Status Distribution" [tip]="tips.quotaStatusDonut" [widget]="quotaView.status"
+            [legend]="quotaView.statusLegend" [height]="210"></k8s-chart-card>
+        </div>
+      </div>
+    </k8s-dashboard-section>
+
+    <!-- ===================== 6. Persistent Storage - PVCs ===================== -->
+    <k8s-dashboard-section title="Persistent Storage – PVCs" [toggle]="true" [view]="views.pvc"
+      (viewChange)="setView('pvc', $event)">
+      <k8s-data-table *ngIf="views.pvc === 'table'" [columns]="pvcColumns" [widget]="pvcView.table"
+        [searchKeys]="['name']" searchPlaceholder="Search PVC..."></k8s-data-table>
+      <div class="row" *ngIf="views.pvc === 'chart'">
+        <div class="col-lg-4 mb-3 mb-lg-0">
+          <k8s-chart-card title="Capacity by Storage Class (GB)" [tip]="tips.capacityByClass"
+            [widget]="pvcView.capacityByClass" [height]="240"></k8s-chart-card>
+        </div>
+        <div class="col-lg-4 mb-3 mb-lg-0">
+          <k8s-chart-card title="Top 10 Namespaces by Bound PVCs" [tip]="tips.top10PvcBound" [widget]="pvcView.topBound"
+            [height]="240"></k8s-chart-card>
+        </div>
+        <div class="col-lg-4">
+          <k8s-chart-card title="PVC Status Distribution" [tip]="tips.pvcStatusDonut" [widget]="pvcView.status"
+            [height]="240"></k8s-chart-card>
+        </div>
+      </div>
+    </k8s-dashboard-section>
+
+    <!-- ========== 7. Container Image & Vulnerability Compliance ========== -->
+    <k8s-dashboard-section title="Container Image & Vulnerability Compliance" [toggle]="true" [view]="views.image"
+      (viewChange)="setView('image', $event)">
+      <k8s-data-table *ngIf="views.image === 'table'" [columns]="imageColumns" [widget]="imageView.table"
+        [searchKeys]="['image', 'registry', 'tag']" searchPlaceholder="Search image..."></k8s-data-table>
+      <ng-container *ngIf="views.image === 'chart'">
+        <k8s-chart-card title="Images by Registry" [tip]="tips.imagesByRegistry" [widget]="imageView.byRegistry"
+          [height]="200"></k8s-chart-card>
+      </ng-container>
+    </k8s-dashboard-section>
+
+    <!-- ===================== 8. Recent Events & Alerts ===================== -->
+    <k8s-dashboard-section title="Recent Events & Alerts" [toggle]="true" [view]="views.event"
+      (viewChange)="setView('event', $event)">
+      <k8s-data-table *ngIf="views.event === 'table'" [columns]="eventColumns" [widget]="eventView.table"
+        [searchKeys]="['object', 'message', 'reason']" searchPlaceholder="Search event or object..."></k8s-data-table>
+      <div class="row" *ngIf="views.event === 'chart'">
+        <div class="col-lg-4 mb-3 mb-lg-0">
+          <k8s-chart-card title="Events by Type" [tip]="tips.eventTypeDonut" [widget]="eventView.byType"
+            [height]="230"></k8s-chart-card>
+        </div>
+        <div class="col-lg-4 mb-3 mb-lg-0">
+          <k8s-chart-card title="Events by Namespace" [tip]="tips.eventsByNamespace" [widget]="eventView.byNamespace"
+            [height]="230"></k8s-chart-card>
+        </div>
+        <div class="col-lg-4">
+          <k8s-chart-card title="Events by Age" [tip]="tips.eventsByAge" [widget]="eventView.byAge"
+            [height]="230"></k8s-chart-card>
+        </div>
+      </div>
+    </k8s-dashboard-section>
+
+    <!-- ===================== 9. Cluster Provisioning Summary ===================== -->
+    <k8s-dashboard-section title="Cluster Provisioning Summary">
+      <div class="provisioning-grid">
+        <div>
+          <div class="d-flex align-items-center">
+            <div class="readiness-donut">
+              <k8s-chart-card title="Node Readiness" [widget]="provisioningView.readiness" [height]="150">
+              </k8s-chart-card>
+            </div>
+            <div class="summary-legend ml-3" *ngIf="provisioningView.readiness.chart">
+              <div class="lg-line" *ngFor="let item of provisioningView.readinessLegend; trackBy: trackByLabel">
+                <span class="dot" [style.background]="item.color"></span>{{ item.label }}
+              </div>
+            </div>
+          </div>
+          <div class="summary-sub">Node readiness at last scan</div>
+        </div>
+
+        <div>
+          <div class="summary-title">Kubelet Version Mix</div>
+          <div class="summary-bar-row" *ngFor="let bar of provisioningView.kubeletBars; trackBy: trackByLabel">
+            <div class="bar-name" [tooltip]="bar.label" container="body">{{ bar.label }}</div>
+            <div class="bar-track"><div class="bar-fill" [style.width.%]="bar.percent"></div></div>
+            <div class="bar-val">{{ bar.value }}</div>
+          </div>
+          <div class="text-center text-muted py-3 font-sm" *ngIf="!provisioningView.kubeletBars.length">
+            {{ provisioningView.loading ? 'Loading...' : (provisioningView.error ? 'Unable to load data.' : 'No data available.') }}
+          </div>
+        </div>
+
+        <div>
+          <div class="summary-title">Recently Added Nodes (last 10)
+            <i class="fas fa-info-circle info-tip" [tooltip]="tips.nodeAge" container="body"></i>
+          </div>
+          <div class="timeline" *ngIf="provisioningView.timeline.length; else noTimeline">
+            <div class="timeline-row" *ngFor="let item of provisioningView.timeline; trackBy: trackByLabel">
+              <span class="timeline-dot" [style.left.%]="item.position" [style.background]="item.color"
+                [tooltip]="item.detail" container="body"></span>
+              <span class="timeline-label" [style.left.%]="item.position"
+                [class.label-left]="item.position > 55">{{ item.label }}</span>
+            </div>
+            <div class="timeline-axis">
+              <span *ngFor="let tick of provisioningView.timelineTicks">{{ tick }}</span>
+            </div>
+          </div>
+          <ng-template #noTimeline>
+            <div class="text-center text-muted py-3 font-sm">
+              {{ provisioningView.loading ? 'Loading...' : (provisioningView.error ? 'Unable to load data.' : 'No data available.') }}
+            </div>
+          </ng-template>
+        </div>
+
+        <div class="summary-kpi-box">
+          <div class="summary-kpi-cell" *ngFor="let kpi of provisioningView.kpis; trackBy: trackByLabel">
+            <div class="lbl">{{ kpi.label }}
+              <i *ngIf="kpi.tip" class="fas fa-info-circle info-tip" [tooltip]="kpi.tip" container="body"></i>
+            </div>
+            <div class="val" [ngClass]="kpi.valueClass">{{ kpi.value }}</div>
+          </div>
+        </div>
+      </div>
+    </k8s-dashboard-section>
+
+    <!-- ===================== 10. Auto Remediation ===================== -->
+    <k8s-dashboard-section title="Auto Remediation">
+      <div class="remediation-grid">
+        <div class="remediation-panel">
+          <div class="summary-title">Remediation Success Distribution</div>
+          <div class="unavailable-state">
+            <i class="fas fa-ban mr-1"></i>Kubernetes remediation runs are not tracked by UnityOne yet.
+          </div>
+          <div class="summary-sub">Total runs: — &middot; Avg duration: —</div>
+        </div>
+        <div class="remediation-panel">
+          <div class="summary-title">Top Auto-Remediation Actions</div>
+          <div class="unavailable-state">
+            <i class="fas fa-ban mr-1"></i>No Kubernetes remediation action data source is available.
+          </div>
+        </div>
+        <div class="remediation-kpi-box">
+          <div class="remediation-kpi-item" *ngFor="let label of remediationKpis">
+            <div class="lbl">{{ label }}</div>
+            <div class="val text-muted" [tooltip]="notCollected" container="body">—</div>
+          </div>
+        </div>
+      </div>
+    </k8s-dashboard-section>
+
+  </div>
+</div>

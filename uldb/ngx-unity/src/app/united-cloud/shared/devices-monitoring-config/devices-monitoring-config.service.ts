@@ -108,6 +108,12 @@ export class DevicesMonitoringConfigService {
   }
 
   buildForm(obj: SNMPCrudType, deviceType?: string, onPublicCloudVmConfig?: boolean, devicePlatform?: string) {
+    if (deviceType === DeviceMapping.VERGEIO_VIRTUAL_MACHINE) {
+      this.form = this.builder.group({
+        connection_type: ['API', [Validators.required, NoWhitespaceValidator]]
+      });
+      return this.form;
+    }
     //TODO:Remove after server side fixed
     if (obj?.mon_connection_type === 'SSH' || obj?.mon_connection_type === 'WinRM') {
       this.form = this.builder.group({

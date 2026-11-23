@@ -70,6 +70,11 @@ export class AppDefaultDashboardsService {
         return 'unified-aiops-command-centre';
       case 'storage dashboard':
         return 'storage';
+      case 'container dashboard':
+        return 'kubernetes';
+      case 'sd-wan':
+      case 'sd-wan dashboard':
+        return 'sdwan';
     }
   }
 }

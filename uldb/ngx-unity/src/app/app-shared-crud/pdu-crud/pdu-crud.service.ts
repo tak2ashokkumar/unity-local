@@ -5,7 +5,7 @@ import { IpVersion, RxwebValidators } from '@rxweb/reactive-form-validators';
 import { Observable, of, Subject } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { PDU } from 'src/app/united-cloud/datacenter/entities/pdus.type';
-import { CABINET_FAST_ALL, CABINET_FAST_BY_DEVICE_ID, DEVICE_LIST_BY_DEVICE_TYPE, DEVICE_MODELS, GET_AGENT_CONFIGURATIONS, PDU_DELETE, PDU_MANUFACTURERS, PDU_POWER_CIRCUITS, PDU_UPDATE } from '../../shared/api-endpoint.const';
+import { CABINET_FAST_BY_DEVICE_ID, DEVICE_LIST_BY_DEVICE_TYPE, DEVICE_MODELS, GET_AGENT_CONFIGURATIONS, PDU_DELETE, PDU_MANUFACTURERS, PDU_POWER_CIRCUITS, PDU_UPDATE } from '../../shared/api-endpoint.const';
 import { DeviceMapping, HPDU_SOCKETS_PER_UNIT, NoWhitespaceValidator, PDU_MAX_SOCKETS, PDUTypes } from '../../shared/app-utility/app-utility.service';
 import { CabinetType, PDUCRUDCabinet, PDUCRUDManufacturer, PDUCRUDModel, PDUCRUDPowerCircuit } from './pdu-crud.type';
 import { UserInfoService } from '../../shared/user-info.service';
@@ -42,8 +42,8 @@ export class PduCrudService {
     return this.http.get<PDUCRUDModel[]>(DEVICE_MODELS(DeviceMapping.PDU, manufacturer));
   }
 
-  getCabinets(dcId: string, cabinetType: CabinetType = CabinetType.DEDICATED): Observable<PDUCRUDCabinet[]> {
-    return this.http.get<PDUCRUDCabinet[]>(cabinetType === CabinetType.SHARED ? CABINET_FAST_ALL() : CABINET_FAST_BY_DEVICE_ID(dcId));
+  getCabinets(dcId: string): Observable<PDUCRUDCabinet[]> {
+    return this.http.get<PDUCRUDCabinet[]>(CABINET_FAST_BY_DEVICE_ID(dcId));
   }
 
   getPowerCircuits(): Observable<PDUCRUDPowerCircuit[]> {

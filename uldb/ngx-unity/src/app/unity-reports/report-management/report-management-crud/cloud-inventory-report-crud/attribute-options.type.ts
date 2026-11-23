@@ -40,7 +40,7 @@ export const Devices = [
   'Mobile Device',
   'Databases',
 ];
-export const OtherDevices = Devices.concat('Other Device');
+export const OtherDevices = Devices.concat( 'PDU','Other Device');
 export const AgentInstalled = ['Yes', 'No', 'Not Applicable'];
 export const Monitoring = ['Enable', 'Disable', 'Not configured'];
 export const OSType = ['Linux', 'Windows', 'Mac', 'ESxi'];

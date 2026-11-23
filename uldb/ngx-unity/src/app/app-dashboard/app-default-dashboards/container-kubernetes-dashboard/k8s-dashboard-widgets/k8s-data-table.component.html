@@ -1,0 +1,94 @@
+<div class="table-view-container">
+  <div class="search-row mb-2">
+    <!-- Same markup as the shared search-box, which has a fixed "Search" placeholder. -->
+    <div class="input-group">
+      <div class="input-group-prepend">
+        <span class="input-group-text p-1"><i class="fa fa-search font-xs-sm"></i></span>
+      </div>
+      <input class="form-control form-control-sm" type="text" autocomplete="off" [placeholder]="searchPlaceholder"
+        [attr.aria-label]="searchPlaceholder" [ngModelOptions]="{standalone: true}" [ngModel]="searchText"
+        (keydown.enter)="$event.preventDefault()" (ngModelChange)="onSearched($event)">
+    </div>
+  </div>
+
+  <div class="table-responsive border rounded k8s-table-scroll mb-3">
+    <table class="table table-sm mb-0 k8s-dashboard-table" sortableTable (sorted)="onSorted($event)">
+      <thead class="bg-light">
+        <tr>
+          <ng-container *ngFor="let col of columns; trackBy: trackByColumn">
+            <th *ngIf="col.sortable !== false" [sortable-column]="col.key" [sort-direction]="sortDirectionOf(col)"
+              [class.col-sorted]="!!sortDirectionOf(col)">
+              {{ col.label }}<i *ngIf="col.tip" class="fas fa-info-circle info-tip" [tooltip]="col.tip"
+                container="body" (click)="$event.stopPropagation()"></i>
+            </th>
+            <th *ngIf="col.sortable === false">
+              {{ col.label }}<i *ngIf="col.tip" class="fas fa-info-circle info-tip" [tooltip]="col.tip"
+                container="body"></i>
+            </th>
+          </ng-container>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of pageRows; trackBy: trackByRow">
+          <td *ngFor="let col of columns; trackBy: trackByColumn" [ngSwitch]="col.type"
+            [class.usage-col]="col.type === 'usage'" [class.message-col]="col.key === 'message'">
+            <ng-container *ngIf="row.cells[col.key] as cell">
+              <ng-container *ngSwitchCase="'link'">
+                <a *ngIf="cell.link; else plainLink" class="name-link" [routerLink]="cell.link"
+                  [tooltip]="cell.text" container="body">{{ cell.text }}</a>
+                <ng-template #plainLink><span [tooltip]="cell.text" container="body">{{ cell.text }}</span></ng-template>
+                <div *ngIf="cell.caption" class="cell-caption">{{ cell.caption }}</div>
+              </ng-container>
+
+              <ng-container *ngSwitchCase="'usage'">
+                <ng-container *ngIf="cell.percent !== undefined && cell.percent !== null; else usageText">
+                  <div class="font-xs-sm font-500 text-dark mb-1">{{ cell.text }}</div>
+                  <div class="progress usage-progress bg-light">
+                    <div class="progress-bar" [ngClass]="usageClass(cell)" role="progressbar"
+                      [style.width.%]="cell.percent" [attr.aria-valuenow]="cell.percent" aria-valuemin="0"
+                      aria-valuemax="100"></div>
+                  </div>
+                  <div *ngIf="cell.caption" class="cell-caption">{{ cell.caption }}</div>
+                </ng-container>
+                <ng-template #usageText><span [class.text-muted]="cell.muted">{{ cell.text }}</span></ng-template>
+              </ng-container>
+
+              <span *ngSwitchCase="'badge'" class="k8s-badge" [ngClass]="cell.tone">{{ cell.text }}</span>
+
+              <span *ngSwitchCase="'status'" class="status-icon" [ngClass]="cell.tone">
+                <i class="fas" [ngClass]="cell.icon"></i> {{ cell.text }}
+              </span>
+
+              <span *ngSwitchCase="'cluster'" class="cluster-pill" [style.background]="cell.color || '#9aa4ae'"
+                [tooltip]="cell.text" container="body">{{ cell.text }}</span>
+
+              <span *ngSwitchCase="'number'" class="font-weight-bold status-text" [ngClass]="cell.tone"
+                [class.text-muted]="cell.muted">{{ cell.text }}</span>
+
+              <span *ngSwitchDefault [class.text-muted]="cell.muted" [tooltip]="cell.muted ? null : cell.text"
+                container="body">{{ cell.text }}</span>
+            </ng-container>
+          </td>
+        </tr>
+        <tr *ngIf="!pageRows.length">
+          <td [attr.colspan]="columns.length" class="text-center text-muted py-4 empty-row">
+            <span *ngIf="widget?.loading"><i class="fas fa-circle-notch fa-spin mr-1"></i>Loading...</span>
+            <span *ngIf="!widget?.loading && widget?.error" class="text-danger">
+              <i class="fas fa-exclamation-circle mr-1"></i>Unable to load data.</span>
+            <span *ngIf="!widget?.loading && !widget?.error">{{ widget?.emptyText || 'No data available.' }}</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="d-flex flex-wrap align-items-center justify-content-between table-footer" *ngIf="matchedCount">
+    <div class="d-flex align-items-center">
+      <table-page-size [currentPageSize]="pageSize" [totalCount]="matchedCount" [pageSizes]="pageSizes"
+        alignClass="mr-3" (pageSizeChange)="onPageSizeChange($event)"></table-page-size>
+      <table-entries [pageNo]="pageNo" [pageSize]="pageSize" [totalCount]="matchedCount"></table-entries>
+    </div>
+    <table-pager [pageNo]="pageNo" [pageSize]="pageSize" [totalCount]="matchedCount"
+      (pageChange)="onPageChange($event)"></table-pager>
+  </div>
+</div>

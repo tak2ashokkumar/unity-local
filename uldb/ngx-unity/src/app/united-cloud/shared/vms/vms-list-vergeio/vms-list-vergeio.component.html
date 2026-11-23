@@ -28,8 +28,9 @@
                 <table class="table table-sm text-left">
                     <thead class="bg-light">
                         <tr>
-                            <th class="tdw-25">VM Name</th>
-                            <th class="tdw-15 text-center">Power State</th>
+                            <th class="tdw-20">VM Name</th>
+                            <th class="tdw-10 text-center">Power State</th>
+                            <th class="tdw-10 text-center">Status</th>
                             <th class="tdw-20">Cluster</th>
                             <th class="tdw-20">Host</th>
                             <th class="tdw-10 text-center">vCPU</th>
@@ -39,14 +40,22 @@
                     </thead>
                     <tbody>
                         <tr *ngFor="let view of viewData; trackBy: trackByUuid" truncateText>
-                            <td class="tdw-25">
+                            <td class="tdw-20">
                                 <button class="btn btn-link text-decoration-none p-0 table-column-btn" type="button"
                                     [tooltip]="view.name" (click)="goToDetails(view)" accessControl
                                     moduleName="Monitoring" accessType="View Monitoring"
                                     elementType="div">{{view.name}}</button>
                             </td>
-                            <td class="tdw-15 text-center">
+                            <td class="tdw-10 text-center">
                                 <shared-device-status [status]="view.powerStatus"></shared-device-status>
+                            </td>
+                            <td class="tdw-10 text-center">
+                                <div [popover]="monitoringDetails" triggers="mouseenter:mouseleave" container="body">
+                                    <shared-device-status [status]="view.deviceStatus"></shared-device-status>
+                                </div>
+                                <ng-template #monitoringDetails>
+                                    <devices-popover [data]="view.popOverDetails"></devices-popover>
+                                </ng-template>
                             </td>
                             <td class="tdw-20">
                                 <div [tooltip]="view.clusterId">{{view.clusterId}}</div>

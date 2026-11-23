@@ -21,7 +21,8 @@
                 </form>
             </div>
             <div class="card-footer bg-transparent border-top-0">
-                <button class="btn btn-sm btn-success pull-right ml-1" type="button" [disabled]="form && form.pristine"
+                <button class="btn btn-sm btn-success pull-right ml-1" type="button"
+                    [disabled]="!form || form.invalid || (monitoring?.configured && form.pristine)"
                     (click)="activateMonitoring()">Activate Monitoring</button>
 
                 <button class="btn btn-sm btn-warning pull-right ml-1" type="button" *ngIf="monitoringDetails"

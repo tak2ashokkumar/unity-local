@@ -60,6 +60,7 @@ export class DevicesMonitoringConfigComponent implements OnInit, OnDestroy {
   selectedTemplates: MonitoringTemplate[] = [];
   searchValue: string = '';
   isAPIOptionRequired: boolean = false;
+  isAPIOnly: boolean = false;
   isAgentOptionRequired: boolean = false;
   isSNMPOptionRequired: boolean = false;
   showSNMPTrap: boolean = false;
@@ -111,6 +112,12 @@ export class DevicesMonitoringConfigComponent implements OnInit, OnDestroy {
     this.isAgentOptionRequired = !(this.device?.deviceType == DeviceMapping.STORAGE_DEVICES || this.device?.deviceType == DeviceMapping.VIPTELA_ACCOUNT || this.device?.deviceType == DeviceMapping.MERAKI_ACCOUNT || this.device?.deviceType == DeviceMapping.SENSOR || this.device?.deviceType == DeviceMapping.SMART_PDU || this.device?.deviceType == DeviceMapping.RFID_READER);
     this.isSNMPOptionRequired = !(this.device?.deviceType == DeviceMapping.VIPTELA_ACCOUNT || this.device?.deviceType == DeviceMapping.MERAKI_ACCOUNT);
     this.isWmiSshOptionRequired = (this.device?.deviceType == DeviceMapping.VMWARE_VIRTUAL_MACHINE || this.device?.deviceType == DeviceMapping.CUSTOM_VIRTUAL_MACHINE || this.device?.deviceType == DeviceMapping.HYPER_V || this.device?.deviceType == DeviceMapping.VCLOUD || this.device?.deviceType == DeviceMapping.AWS_VIRTUAL_MACHINE || this.device?.deviceType == DeviceMapping.AZURE_VIRTUAL_MACHINE || this.device?.deviceType == DeviceMapping.GCP_VIRTUAL_MACHINE || this.device?.deviceType == DeviceMapping.NUTANIX_VIRTUAL_MACHINE || this.device?.deviceType == DeviceMapping.CONTAINER_CONTROLLER);
+    this.isAPIOnly = this.device?.deviceType === DeviceMapping.VERGEIO_VIRTUAL_MACHINE;
+    if (this.isAPIOnly) {
+      this.isAgentOptionRequired = false;
+      this.isSNMPOptionRequired = false;
+      this.isWmiSshOptionRequired = false;
+    }
 
     /** THIS IS BC FOR STATS DRILLDOWN
     *   OBSERVIUM server.uuid is used and zabbix bms.uuid is used

@@ -57,7 +57,7 @@ export class VmsListHypervService {
     const defaultScsiControllers: HypervVMScsiController[] = [{
       label: 'SCSI controller 0',
       controller_number: 0,
-      value: 'ParaVirtualSCSIController',
+      value: 'HyperVSCSIController',
       editable: true
     }];
     const defaultDvdDrives: HypervVMDvdDrive[] = [{
@@ -138,7 +138,7 @@ export class VmsListHypervService {
       scsiControllers: (scsiControllers.length ? scsiControllers : defaultScsiControllers).map((controller: HypervVMScsiController) => ({
         label: controller.label || 'SCSI controller',
         controllerNumber: controller.controller_number,
-        value: controller.value || 'ParaVirtualSCSIController',
+        value: controller.value || 'HyperVSCSIController',
         isNew: false,
         controllerDeleted: false
       })),
@@ -196,7 +196,7 @@ export class VmsListHypervService {
     return {
       label: 'SCSI controller',
       controllerNumber: null,
-      value: 'ParaVirtualSCSIController',
+      value: 'HyperVSCSIController',
       isNew: true,
       controllerDeleted: false
     };
@@ -347,7 +347,7 @@ export class VmsListHypervService {
       }));
     const scsiControllersCreate = data.newScsiControllers
       .filter(controller => !controller.controllerDeleted)
-      .map(controller => ({ label: controller.label }));
+      .map(controller => ({ label: controller.label, value: controller.value }));
     const scsiControllersRemove = data.scsiControllers
       .filter(controller => controller.controllerDeleted && controller.controllerNumber !== null && controller.controllerNumber !== undefined)
       .map(controller => ({

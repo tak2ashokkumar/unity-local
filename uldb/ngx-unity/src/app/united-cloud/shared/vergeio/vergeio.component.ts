@@ -9,8 +9,8 @@ import { PcCrudService } from 'src/app/app-shared-crud/pc-crud/pc-crud.service';
 import { StorageService, StorageType } from 'src/app/shared/app-storage/storage.service';
 import { SUMMARY_TICKET_METADATA, TICKET_SUBJECT } from 'src/app/shared/create-ticket.const';
 import { SharedCreateTicketService } from 'src/app/shared/shared-create-ticket/shared-create-ticket.service';
-import { UsageData, UsageStatsPercent } from '../entities/usage-data.type';
-import { VergeioAccountSummary, VergeioComponentSummary, VergeioIconViewData, VergeioService, VergeioUsageViewData } from './vergeio.service';
+import { UsageStatsPercent } from '../entities/usage-data.type';
+import { VergeioAccountSummary, VergeioAlertsSummary, VergeioComponentSummary, VergeioIconViewData, VergeioService, VergeioUsageViewData, VergeioWidgetData } from './vergeio.service';
 
 @Component({
   selector: 'vergeio',
@@ -21,11 +21,11 @@ import { VergeioAccountSummary, VergeioComponentSummary, VergeioIconViewData, Ve
 export class VergeioComponent implements OnInit, OnDestroy {
   private ngUnsubscribe = new Subject<void>();
   pcId: string;
-  activeCloud: PrivateCLoudFast;
 
   account: VergeioAccountSummary;
   view: VergeioIconViewData;
   summary: VergeioComponentSummary;
+  alertSummary: VergeioAlertsSummary;
   iconMapping = FaIconMapping;
 
   showStastics: boolean = true;
@@ -39,16 +39,12 @@ export class VergeioComponent implements OnInit, OnDestroy {
     private utilService: AppUtilityService,
     private crudSvc: PcCrudService,
     private storageSvc: StorageService,
-    private ticketSvc: SharedCreateTicketService) {
+    private ticketSvc: SharedCreateTicketService) { }
+
+  ngOnInit(): void {
     this.route.parent.paramMap.pipe(takeUntil(this.ngUnsubscribe)).subscribe((params: ParamMap) => {
       this.pcId = params.get('pcId');
     });
-    this.route.parent.data.pipe(takeUntil(this.ngUnsubscribe)).subscribe((data) => {
-      this.activeCloud = data.tabItems ? data.tabItems.find((ti: PrivateCLoudFast) => ti.uuid == this.pcId) : null;
-    });
-  }
-
-  ngOnInit(): void {
     this.getData();
   }
 
@@ -78,8 +74,11 @@ export class VergeioComponent implements OnInit, OnDestroy {
   }
 
   getUsageData() {
-    this.svc.getUsageData(this.pcId).pipe(takeUntil(this.ngUnsubscribe)).subscribe((data: UsageData) => {
+    this.alertSummary = null;
+    this.svc.getUsageData(this.pcId).pipe(takeUntil(this.ngUnsubscribe)).subscribe((data: VergeioWidgetData) => {
       this.usageData = this.svc.convertToUsageViewData(data);
+      this.alertSummary = data.alerts;
+      this.showStastics = true;
       this.statsPercent = this.utilService.getStatsPercent(data);
     }, (err: HttpErrorResponse) => {
       this.showStastics = false;
@@ -87,11 +86,7 @@ export class VergeioComponent implements OnInit, OnDestroy {
   }
 
   get totalResources(): number {
-    if (!this.summary) {
-      return 0;
-    }
-    return (this.summary.vm || 0) + (this.summary.cluster || 0) + (this.summary.host || 0)
-      + (this.summary.datastore || 0) + (this.summary.network || 0);
+    return this.account?.total_resources || 0;
   }
 
   getProgressClass(value: number): string {
