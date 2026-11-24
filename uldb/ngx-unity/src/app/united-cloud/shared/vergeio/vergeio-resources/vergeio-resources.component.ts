@@ -6,6 +6,8 @@ import { finalize, takeUntil } from 'rxjs/operators';
 import { AppNotificationService } from 'src/app/shared/app-notification/app-notification.service';
 import { Notification } from 'src/app/shared/app-notification/notification.type';
 import { AppSpinnerService } from 'src/app/shared/app-spinner/app-spinner.service';
+import { StorageService, StorageType } from 'src/app/shared/app-storage/storage.service';
+import { DeviceMapping } from 'src/app/shared/app-utility/app-utility.service';
 import { PAGE_SIZES, SearchCriteria } from 'src/app/shared/table-functionality/search-criteria';
 import { VergeioResource, VergeioResourcesService } from './vergeio-resources.service';
 
@@ -29,6 +31,7 @@ export class VergeioResourcesComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private svc: VergeioResourcesService,
     private spinnerSvc: AppSpinnerService,
+    private storageSvc: StorageService,
     private notificationSvc: AppNotificationService) {
     this.currentCriteria = { sortColumn: '', sortDirection: '', searchValue: '', pageNo: 1, pageSize: PAGE_SIZES.DEFAULT_PAGE_SIZE };
   }
@@ -77,7 +80,7 @@ export class VergeioResourcesComponent implements OnInit, OnDestroy {
     this.svc.getResources(this.resourceType, this.pcId, this.currentCriteria).pipe(takeUntil(this.ngUnsubscribe), finalize(() => this.spinnerSvc.stop('main')))
       .subscribe(res => {
         this.count = res.count;
-        this.viewData = res.results ? res.results : [];
+        this.viewData = res.results ? res.results.map(r => this.svc.withMonitoringState(r)) : [];
       }, (err: HttpErrorResponse) => {
         this.viewData = [];
         this.notificationSvc.error(new Notification(`Failed to load VergeIO ${this.title}.`));
@@ -93,6 +96,33 @@ export class VergeioResourcesComponent implements OnInit, OnDestroy {
     let i = Math.floor(Math.log(bytes) / Math.log(1024));
     i = Math.min(i, units.length - 1);
     return (bytes / Math.pow(1024, i)).toFixed(2) + ' ' + units[i];
+  }
+
+  // Map the plural resourceType to its per-type monitoring device type so the shared
+  // zbx shell builds the right customer/vergeio/{clusters|datastores|networks}/ URLs.
+  private get deviceType(): DeviceMapping {
+    switch (this.resourceType) {
+      case 'clusters': return DeviceMapping.VERGEIO_CLUSTER;
+      case 'datastores': return DeviceMapping.VERGEIO_DATASTORE;
+      case 'networks': return DeviceMapping.VERGEIO_NETWORK;
+      default: return null;
+    }
+  }
+
+  // Name click opens the resource's monitoring details; the chart icon opens stats
+  // (graphs when configured+enabled, else the API/template Configuration page).
+  goToDetails(view: VergeioResource) {
+    this.storageSvc.put('device', { name: view.name, deviceType: this.deviceType, configured: view.monitoring?.configured }, StorageType.SESSIONSTORAGE);
+    this.router.navigate([view.uuid, 'zbx', 'details'], { relativeTo: this.route });
+  }
+
+  goToStats(view: VergeioResource) {
+    this.storageSvc.put('device', { name: view.name, deviceType: this.deviceType, configured: view.monitoring?.configured }, StorageType.SESSIONSTORAGE);
+    if (view.monitoring?.configured && view.monitoring?.enabled) {
+      this.router.navigate([view.uuid, 'zbx', 'monitoring-graphs'], { relativeTo: this.route });
+    } else {
+      this.router.navigate([view.uuid, 'zbx', 'configure'], { relativeTo: this.route });
+    }
   }
 
   goBack() {

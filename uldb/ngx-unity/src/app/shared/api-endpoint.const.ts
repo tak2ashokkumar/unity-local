@@ -139,6 +139,13 @@ export const VERGEIO_COMPONENT_SUMMARY = (accountId: string) => `customer/vergei
 // Discovered VergeIO resource lists (resourceType = clusters | hosts | datastores | networks), scoped by cloud_uuid.
 export const VERGEIO_RESOURCE_LIST = (resourceType: string) => `customer/vergeio/${resourceType}/`;
 
+// VergeIO cluster drill-down (mirrors the vCenter cluster pages). Scoped by cloud_uuid for the
+// list-level cards and by cluster_uuid for the per-cluster detail cards.
+export const VERGEIO_CLUSTER_RESOURCES = () => `customer/vergeio/clusters/cluster_resources/`;
+export const VERGEIO_CLUSTER_ALERTS = () => `customer/vergeio/clusters/cluster_alerts/`;
+export const VERGEIO_CLUSTER_SUMMARY = () => `customer/vergeio/clusters/summary/`;
+export const VERGEIO_VDCS = () => `customer/vergeio/vdcs/`;
+
 export const VERGEIO_DISCOVERY = (accountId: string) => `customer/vergeio/accounts/${accountId}/discovery/`;
 
 export const VERGEIO_PROVISION_VM = (accountId: string) => `customer/vergeio/accounts/${accountId}/provision_vm/`;
@@ -2164,6 +2171,9 @@ export const MONITORING_CONFIGURATION_BY_DEVICE_TYPE = (deviceType: DeviceMappin
         case DeviceMapping.OTHER_DEVICES: return `customer/customdevices/${deviceId}/monitoring/`;
         case DeviceMapping.VMWARE_VIRTUAL_MACHINE: return `rest/vmware/migrate/${deviceId}/monitoring/`;
         case DeviceMapping.VERGEIO_VIRTUAL_MACHINE: return `customer/vergeio/virtual_machines/${deviceId}/monitoring/`;
+        case DeviceMapping.VERGEIO_CLUSTER: return `customer/vergeio/clusters/${deviceId}/monitoring/`;
+        case DeviceMapping.VERGEIO_DATASTORE: return `customer/vergeio/datastores/${deviceId}/monitoring/`;
+        case DeviceMapping.VERGEIO_NETWORK: return `customer/vergeio/networks/${deviceId}/monitoring/`;
         case DeviceMapping.VCLOUD: return `customer/vclouds/virtual_machines/${deviceId}/monitoring/`;
         case DeviceMapping.HYPER_V: return `customer/hyperv/vms/${deviceId}/monitoring/`;
         case DeviceMapping.ESXI: return `rest/vmware/esxi_vms/${deviceId}/monitoring/`;
@@ -2209,6 +2219,9 @@ export const TOGGLE_MONITORING_BY_DEVICE_TYPE = (deviceType: DeviceMapping, devi
         case DeviceMapping.OTHER_DEVICES: return `customer/customdevices/${deviceId}/monitoring/${action}/`;
         case DeviceMapping.VMWARE_VIRTUAL_MACHINE: return `rest/vmware/migrate/${deviceId}/monitoring/${action}/`;
         case DeviceMapping.VERGEIO_VIRTUAL_MACHINE: return `customer/vergeio/virtual_machines/${deviceId}/monitoring/${action}/`;
+        case DeviceMapping.VERGEIO_CLUSTER: return `customer/vergeio/clusters/${deviceId}/monitoring/${action}/`;
+        case DeviceMapping.VERGEIO_DATASTORE: return `customer/vergeio/datastores/${deviceId}/monitoring/${action}/`;
+        case DeviceMapping.VERGEIO_NETWORK: return `customer/vergeio/networks/${deviceId}/monitoring/${action}/`;
         case DeviceMapping.VCLOUD: return `customer/vclouds/virtual_machines/${deviceId}/monitoring/${action}/`;
         case DeviceMapping.HYPER_V: return `customer/hyperv/vms/${deviceId}/monitoring/${action}/`;
         case DeviceMapping.ESXI: return `rest/vmware/esxi_vms/${deviceId}/monitoring/${action}/`;
@@ -2276,6 +2289,9 @@ export const GET_DEVICE_MONITORING_BY_DEVICE_TYPE = (deviceType: DeviceMapping, 
         case DeviceMapping.OTHER_DEVICES: return `customer/customdevices/${deviceId}/`;
         case DeviceMapping.VMWARE_VIRTUAL_MACHINE: return `rest/vmware/migrate/${deviceId}/`;
         case DeviceMapping.VERGEIO_VIRTUAL_MACHINE: return `customer/vergeio/virtual_machines/${deviceId}/`;
+        case DeviceMapping.VERGEIO_CLUSTER: return `customer/vergeio/clusters/${deviceId}/`;
+        case DeviceMapping.VERGEIO_DATASTORE: return `customer/vergeio/datastores/${deviceId}/`;
+        case DeviceMapping.VERGEIO_NETWORK: return `customer/vergeio/networks/${deviceId}/`;
         case DeviceMapping.VCLOUD: return `customer/vclouds/virtual_machines/${deviceId}/`;
         case DeviceMapping.HYPER_V: return `customer/hyperv/vms/${deviceId}/`;
         case DeviceMapping.ESXI: return `rest/vmware/esxi_vms/${deviceId}/`;
@@ -2317,6 +2333,9 @@ export const ZABBIX_DEVICE_DATA_BY_DEVICE_TYPE = (deviceType: DeviceMapping, dev
         case DeviceMapping.DB_SERVER: return `customer/database_servers/${deviceId}/monitoring/device_data/`;
         case DeviceMapping.VMWARE_VIRTUAL_MACHINE: return `rest/vmware/migrate/${deviceId}/monitoring/device_data/`;
         case DeviceMapping.VERGEIO_VIRTUAL_MACHINE: return `customer/vergeio/virtual_machines/${deviceId}/monitoring/device_data/`;
+        case DeviceMapping.VERGEIO_CLUSTER: return `customer/vergeio/clusters/${deviceId}/monitoring/device_data/`;
+        case DeviceMapping.VERGEIO_DATASTORE: return `customer/vergeio/datastores/${deviceId}/monitoring/device_data/`;
+        case DeviceMapping.VERGEIO_NETWORK: return `customer/vergeio/networks/${deviceId}/monitoring/device_data/`;
         case DeviceMapping.VCLOUD: return `customer/vclouds/virtual_machines/${deviceId}/monitoring/device_data/`;
         case DeviceMapping.HYPER_V: return `customer/hyperv/vms/${deviceId}/monitoring/device_data/`;
         case DeviceMapping.ESXI: return `rest/vmware/esxi_vms/${deviceId}/monitoring/device_data/`;
@@ -2355,6 +2374,9 @@ export const ZABBIX_DEVICE_ALERTS_BY_DEVICE_TYPE_AND_DEVICE_ID = (deviceType: De
         case DeviceMapping.OTHER_DEVICES: return `customer/customdevices/${deviceId}/monitoring/alerts/`;
         case DeviceMapping.VMWARE_VIRTUAL_MACHINE: return `rest/vmware/migrate/${deviceId}/monitoring/alerts/`;
         case DeviceMapping.VERGEIO_VIRTUAL_MACHINE: return `customer/vergeio/virtual_machines/${deviceId}/monitoring/alerts/`;
+        case DeviceMapping.VERGEIO_CLUSTER: return `customer/vergeio/clusters/${deviceId}/monitoring/alerts/`;
+        case DeviceMapping.VERGEIO_DATASTORE: return `customer/vergeio/datastores/${deviceId}/monitoring/alerts/`;
+        case DeviceMapping.VERGEIO_NETWORK: return `customer/vergeio/networks/${deviceId}/monitoring/alerts/`;
         case DeviceMapping.VCLOUD: return `customer/vclouds/virtual_machines/${deviceId}/monitoring/alerts/`;
         case DeviceMapping.HYPER_V: return `customer/hyperv/vms/${deviceId}/monitoring/alerts/`;
         case DeviceMapping.ESXI: return `rest/vmware/esxi_vms/${deviceId}/monitoring/alerts/`;
@@ -2394,6 +2416,9 @@ export const ZABBIX_DEVICE_GRAPHS = (deviceType: DeviceMapping, deviceId: string
         case DeviceMapping.OTHER_DEVICES: return `customer/customdevices/${deviceId}/monitoring/graphs/`;
         case DeviceMapping.VMWARE_VIRTUAL_MACHINE: return `rest/vmware/migrate/${deviceId}/monitoring/graphs/`;
         case DeviceMapping.VERGEIO_VIRTUAL_MACHINE: return `customer/vergeio/virtual_machines/${deviceId}/monitoring/graphs/`;
+        case DeviceMapping.VERGEIO_CLUSTER: return `customer/vergeio/clusters/${deviceId}/monitoring/graphs/`;
+        case DeviceMapping.VERGEIO_DATASTORE: return `customer/vergeio/datastores/${deviceId}/monitoring/graphs/`;
+        case DeviceMapping.VERGEIO_NETWORK: return `customer/vergeio/networks/${deviceId}/monitoring/graphs/`;
         case DeviceMapping.VCLOUD: return `customer/vclouds/virtual_machines/${deviceId}/monitoring/graphs/`;
         case DeviceMapping.HYPER_V: return `customer/hyperv/vms/${deviceId}/monitoring/graphs/`;
         case DeviceMapping.ESXI: return `rest/vmware/esxi_vms/${deviceId}/monitoring/graphs/`;
@@ -2447,6 +2472,9 @@ export const MANAGE_ZABBIX_DEVICE_GRAPH = (deviceType: DeviceMapping, deviceId: 
         case DeviceMapping.OTHER_DEVICES: return `customer/customdevices/${deviceId}/monitoring/graphs/${graphId}/`;
         case DeviceMapping.VMWARE_VIRTUAL_MACHINE: return `rest/vmware/migrate/${deviceId}/monitoring/graphs/${graphId}/`;
         case DeviceMapping.VERGEIO_VIRTUAL_MACHINE: return `customer/vergeio/virtual_machines/${deviceId}/monitoring/graphs/${graphId}/`;
+        case DeviceMapping.VERGEIO_CLUSTER: return `customer/vergeio/clusters/${deviceId}/monitoring/graphs/${graphId}/`;
+        case DeviceMapping.VERGEIO_DATASTORE: return `customer/vergeio/datastores/${deviceId}/monitoring/graphs/${graphId}/`;
+        case DeviceMapping.VERGEIO_NETWORK: return `customer/vergeio/networks/${deviceId}/monitoring/graphs/${graphId}/`;
         case DeviceMapping.VCLOUD: return `customer/vclouds/virtual_machines/${deviceId}/monitoring/graphs/${graphId}/`;
         case DeviceMapping.HYPER_V: return `customer/hyperv/vms/${deviceId}/monitoring/graphs/${graphId}/`;
         case DeviceMapping.ESXI: return `rest/vmware/esxi_vms/${deviceId}/monitoring/graphs/${graphId}/`;
@@ -2497,6 +2525,9 @@ export const ZABBIX_DEVICE_GRAPH_IMAGE = (deviceType: DeviceMapping, deviceId: s
         case DeviceMapping.OTHER_DEVICES: return `customer/customdevices/${deviceId}/monitoring/graph_image/${graphId}/`;
         case DeviceMapping.VMWARE_VIRTUAL_MACHINE: return `rest/vmware/migrate/${deviceId}/monitoring/graph_image/${graphId}/`;
         case DeviceMapping.VERGEIO_VIRTUAL_MACHINE: return `customer/vergeio/virtual_machines/${deviceId}/monitoring/graph_image/${graphId}/`;
+        case DeviceMapping.VERGEIO_CLUSTER: return `customer/vergeio/clusters/${deviceId}/monitoring/graph_image/${graphId}/`;
+        case DeviceMapping.VERGEIO_DATASTORE: return `customer/vergeio/datastores/${deviceId}/monitoring/graph_image/${graphId}/`;
+        case DeviceMapping.VERGEIO_NETWORK: return `customer/vergeio/networks/${deviceId}/monitoring/graph_image/${graphId}/`;
         case DeviceMapping.VCLOUD: return `customer/vclouds/virtual_machines/${deviceId}/monitoring/graph_image/${graphId}/`;
         case DeviceMapping.HYPER_V: return `customer/hyperv/vms/${deviceId}/monitoring/graph_image/${graphId}/`;
         case DeviceMapping.ESXI: return `rest/vmware/esxi_vms/${deviceId}/monitoring/graph_image/${graphId}/`;
@@ -2549,6 +2580,9 @@ export const ZABBIX_DEVICE_GRAPH_ITEMS = (deviceType: DeviceMapping, deviceId: s
         case DeviceMapping.OTHER_DEVICES: return `customer/customdevices/${deviceId}/monitoring/items/`;
         case DeviceMapping.VMWARE_VIRTUAL_MACHINE: return `rest/vmware/migrate/${deviceId}/monitoring/items/`;
         case DeviceMapping.VERGEIO_VIRTUAL_MACHINE: return `customer/vergeio/virtual_machines/${deviceId}/monitoring/items/`;
+        case DeviceMapping.VERGEIO_CLUSTER: return `customer/vergeio/clusters/${deviceId}/monitoring/items/`;
+        case DeviceMapping.VERGEIO_DATASTORE: return `customer/vergeio/datastores/${deviceId}/monitoring/items/`;
+        case DeviceMapping.VERGEIO_NETWORK: return `customer/vergeio/networks/${deviceId}/monitoring/items/`;
         case DeviceMapping.VCLOUD: return `customer/vclouds/virtual_machines/${deviceId}/monitoring/items/`;
         case DeviceMapping.HYPER_V: return `customer/hyperv/vms/${deviceId}/monitoring/items/`;
         case DeviceMapping.ESXI: return `rest/vmware/esxi_vms/${deviceId}/monitoring/items/`;
@@ -2601,6 +2635,9 @@ export const ZABBIX_DEVICE_GRAPH_NUMBERIC_ITEMS = (deviceType: DeviceMapping, de
         case DeviceMapping.OTHER_DEVICES: return `customer/customdevices/${deviceId}/monitoring/numeric_items/`;
         case DeviceMapping.VMWARE_VIRTUAL_MACHINE: return `rest/vmware/migrate/${deviceId}/monitoring/numeric_items/`;
         case DeviceMapping.VERGEIO_VIRTUAL_MACHINE: return `customer/vergeio/virtual_machines/${deviceId}/monitoring/numeric_items/`;
+        case DeviceMapping.VERGEIO_CLUSTER: return `customer/vergeio/clusters/${deviceId}/monitoring/numeric_items/`;
+        case DeviceMapping.VERGEIO_DATASTORE: return `customer/vergeio/datastores/${deviceId}/monitoring/numeric_items/`;
+        case DeviceMapping.VERGEIO_NETWORK: return `customer/vergeio/networks/${deviceId}/monitoring/numeric_items/`;
         case DeviceMapping.VCLOUD: return `customer/vclouds/virtual_machines/${deviceId}/monitoring/numeric_items/`;
         case DeviceMapping.HYPER_V: return `customer/hyperv/vms/${deviceId}/monitoring/numeric_items/`;
         case DeviceMapping.ESXI: return `rest/vmware/esxi_vms/${deviceId}/monitoring/numeric_items/`;
@@ -2651,6 +2688,9 @@ export const ZABBIX_SENSOR_DATA_BY_DEVICE_TYPE = (deviceType: DeviceMapping, dev
         case DeviceMapping.OTHER_DEVICES: return `customer/customdevices/${deviceId}/monitoring/sensor_data/`;
         case DeviceMapping.VMWARE_VIRTUAL_MACHINE: return `rest/vmware/migrate/${deviceId}/monitoring/sensor_data/`;
         case DeviceMapping.VERGEIO_VIRTUAL_MACHINE: return `customer/vergeio/virtual_machines/${deviceId}/monitoring/sensor_data/`;
+        case DeviceMapping.VERGEIO_CLUSTER: return `customer/vergeio/clusters/${deviceId}/monitoring/sensor_data/`;
+        case DeviceMapping.VERGEIO_DATASTORE: return `customer/vergeio/datastores/${deviceId}/monitoring/sensor_data/`;
+        case DeviceMapping.VERGEIO_NETWORK: return `customer/vergeio/networks/${deviceId}/monitoring/sensor_data/`;
         case DeviceMapping.VCLOUD: return `customer/vclouds/virtual_machines/${deviceId}/monitoring/sensor_data/`;
         case DeviceMapping.HYPER_V: return `customer/hyperv/vms/${deviceId}/monitoring/sensor_data/`;
         case DeviceMapping.ESXI: return `rest/vmware/esxi_vms/${deviceId}/monitoring/sensor_data/`;
@@ -2679,6 +2719,9 @@ export const TRIGGERS_BY_DEVICE_TYPE = (deviceType: DeviceMapping, deviceId: str
         case DeviceMapping.DB_SERVER: return `customer/database_servers/${deviceId}/monitoring/triggers/${triggerId ? triggerId.concat('/') : ''}`;
         case DeviceMapping.VMWARE_VIRTUAL_MACHINE: return `rest/vmware/migrate/${deviceId}/monitoring/triggers/${triggerId ? triggerId.concat('/') : ''}`;
         case DeviceMapping.VERGEIO_VIRTUAL_MACHINE: return `customer/vergeio/virtual_machines/${deviceId}/monitoring/triggers/${triggerId ? triggerId.concat('/') : ''}`;
+        case DeviceMapping.VERGEIO_CLUSTER: return `customer/vergeio/clusters/${deviceId}/monitoring/triggers/${triggerId ? triggerId.concat('/') : ''}`;
+        case DeviceMapping.VERGEIO_DATASTORE: return `customer/vergeio/datastores/${deviceId}/monitoring/triggers/${triggerId ? triggerId.concat('/') : ''}`;
+        case DeviceMapping.VERGEIO_NETWORK: return `customer/vergeio/networks/${deviceId}/monitoring/triggers/${triggerId ? triggerId.concat('/') : ''}`;
         case DeviceMapping.VCLOUD: return `customer/vclouds/virtual_machines/${deviceId}/monitoring/triggers/${triggerId ? triggerId.concat('/') : ''}`;
         case DeviceMapping.HYPER_V: return `customer/hyperv/vms/${deviceId}/monitoring/triggers/${triggerId ? triggerId.concat('/') : ''}`;
         case DeviceMapping.ESXI: return `rest/vmware/esxi_vms/${deviceId}/monitoring/triggers/${triggerId ? triggerId.concat('/') : ''}`;
@@ -2914,6 +2957,9 @@ export const ZABBIX_DEVICE_GRAPH_BY_DEVICE_TYPE = (deviceType: DeviceMapping, de
         case DeviceMapping.PDU: return `customer/pdus/${deviceId}/monitoring/preview_graph_image/${graphId}/`;
         case DeviceMapping.VMWARE_VIRTUAL_MACHINE: return `rest/vmware/migrate/${deviceId}/monitoring/preview_graph_image/${graphId}/`;
         case DeviceMapping.VERGEIO_VIRTUAL_MACHINE: return `customer/vergeio/virtual_machines/${deviceId}/monitoring/preview_graph_image/${graphId}/`;
+        case DeviceMapping.VERGEIO_CLUSTER: return `customer/vergeio/clusters/${deviceId}/monitoring/preview_graph_image/${graphId}/`;
+        case DeviceMapping.VERGEIO_DATASTORE: return `customer/vergeio/datastores/${deviceId}/monitoring/preview_graph_image/${graphId}/`;
+        case DeviceMapping.VERGEIO_NETWORK: return `customer/vergeio/networks/${deviceId}/monitoring/preview_graph_image/${graphId}/`;
         case DeviceMapping.VCLOUD: return `customer/vclouds/virtual_machines/${deviceId}/monitoring/preview_graph_image/${graphId}/`;
         case DeviceMapping.HYPER_V: return `customer/hyperv/vms/${deviceId}/monitoring/preview_graph_image/${graphId}/`;
         case DeviceMapping.ESXI: return `customer/vmware/esxi_vms/${deviceId}/monitoring/preview_graph_image/${graphId}/`;
@@ -3143,6 +3189,9 @@ export const DEVICE_BY_ID = (deviceType: DeviceMapping, deviceId: string) => {
         case DeviceMapping.PDU: return `customer/pdus/${deviceId}/`;
         case DeviceMapping.VMWARE_VIRTUAL_MACHINE: return `/rest/vmware/migrate/${deviceId}/`;
         case DeviceMapping.VERGEIO_VIRTUAL_MACHINE: return `customer/vergeio/virtual_machines/${deviceId}/`;
+        case DeviceMapping.VERGEIO_CLUSTER: return `customer/vergeio/clusters/${deviceId}/`;
+        case DeviceMapping.VERGEIO_DATASTORE: return `customer/vergeio/datastores/${deviceId}/`;
+        case DeviceMapping.VERGEIO_NETWORK: return `customer/vergeio/networks/${deviceId}/`;
         case DeviceMapping.OPENSTACK_VIRTUAL_MACHINE: return `rest/openstack/migration/${deviceId}/`;
         case DeviceMapping.VCLOUD: return `rest/openstack/migration/${deviceId}/`;
         case DeviceMapping.HYPER_V: return `/customer/hyperv/vms/${deviceId}/`;
@@ -4032,6 +4081,9 @@ export const ZABBIX_DEVICE_EVENTS_BY_DEVICE_TYPE_AND_DEVICE_ID = (deviceType: De
         case DeviceMapping.OTHER_DEVICES: return `customer/customdevices/${deviceId}/monitoring/events/`;
         case DeviceMapping.VMWARE_VIRTUAL_MACHINE: return `rest/vmware/migrate/${deviceId}/monitoring/events/`;
         case DeviceMapping.VERGEIO_VIRTUAL_MACHINE: return `customer/vergeio/virtual_machines/${deviceId}/monitoring/events/`;
+        case DeviceMapping.VERGEIO_CLUSTER: return `customer/vergeio/clusters/${deviceId}/monitoring/events/`;
+        case DeviceMapping.VERGEIO_DATASTORE: return `customer/vergeio/datastores/${deviceId}/monitoring/events/`;
+        case DeviceMapping.VERGEIO_NETWORK: return `customer/vergeio/networks/${deviceId}/monitoring/events/`;
         case DeviceMapping.VCLOUD: return `customer/vclouds/virtual_machines/${deviceId}/monitoring/events/`;
         case DeviceMapping.HYPER_V: return `customer/hyperv/vms/${deviceId}/monitoring/events/`;
         case DeviceMapping.ESXI: return `rest/vmware/esxi_vms/${deviceId}/monitoring/events/`;

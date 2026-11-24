@@ -583,6 +583,9 @@ const VCENTER_ROUTES: Routes = [
 
 // VergeIO discovered-resource listings (Clusters / Datastores / Networks).
 // Hosts are shown via the shared, platform-agnostic Hypervisors tab instead.
+// Each listing owns a zbx monitoring shell (reused from VMs) for the per-row API-based
+// monitoring, driven by the stored device's per-type deviceType (VERGEIO_CLUSTER /
+// VERGEIO_DATASTORE / VERGEIO_NETWORK -> customer/vergeio/{clusters|datastores|networks}/{id}/monitoring/...).
 const VERGEIO_RESOURCE_ROUTES: Routes = [
     {
         path: 'vergeioclusters',
@@ -590,14 +593,32 @@ const VERGEIO_RESOURCE_ROUTES: Routes = [
         data: { resourceType: 'clusters', title: 'Clusters', breadcrumb: { title: 'Clusters', stepbackCount: 0 } }
     },
     {
+        path: 'vergeioclusters/:deviceid/zbx',
+        component: VmsZabbixComponent,
+        data: { breadcrumb: { title: 'Clusters', stepbackCount: 2 } },
+        children: ZABBIX_VMS_ROUTES
+    },
+    {
         path: 'vergeiodatastores',
         component: VergeioResourcesComponent,
         data: { resourceType: 'datastores', title: 'Datastores', breadcrumb: { title: 'Datastores', stepbackCount: 0 } }
     },
     {
+        path: 'vergeiodatastores/:deviceid/zbx',
+        component: VmsZabbixComponent,
+        data: { breadcrumb: { title: 'Datastores', stepbackCount: 2 } },
+        children: ZABBIX_VMS_ROUTES
+    },
+    {
         path: 'vergeionetworks',
         component: VergeioResourcesComponent,
         data: { resourceType: 'networks', title: 'Networks', breadcrumb: { title: 'Networks', stepbackCount: 0 } }
+    },
+    {
+        path: 'vergeionetworks/:deviceid/zbx',
+        component: VmsZabbixComponent,
+        data: { breadcrumb: { title: 'Networks', stepbackCount: 2 } },
+        children: ZABBIX_VMS_ROUTES
     }
 ];
 

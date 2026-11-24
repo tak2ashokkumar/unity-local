@@ -108,7 +108,7 @@ export class DevicesMonitoringConfigService {
   }
 
   buildForm(obj: SNMPCrudType, deviceType?: string, onPublicCloudVmConfig?: boolean, devicePlatform?: string) {
-    if (deviceType === DeviceMapping.VERGEIO_VIRTUAL_MACHINE) {
+    if (deviceType === DeviceMapping.VERGEIO_VIRTUAL_MACHINE || deviceType === DeviceMapping.VERGEIO_CLUSTER || deviceType === DeviceMapping.VERGEIO_DATASTORE || deviceType === DeviceMapping.VERGEIO_NETWORK) {
       this.form = this.builder.group({
         connection_type: ['API', [Validators.required, NoWhitespaceValidator]]
       });
