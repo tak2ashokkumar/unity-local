@@ -321,7 +321,17 @@ export class DevicesMonitoringConfigComponent implements OnInit, OnDestroy {
     } else if (this.form.get('connection_type').value == "API") {
       this.form.removeControl('ip_address');
       this.form.removeControl('mtp_templates');
-      this.formButtons = [DeviceMapping.VIPTELA_ACCOUNT, DeviceMapping.MERAKI_ACCOUNT, DeviceMapping.HYPERVISOR, DeviceMapping.VMWARE_VIRTUAL_MACHINE, DeviceMapping.VERGEIO_VIRTUAL_MACHINE, DeviceMapping.VERGEIO_CLUSTER, DeviceMapping.VERGEIO_DATASTORE, DeviceMapping.VERGEIO_NETWORK, DeviceMapping.RFID_READER].includes(this.device.deviceType) || this.device.hasPureOs || this.device.devicePlatform === 'Dell Storage';
+      this.formButtons = [
+        DeviceMapping.VIPTELA_ACCOUNT,
+        DeviceMapping.MERAKI_ACCOUNT,
+        DeviceMapping.HYPERVISOR,
+        DeviceMapping.VMWARE_VIRTUAL_MACHINE,
+        DeviceMapping.VERGEIO_VIRTUAL_MACHINE,
+        DeviceMapping.VERGEIO_CLUSTER,
+        DeviceMapping.VERGEIO_DATASTORE,
+        DeviceMapping.VERGEIO_NETWORK,
+        DeviceMapping.RFID_READER]
+        .includes(this.device.deviceType) || this.device.hasPureOs || this.device.devicePlatform === 'Dell Storage';
       this.showSNMPTrap = false;
     } else {
       if (!this.deviceId) {
@@ -366,7 +376,17 @@ export class DevicesMonitoringConfigComponent implements OnInit, OnDestroy {
           this.formButtons = true;
         } else {
           this.configSvc.setAPIField();
-          this.formButtons = [DeviceMapping.VIPTELA_ACCOUNT, DeviceMapping.MERAKI_ACCOUNT, DeviceMapping.HYPERVISOR, DeviceMapping.VMWARE_VIRTUAL_MACHINE, DeviceMapping.VERGEIO_VIRTUAL_MACHINE, DeviceMapping.VERGEIO_CLUSTER, DeviceMapping.VERGEIO_DATASTORE, DeviceMapping.VERGEIO_NETWORK, DeviceMapping.RFID_READER].includes(this.device.deviceType) || this.device.hasPureOs;
+          this.formButtons = [
+            DeviceMapping.VIPTELA_ACCOUNT,
+            DeviceMapping.MERAKI_ACCOUNT,
+            DeviceMapping.HYPERVISOR,
+            DeviceMapping.VMWARE_VIRTUAL_MACHINE,
+            DeviceMapping.VERGEIO_VIRTUAL_MACHINE,
+            DeviceMapping.VERGEIO_CLUSTER,
+            DeviceMapping.VERGEIO_DATASTORE,
+            DeviceMapping.VERGEIO_NETWORK,
+            DeviceMapping.RFID_READER]
+            .includes(this.device.deviceType) || this.device.hasPureOs;
         }
       } else if ((val === 'SSH' || val === 'WinRM') && this.isWmiSshOptionRequired) {
         this.configSvc.setSshWinRmFields(val);
