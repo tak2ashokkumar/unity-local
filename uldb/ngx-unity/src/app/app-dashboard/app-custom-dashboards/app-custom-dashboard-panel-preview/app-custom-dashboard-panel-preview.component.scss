@@ -1,10 +1,95 @@
-// Room for the spinner while a widget or the table is loading.
-.preview-widget-body {
+// Sizes and colours of the design's configuration-time previews (curate-dashboard.js
+// renderLivePreviewChartView / renderLivePreviewTableView / renderChartPreview).
+
+// Live Panel Preview card and its small uppercase heading.
+.preview-card {
+    background: #f8fafc;
+    border-color: #d8dbe1;
+}
+
+.preview-heading {
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    color: #57606f;
+}
+
+// One widget box: at least 135px, a small title / style badge row, a 75px chart and a footer.
+.preview-box {
+    min-height: 135px;
+    transition: all 0.2s ease;
+}
+
+.preview-box-title {
+    font-size: 11px;
+}
+
+.preview-box-badge {
+    max-width: 50%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 9px;
+}
+
+.preview-box-chart {
+    height: 75px;
+    overflow: hidden;
+}
+
+.preview-box-footer {
+    font-size: 9px;
+    color: #8892a2;
+}
+
+// Compact table: at most 220px high, scrolling inside; small bold headers on a light grey row.
+.preview-table-body {
     min-height: 120px;
 }
 
-// Keep the time-series table inside the card; it scrolls instead of growing the page.
 .preview-table {
-    max-height: 320px;
+    max-height: 220px;
     overflow-y: auto;
+}
+
+.preview-design-table {
+    th {
+        font-size: 11px;
+        font-weight: 600;
+        color: #343a40;
+        background: #f8fafc;
+        border-top: 0;
+        border-bottom: 2px solid #e2e5ec;
+    }
+
+    td {
+        font-size: 12px;
+    }
+}
+
+// Progress & Capacity Bar cells: a slim bar beside the value.
+.table-progress {
+    height: 6px;
+    min-width: 60px;
+}
+
+// Live Real-Time Chart Preview of one widget: room for its 300px chart.
+.widget-preview-body {
+    min-height: 300px;
+}
+
+// Loaders cover only their own widget / table with a light overlay, so the previous chart stays
+// visible underneath while new data loads.
+:host ::ng-deep app-spinner {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+:host ::ng-deep app-spinner .spinner-wrapper {
+    background: rgba(255, 255, 255, 0.72);
+    opacity: 1;
+    border-radius: inherit;
+}
+
+:host ::ng-deep app-spinner .wave-spinner > div {
+    background-color: #ff8900 !important;
 }

@@ -92,7 +92,24 @@ class BundleTrackerPlugin {
         }
 
         fs.mkdirSync(this.outputTrackerDir, { recursive: true, mode: 0o755 });
-        fs.writeFileSync(this.outputTrackerFile, JSON.stringify(this.contents, null, this.options.indent));
+        // On Windows the file can be briefly locked by another process (antivirus, indexer, an
+        // editor), which fails the write with UNKNOWN / EBUSY / EPERM. Try a few times, then only
+        // warn: the stats file is rewritten by the next build, and a failed write must not stop
+        // the watch build.
+        const output = JSON.stringify(this.contents, null, this.options.indent);
+        for (let attempt = 1; attempt <= 5; attempt++) {
+            try {
+                fs.writeFileSync(this.outputTrackerFile, output);
+                return;
+            } catch (err) {
+                if (attempt === 5) {
+                    console.warn(`BundleTracker: could not write ${this.outputTrackerFile} (${err.code || err.message}); it is written again on the next build.`);
+                    return;
+                }
+                // Short synchronous pause before the next try (the write happens in a sync hook).
+                Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 200);
+            }
+        }
     }
     /**
      * Compute hash for a content

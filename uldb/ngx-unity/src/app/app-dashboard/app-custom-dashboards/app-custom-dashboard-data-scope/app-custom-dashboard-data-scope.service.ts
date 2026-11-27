@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { forkJoin, Observable, of, throwError } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
+import { AppUtilityService } from 'src/app/shared/app-utility/app-utility.service';
 import {
   CUSTOM_DASHBOARD_DEVICES, CUSTOM_DASHBOARD_DEVICE_TYPES, CUSTOM_DASHBOARD_ITEMS, CUSTOM_DASHBOARD_PUBLIC_CLOUD_ACCOUNTS,
   CUSTOM_DASHBOARD_PUBLIC_CLOUD_RESOURCES, CUSTOM_DASHBOARD_PUBLIC_CLOUD_RESOURCE_ITEMS, CUSTOM_DASHBOARD_PUBLIC_CLOUD_RESOURCE_TYPES,
@@ -9,20 +10,25 @@ import {
 } from '../app-custom-dashboards-endpoint.const';
 import {
   CUSTOM_DASHBOARD_METADATA_MAX_PAGES, CUSTOM_DASHBOARD_METADATA_PAGE_SIZE, CUSTOM_DASHBOARD_NUMERIC_VALUE_TYPES,
-  CUSTOM_DASHBOARD_PUBLIC_CLOUD_AGGREGATIONS, CUSTOM_DASHBOARD_PUBLIC_CLOUD_PROVIDERS, getCustomDashboardMetricKey,
+  CUSTOM_DASHBOARD_PUBLIC_CLOUD_AGGREGATIONS, CUSTOM_DASHBOARD_PUBLIC_CLOUD_PROVIDERS, CUSTOM_DASHBOARD_PUBLIC_CLOUD_VALUE_TYPES,
+  getCustomDashboardMetricKey,
   getCustomDashboardPublicCloudDeviceType, parseCustomDashboardPublicCloudDeviceType
 } from '../app-custom-dashboards.const';
 import {
   CustomDashboardDevice, CustomDashboardDeviceType, CustomDashboardDeviceTypesResponse, CustomDashboardItem, CustomDashboardListResponse,
-  CustomDashboardMetric, CustomDashboardMetricGroup, CustomDashboardMetricOption, CustomDashboardPagedResults, CustomDashboardPublicCloudAccount,
-  CustomDashboardPublicCloudItem, CustomDashboardPublicCloudResource, CustomDashboardPublicCloudResourceType, CustomDashboardScope,
-  CustomDashboardScopeGroup, CustomDashboardScopesResponse, CustomDashboardSelectedDevice, CustomDashboardSelectedDeviceType
+  CustomDashboardMetric, CustomDashboardMetricGroup, CustomDashboardMetricOption, CustomDashboardMetricSample, CustomDashboardPagedResults,
+  CustomDashboardPublicCloudAccount, CustomDashboardPublicCloudItem, CustomDashboardPublicCloudResource, CustomDashboardPublicCloudResourceType,
+  CustomDashboardScope, CustomDashboardScopeGroup, CustomDashboardScopesResponse, CustomDashboardSelectedDevice, CustomDashboardSelectedDeviceType
 } from '../app-custom-dashboards.type';
+
+// Text sample values (log / character items) longer than this are cut short in the details.
+const SAMPLE_TEXT_MAX = 120;
 
 @Injectable()
 export class AppCustomDashboardDataScopeService {
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient,
+    private utilSvc: AppUtilityService) { }
 
   // ---------- Metadata (Data Center / Private Cloud) ----------
 
@@ -53,7 +59,8 @@ export class AppCustomDashboardDataScopeService {
     });
   }
 
-  // Multi-device listing (contract: at most 20 devices).
+  // Multi-device listing (contract: at most 20 devices). Items the server sends with
+  // selectable: false (items Zabbix reports as not supported) are not listed.
   getItems(devices: CustomDashboardSelectedDevice[]): Observable<CustomDashboardPagedResults<CustomDashboardItem>> {
     const targets = devices.map(d => ({ device_type: d.device_type, device_id: d.device_id }));
     return this.getAllPages<CustomDashboardItem>(page => {
@@ -62,7 +69,7 @@ export class AppCustomDashboardDataScopeService {
         .set('page', page)
         .set('page_size', CUSTOM_DASHBOARD_METADATA_PAGE_SIZE);
       return this.http.get<CustomDashboardListResponse<CustomDashboardItem>>(CUSTOM_DASHBOARD_ITEMS(), { params });
-    });
+    }).pipe(map(res => ({ ...res, results: res.results.filter(item => item.selectable !== false) })));
   }
 
   // ---------- Public Cloud (existing /customer/managed/<provider>/ APIs) ----------
@@ -207,18 +214,41 @@ export class AppCustomDashboardDataScopeService {
           unit: item.unit,
           value_type: item.value_type,
           aggregations: [],
-          selectable: false,
           dataAvailable: false,
           items: []
         };
       }
       const group = groups[key];
       group.items.push(item);
-      group.selectable = group.selectable || item.selectable !== false;
       group.dataAvailable = group.dataAvailable || !!item.data_available;
       (item.aggregations || []).filter(a => !group.aggregations.includes(a)).forEach(a => group.aggregations.push(a));
     });
     return Object.keys(groups).map(k => groups[k]).sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  // Sample Value of a metric: the newest last value among its devices (numbers to 2 decimals with
+  // the unit, long text cut short). Null when no device has one (e.g. Public Cloud items).
+  getMetricSample(group: CustomDashboardMetricGroup): CustomDashboardMetricSample {
+    const latest = group.items
+      .filter(i => i.last_value !== null && i.last_value !== undefined && i.last_value !== '')
+      .sort((a, b) => (b.last_clock || 0) - (a.last_clock || 0))[0];
+    if (!latest) {
+      return null;
+    }
+    const numeric = CUSTOM_DASHBOARD_NUMERIC_VALUE_TYPES.includes(latest.value_type) && !isNaN(Number(latest.last_value));
+    const text = numeric ? `${Number(Number(latest.last_value).toFixed(2))}${latest.unit ? ' ' + latest.unit : ''}` : `${latest.last_value}`;
+    return {
+      value: text.length > SAMPLE_TEXT_MAX ? `${text.slice(0, SAMPLE_TEXT_MAX)}...` : text,
+      deviceId: latest.device_id,
+      time: latest.last_clock ? this.utilSvc.toUnityOneDateFormat(latest.last_clock * 1000) : ''
+    };
+  }
+
+  // A detail the server does not send yet (polling interval, description, category): the distinct
+  // values of the metric's devices, or '-' while none is sent.
+  getMetricDetail(group: CustomDashboardMetricGroup, field: 'delay' | 'description' | 'category'): string {
+    const values = group.items.map(i => (i[field] || '').trim()).filter((v, index, all) => v && all.indexOf(v) === index);
+    return values.length ? values.join(', ') : '-';
   }
 
   getDefaultAggregation(aggregations: string[]): string {
@@ -283,9 +313,10 @@ export class AppCustomDashboardDataScopeService {
     };
   }
 
-  // Zabbix items carry no unit or aggregation list; only numeric items can be charted.
+  // Zabbix items carry no unit or aggregation list. Like Data Center / Private Cloud items,
+  // every item is selectable; non-numeric items (e.g. 'str') get 'latest' only.
   private toPublicCloudItem(item: CustomDashboardPublicCloudItem, device: CustomDashboardSelectedDevice): CustomDashboardItem {
-    const valueType = Number(item.value_type);
+    const valueType = CUSTOM_DASHBOARD_PUBLIC_CLOUD_VALUE_TYPES[item.value_type];
     const numeric = CUSTOM_DASHBOARD_NUMERIC_VALUE_TYPES.includes(valueType);
     return {
       device_type: device.device_type,
@@ -297,8 +328,8 @@ export class AppCustomDashboardDataScopeService {
       value_type: valueType,
       enabled: true,
       supported: true,
-      selectable: numeric,
-      aggregations: numeric ? [...CUSTOM_DASHBOARD_PUBLIC_CLOUD_AGGREGATIONS] : [],
+      selectable: true,
+      aggregations: numeric ? [...CUSTOM_DASHBOARD_PUBLIC_CLOUD_AGGREGATIONS] : ['latest'],
       data_available: false,
       monitoring: { instance_id: null, host_id: null }
     };

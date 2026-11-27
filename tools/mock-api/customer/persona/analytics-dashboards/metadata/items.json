@@ -6,6 +6,9 @@
       "key": "system.cpu.util",
       "unit": "%",
       "value_type": 0,
+      "delay": "1m",
+      "description": "CPU utilization in % across all cores.",
+      "category": "Performance",
       "aggregations": [
         "latest",
         "avg",
@@ -18,6 +21,9 @@
       "key": "vm.memory.utilization",
       "unit": "%",
       "value_type": 0,
+      "delay": "1m",
+      "description": "Memory used in % of total memory.",
+      "category": "Performance",
       "aggregations": [
         "latest",
         "avg",
@@ -77,9 +83,19 @@
       "name": "Operating system",
       "key": "system.sw.os",
       "unit": "",
-      "value_type": 4,
+      "value_type": 1,
       "aggregations": [],
       "selectable": false
+    },
+    {
+      "name": "Event log",
+      "key": "eventlog[System]",
+      "unit": "",
+      "value_type": 2,
+      "sample_value": "Service Control Manager: The Windows Update service entered the running state.",
+      "aggregations": [
+        "latest"
+      ]
     }
   ],
   "switch": [

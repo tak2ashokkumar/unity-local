@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ValidationErrors } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { CUSTOM_DASHBOARD_BY_ID, CUSTOM_DASHBOARD_FILTER_OPTIONS } from '../app-custom-dashboards-endpoint.const';
-import { CUSTOM_DASHBOARD_GLOBAL_FILTERS } from '../app-custom-dashboards.const';
+import { CUSTOM_DASHBOARD_GLOBAL_FILTERS, CUSTOM_DASHBOARD_SOURCE_KINDS, CUSTOM_DASHBOARD_TIMEFRAMES } from '../app-custom-dashboards.const';
 import {
   CustomDashboard, CustomDashboardDefinition, CustomDashboardFilterOption, CustomDashboardFilterOptionGroup,
   CustomDashboardFilterOptionsResponse, CustomDashboardGlobalFilter, CustomDashboardPanel, CustomDashboardScope
@@ -40,29 +40,29 @@ export class AppCustomDashboardGlobalFiltersService {
     return this.http.get<CustomDashboardFilterOptionsResponse>(CUSTOM_DASHBOARD_FILTER_OPTIONS());
   }
 
-  // The filter-options API reports Public Cloud and Account / Subscription as unavailable, so
-  // their options come from the existing Public Cloud accounts (the same accounts the Data
-  // Scope tree lists): the providers that have accounts, and every account. A server list
-  // that does have options is kept. accounts null = the accounts could not be loaded.
+  // Options the UI builds itself, as the story defines these filters (whatever the filter-options
+  // API sends for them today):
+  // - Public Cloud: the providers that have accounts (AWS, Azure, GCP, Oracle Cloud).
+  // - Account / Subscription: every Public Cloud account, from the same accounts the Data Scope
+  //   tree lists. accounts null = the accounts could not be loaded.
+  // - Cloud Type: Data Center, Private Cloud and Public Cloud (the Data Scope source kinds).
+  // - Time Range: the story's ranges incl. Last 90 days (CUSTOM_DASHBOARD_TIMEFRAMES), the same list
+  //   as the widget Time Range.
   addPublicCloudOptions(groups: CustomDashboardFilterOptionGroup[], accounts: CustomDashboardScope[]): CustomDashboardFilterOptionGroup[] {
-    if (!accounts) {
-      return groups;
-    }
     const providers: CustomDashboardFilterOption[] = [];
-    accounts.filter(a => a.provider && !providers.some(p => p.id === a.provider.id))
+    (accounts || []).filter(a => a.provider && !providers.some(p => p.id === a.provider.id))
       .forEach(a => providers.push({ id: a.provider.id, name: a.provider.name }));
-    const accountOptions: CustomDashboardFilterOption[] = accounts.map(a => ({ id: a.id, name: a.provider ? `${a.name} (${a.provider.name})` : a.name }));
-    const reason = 'No public cloud accounts found.';
-    const publicCloudGroups: CustomDashboardFilterOptionGroup[] = [
+    const accountOptions: CustomDashboardFilterOption[] = (accounts || []).map(a => ({ id: a.id, name: a.provider ? `${a.name} (${a.provider.name})` : a.name }));
+    const reason = accounts ? 'No public cloud accounts found.' : 'Failed to fetch public cloud accounts.';
+    const uiGroups: CustomDashboardFilterOptionGroup[] = [
       { key: 'publiccloud', available: providers.length > 0, reason: providers.length ? null : reason, options: providers },
-      { key: 'account', available: accountOptions.length > 0, reason: accountOptions.length ? null : reason, options: accountOptions }
+      { key: 'account', available: accountOptions.length > 0, reason: accountOptions.length ? null : reason, options: accountOptions },
+      { key: 'cloudtype', available: true, reason: null, options: CUSTOM_DASHBOARD_SOURCE_KINDS.map(k => ({ id: k.value, name: k.label })) },
+      { key: 'timerange', available: true, reason: null, options: CUSTOM_DASHBOARD_TIMEFRAMES.map(t => ({ id: t.value, name: t.label })) }
     ];
     return [
-      ...groups.map(group => {
-        const publicCloudGroup = publicCloudGroups.find(p => p.key === group.key);
-        return publicCloudGroup && !(group.available && group.options && group.options.length) ? publicCloudGroup : group;
-      }),
-      ...publicCloudGroups.filter(p => !groups.some(g => g.key === p.key))
+      ...groups.map(group => uiGroups.find(u => u.key === group.key) || group),
+      ...uiGroups.filter(u => !groups.some(g => g.key === u.key))
     ];
   }
 

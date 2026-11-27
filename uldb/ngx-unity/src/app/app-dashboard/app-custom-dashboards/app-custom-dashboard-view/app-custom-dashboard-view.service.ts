@@ -1,23 +1,34 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { Observable, Subject } from 'rxjs';
-import { CustomDashboardTableView, CustomDashboardWidgetViewData } from '../app-custom-dashboard-panel-preview/app-custom-dashboard-panel-preview.service';
+import { Observable } from 'rxjs';
+import { UnityModules } from 'src/app/shared/unity-rbac-permissions/unity-modules';
+import { PermissionService } from 'src/app/shared/unity-rbac-permissions/unity-rbac-permission.service';
 import { CUSTOM_DASHBOARD_BY_ID } from '../app-custom-dashboards-endpoint.const';
-import { CUSTOM_DASHBOARD_GLOBAL_FILTERS, getCustomDashboardPanelColumnClass, getCustomDashboardRefreshLabel } from '../app-custom-dashboards.const';
+import {
+  CUSTOM_DASHBOARD_GLOBAL_FILTERS, getCustomDashboardPanelColumnClass, getCustomDashboardPermissionNames, getCustomDashboardRefreshLabel
+} from '../app-custom-dashboards.const';
 import {
   CustomDashboard, CustomDashboardFilterOptionGroup, CustomDashboardFilterScopeSummary, CustomDashboardGlobalFilter, CustomDashboardPanel,
-  CustomDashboardViewFilter, CustomDashboardWidget
+  CustomDashboardViewFilter
 } from '../app-custom-dashboards.type';
 
 @Injectable()
 export class AppCustomDashboardViewService {
 
   constructor(private http: HttpClient,
-    private builder: FormBuilder) { }
+    private builder: FormBuilder,
+    private permissionSvc: PermissionService) { }
 
   getDashboard(uuid: string): Observable<CustomDashboard> {
     return this.http.get<CustomDashboard>(CUSTOM_DASHBOARD_BY_ID(uuid));
+  }
+
+  // Same permissions the Edit button's accessControl uses (the dashboard's own, else the user's).
+  canManageDashboard(dashboard: CustomDashboard): boolean {
+    const permissions: string[] = getCustomDashboardPermissionNames(dashboard.applicable_module_permissions,
+      this.permissionSvc.getModulePermissions(UnityModules.DASHBOARD));
+    return permissions.includes(this.permissionSvc.getManagePermissionName(UnityModules.DASHBOARD));
   }
 
   // ---------- Filters ----------
@@ -80,30 +91,27 @@ export class AppCustomDashboardViewService {
 
   // ---------- Panels ----------
 
+  // The page-level part of each panel (its width and own filters); the panel itself is drawn and
+  // loaded by app-custom-dashboard-panel-view.
   convertToPanelViews(dashboard: CustomDashboard, groups: CustomDashboardFilterOptionGroup[]): CustomDashboardPanelViewData[] {
     const panels = dashboard.definition && dashboard.definition.panels ? dashboard.definition.panels : [];
     return panels.map((panel, panelIndex) => {
       const view: CustomDashboardPanelViewData = new CustomDashboardPanelViewData();
-      const viewMode = panel.view_mode || 'both';
       view.panel = panel;
       view.title = panel.title || `Panel ${panelIndex + 1}`;
       view.columnClass = getCustomDashboardPanelColumnClass(panel.width);
-      view.viewMode = viewMode;
-      view.activeView = viewMode === 'table' ? 'table' : 'chart';
       view.filters = this.getPanelFilters(dashboard, panel, groups);
       view.filterForm = this.buildFilterForm(view.filters);
       view.appliedFilters = view.filterForm.getRawValue();
-      view.widgetConfigs = (panel.widgets || []).filter(w => w.chart_type);
-      view.widgets = view.widgetConfigs.map((widget, widgetIndex) => {
-        const widgetView: CustomDashboardWidgetViewData = new CustomDashboardWidgetViewData();
-        widgetView.id = widget.id;
-        widgetView.title = `Widget ${widgetIndex + 1}`;
-        widgetView.loader = `customDashboardViewWidget_${panelIndex}_${widgetIndex}`;
-        return widgetView;
-      });
-      view.tableLoader = `customDashboardViewTable_${panelIndex}`;
       return view;
     });
+  }
+
+  // The filter values and timeframe a panel loads with, from the applied top filters and the
+  // panel's own applied filters. New objects each time, so the panel reloads.
+  setPanelLoadValues(view: CustomDashboardPanelViewData, dashboard: CustomDashboard, topValues: { [key: string]: string[] }): void {
+    view.values = this.getPanelFilterValues(dashboard, view.panel, topValues, view.appliedFilters);
+    view.timeframe = this.getTimeframe(view.values, dashboard);
   }
 
   getRefreshLabel(dashboard: CustomDashboard): string {
@@ -148,22 +156,17 @@ export class AppCustomDashboardViewService {
   }
 }
 
-// One panel of the dashboard view. Each widget and the table load on their own; `reload`
-// cancels the panel's requests still in flight when it loads again.
+// One panel of the dashboard view, page side: its width, its own filters (shown in the panel
+// header) and the values / timeframe it loads with. The widgets and table, lazy loading and the
+// Table / Chart toggle live in app-custom-dashboard-panel-view.
 export class CustomDashboardPanelViewData {
   panel: CustomDashboardPanel;
   title: string;
   columnClass: string;
-  viewMode: string;
-  activeView: 'chart' | 'table';
   filters: CustomDashboardViewFilter[] = [];
   filterForm: FormGroup;
   appliedFilters: { [key: string]: string[] } = {};
-  widgetConfigs: CustomDashboardWidget[] = [];
-  widgets: CustomDashboardWidgetViewData[] = [];
-  table: CustomDashboardTableView = new CustomDashboardTableView();
-  tableLoader: string;
-  tableMessage: string = '';
-  readonly reload = new Subject<void>();
+  values: { [key: string]: string[] } = {};
+  timeframe: string;
   constructor() { }
 }

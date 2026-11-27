@@ -5,6 +5,7 @@ const chokidar = require('chokidar');
 const WebSocket = require('ws');
 const fs = require('fs');
 const path = require('path');
+const { pipeline } = require('stream');
 const argv = require('minimist')(process.argv.slice(2));
 const mime = require('mime-types');
 
@@ -69,7 +70,14 @@ const server = http.createServer((req, res) => {
                     res.setHeader('Content-Type', contentType);
                 }
 
-                fs.createReadStream(gzFilePath).pipe(res);
+                // pipeline (not pipe) closes the file when the browser drops the request early
+                // (reload / navigation). An open handle on a dist file makes the next build fail
+                // with EPERM when it clears dist on Windows.
+                pipeline(fs.createReadStream(gzFilePath), res, (pipeErr) => {
+                    if (pipeErr) {
+                        log('Stopped sending', gzFilePath, pipeErr.code || pipeErr.message);
+                    }
+                });
             } else {
                 serveDist(req, res, done);
             }

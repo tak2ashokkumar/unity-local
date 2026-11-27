@@ -20,6 +20,7 @@ import { AppCustomDashboardDataScopeComponent } from './app-custom-dashboards/ap
 import { AppCustomDashboardGlobalFiltersComponent } from './app-custom-dashboards/app-custom-dashboard-global-filters/app-custom-dashboard-global-filters.component';
 import { AppCustomDashboardPanelCrudComponent } from './app-custom-dashboards/app-custom-dashboard-panel-crud/app-custom-dashboard-panel-crud.component';
 import { AppCustomDashboardPanelPreviewComponent } from './app-custom-dashboards/app-custom-dashboard-panel-preview/app-custom-dashboard-panel-preview.component';
+import { AppCustomDashboardPanelViewComponent } from './app-custom-dashboards/app-custom-dashboard-panel-view/app-custom-dashboard-panel-view.component';
 import { AppCustomDashboardPanelsComponent } from './app-custom-dashboards/app-custom-dashboard-panels/app-custom-dashboard-panels.component';
 import { AppCustomDashboardViewComponent } from './app-custom-dashboards/app-custom-dashboard-view/app-custom-dashboard-view.component';
 import { AppCustomDashboardsComponent } from './app-custom-dashboards/app-custom-dashboards.component';
@@ -125,6 +126,7 @@ export const MY_NATIVE_FORMATS = {
     AppCustomDashboardPanelsComponent,
     AppCustomDashboardPanelCrudComponent,
     AppCustomDashboardPanelPreviewComponent,
+    AppCustomDashboardPanelViewComponent,
     AppCustomDashboardGlobalFiltersComponent,
     AppCustomDashboardDataScopeComponent,
     AppCustomDashboardViewComponent

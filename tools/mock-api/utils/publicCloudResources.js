@@ -96,7 +96,8 @@ function paginate(req, list) {
 }
 
 // item_id is stable per provider, resource position and template position. `unit` stays
-// internal (the real items API does not return it).
+// internal (the real items API does not return it). value_type is a word, as on the real
+// API: 'float' | 'int' | 'str'.
 function itemsForResource(provider, resource) {
   if (!isMonitored(resource)) {
     return [];
@@ -108,13 +109,16 @@ function itemsForResource(provider, resource) {
     item_id: offset + (index + 1) * 100 + i + 1,
     name: t.name,
     key: t.key,
-    value_type: String(t.value_type),
+    value_type: t.value_type,
     unit: t.unit || ""
   }));
 }
 
-// Custom Dashboard metric -> { name, key, unit } of its Public Cloud item, or null.
-// Public Cloud metrics carry device_type "<provider>:<resource type id>".
+// Custom Dashboard metric -> { name, key, unit, value_type } of its Public Cloud item, or null.
+// Public Cloud metrics carry device_type "<provider>:<resource type id>". value_type becomes the
+// Zabbix number the chart mock uses ('str' items get no chart points, as on Alpha).
+const VALUE_TYPE_NUMBERS = { float: 0, str: 1, int: 3 };
+
 function findItem(metric) {
   const provider = String(metric.device_type || "").split(":")[0];
   if (!PROVIDERS.includes(provider)) {
@@ -122,7 +126,7 @@ function findItem(metric) {
   }
   const resource = getResources(provider).find(r => r.uuid === metric.device_id);
   const item = itemsForResource(provider, resource).find(i => Number(i.item_id) === Number(metric.item_id));
-  return item ? { name: item.name, key: item.key, unit: item.unit } : null;
+  return item ? { name: item.name, key: item.key, unit: item.unit, value_type: VALUE_TYPE_NUMBERS[item.value_type] } : null;
 }
 
 module.exports = (app) => {

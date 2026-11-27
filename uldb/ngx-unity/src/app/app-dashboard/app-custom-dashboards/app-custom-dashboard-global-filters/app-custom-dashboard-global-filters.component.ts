@@ -59,8 +59,9 @@ export class AppCustomDashboardGlobalFiltersComponent implements OnInit, OnDestr
     private spinnerSvc: AppSpinnerService,
     private notificationSvc: AppNotificationService) { }
 
-  // Filter options come from the filter-options API; Public Cloud and Account / Subscription
-  // are filled from the existing Public Cloud accounts. Either call may fail on its own.
+  // Filter options come from the filter-options API; Public Cloud, Account / Subscription,
+  // Cloud Type and Time Range are built by the UI (see addPublicCloudOptions). Either call may
+  // fail on its own.
   ngOnInit(): void {
     this.panelOptions = this.getPanels().map(p => ({ id: p.id, title: p.title }));
     this.spinnerSvc.start('main');
@@ -78,6 +79,7 @@ export class AppCustomDashboardGlobalFiltersComponent implements OnInit, OnDestr
   }
 
   ngOnDestroy(): void {
+    this.spinnerSvc.stop('main');
     this.ngUnsubscribe.next();
     this.ngUnsubscribe.complete();
   }
@@ -87,7 +89,7 @@ export class AppCustomDashboardGlobalFiltersComponent implements OnInit, OnDestr
   }
 
   // Called by the wizard before it leaves the Global Filters step. Defaults that were never
-  // saved count as a change, so Next / Save as Draft store them.
+  // saved count as a change, so Continue / Save as Draft store them.
   isDirty(): boolean {
     return !!this.filtersForm && (this.filtersForm.dirty || !this.hasSavedFilters());
   }

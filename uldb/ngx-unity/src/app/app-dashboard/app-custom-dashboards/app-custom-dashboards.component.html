@@ -45,7 +45,9 @@
                                 <tr *ngFor="let view of viewData; trackBy: trackByDashboard" truncateText>
                                     <td class="tdw-30">
                                         <div [tooltip]="view.name"><a class="pointer-link text-primary"
-                                                (click)="goToView(view)">{{view.name}}</a></div>
+                                                (click)="goToView(view)" accessControl moduleName="Dashboard"
+                                                accessType="View Dashboard" elementType="div"
+                                                [modulePermissions]="view.applicableModulePermissions">{{view.name}}</a></div>
                                     </td>
                                     <td class="tdw-25">
                                         <div [tooltip]="view.categories">{{view.categories}}</div>
@@ -58,7 +60,8 @@
                                     </td>
                                     <td class="status-toggle-column">
                                         <div class="d-inline-block" accessControl moduleName="Dashboard"
-                                            accessType="Manage Dashboard" elementType="div">
+                                            accessType="Manage Dashboard" elementType="div"
+                                            [modulePermissions]="view.applicableModulePermissions">
                                             <ul class="status-toggle d-inline-flex rounded-pill overflow-hidden border list-unstyled px-0 mb-0">
                                                 <li class="d-flex">
                                                     <label class="d-flex align-items-center mb-0"
@@ -81,16 +84,21 @@
                                     </td>
                                     <td class="action-icons-column">
                                         <button class="action-icons mb-0 fas fa-eye font-sm ml-1"
-                                            aria-label="View dashboard" tooltip="View" (click)="goToView(view)"></button>
+                                            aria-label="View dashboard" tooltip="View" (click)="goToView(view)"
+                                            accessControl moduleName="Dashboard" accessType="View Dashboard"
+                                            elementType="actionbtn"
+                                            [modulePermissions]="view.applicableModulePermissions"></button>
                                         <button class="action-icons mb-0 fas fa-pencil-alt font-sm ml-1"
                                             aria-label="Edit dashboard" tooltip="Edit" (click)="goToEdit(view)"
                                             accessControl moduleName="Dashboard" accessType="Manage Dashboard"
-                                            elementType="actionbtn"></button>
+                                            elementType="actionbtn"
+                                            [modulePermissions]="view.applicableModulePermissions"></button>
                                         <button class="action-icons mb-0 fas fa-trash-alt font-sm ml-1"
                                             aria-label="Delete dashboard" tooltip="Delete"
                                             (click)="confirmDeleteDashboard(view)" accessControl
                                             moduleName="Dashboard" accessType="Manage Dashboard"
-                                            elementType="actionbtn"></button>
+                                            elementType="actionbtn"
+                                            [modulePermissions]="view.applicableModulePermissions"></button>
                                     </td>
                                 </tr>
                             </tbody>

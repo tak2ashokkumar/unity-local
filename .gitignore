@@ -52,3 +52,6 @@ tools/proxy/.cookie-*
 
 # Local copy of the Django cloud backend (reference only) - contains credentials, NEVER commit
 uldb/cloud/
+
+# Local copy of the Django custom_widget app (server code, for analysis only) - NEVER commit
+uldb/custom_widget/

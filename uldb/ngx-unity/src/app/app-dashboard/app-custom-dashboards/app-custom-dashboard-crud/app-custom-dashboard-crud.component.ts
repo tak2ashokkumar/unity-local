@@ -11,10 +11,12 @@ import { AppUtilityService } from 'src/app/shared/app-utility/app-utility.servic
 import { IMultiSelectSettings, IMultiSelectTexts } from 'src/app/shared/multiselect-dropdown/types';
 import { RoleType } from 'src/app/shared/SharedEntityTypes/user-mgmt.type';
 import { UnitySetupUser } from 'src/app/shared/SharedEntityTypes/user.type';
-import { refreshIntervals } from '../../app-dashboard.service';
 import { AppCustomDashboardGlobalFiltersComponent } from '../app-custom-dashboard-global-filters/app-custom-dashboard-global-filters.component';
 import { AppCustomDashboardPanelsComponent } from '../app-custom-dashboard-panels/app-custom-dashboard-panels.component';
-import { CustomDashboardCategoryOption, CUSTOM_DASHBOARD_CATEGORIES, CUSTOM_DASHBOARD_STEPS } from '../app-custom-dashboards.const';
+import {
+  CustomDashboardCategoryOption, CUSTOM_DASHBOARD_CATEGORIES, CUSTOM_DASHBOARD_REFRESH_INTERVALS, CUSTOM_DASHBOARD_STEPS,
+  getCustomDashboardErrorMessage
+} from '../app-custom-dashboards.const';
 import { CustomDashboard, CustomDashboardBasics, CustomDashboardPanel, CustomDashboardPublishError, CustomDashboardReview } from '../app-custom-dashboards.type';
 import { AppCustomDashboardCrudService } from './app-custom-dashboard-crud.service';
 
@@ -47,7 +49,7 @@ export class AppCustomDashboardCrudComponent implements OnInit, OnDestroy {
   categories: CustomDashboardCategoryOption[] = CUSTOM_DASHBOARD_CATEGORIES;
   roles: RoleType[] = [];
   users: UnitySetupUser[] = [];
-  refreshIntervals = refreshIntervals;
+  refreshIntervals = CUSTOM_DASHBOARD_REFRESH_INTERVALS;
 
   // Menus render inside the form (not appended to body): an appended menu that runs past the
   // page footer makes the shared dropdown stretch the page, adding an extra scroll. Roles and
@@ -138,8 +140,10 @@ export class AppCustomDashboardCrudComponent implements OnInit, OnDestroy {
         if (this.currentStep === STEP_REVIEW) {
           this.getReview();
         }
-      }, () => {
-        this.notificationSvc.error(new Notification('Failed to fetch Dashboard details'));
+      }, (err: HttpErrorResponse) => {
+        // e.g. "Analytics dashboard access denied." or "Not found." from the server.
+        const reason = getCustomDashboardErrorMessage(err.error);
+        this.notificationSvc.error(new Notification(reason ? `Unable to open the dashboard: ${reason}` : 'Failed to fetch Dashboard details'));
       });
   }
 
@@ -208,10 +212,17 @@ export class AppCustomDashboardCrudComponent implements OnInit, OnDestroy {
     } else if (err.detail) {
       this.nonFieldErr = err.detail;
     } else {
+      let fieldErrorShown = false;
       for (const field in err) {
         if (field in this.basicsForm.controls) {
           this.basicsFormErrors[field] = Array.isArray(err[field]) ? err[field][0] : `${err[field]}`;
+          fieldErrorShown = true;
         }
+      }
+      // A plain list or an error of a field this step has no control for (e.g. definition,
+      // expected_version) is shown as the form error instead of being dropped.
+      if (!fieldErrorShown) {
+        this.nonFieldErr = getCustomDashboardErrorMessage(err) || 'Something went wrong!! Please try again.';
       }
     }
   }
@@ -238,7 +249,7 @@ export class AppCustomDashboardCrudComponent implements OnInit, OnDestroy {
 
   // ---------- private helpers ----------
 
-  // Every move (Next, Back, stepper click, Save as Draft) first saves the step being left.
+  // Every move (Continue, Back, stepper click, Save as Draft) first saves the step being left.
   private moveTo(target: number | 'list'): void {
     switch (this.currentStep) {
       case STEP_BASICS:
@@ -344,8 +355,8 @@ export class AppCustomDashboardCrudComponent implements OnInit, OnDestroy {
         this.notificationSvc.success(new Notification('Global filters saved successfully.'));
         this.finishMove(target);
       }, (err: HttpErrorResponse) => {
-        const detail = err.error && err.error.detail;
-        this.notificationSvc.error(new Notification(detail ? `Failed to save global filters: ${detail}` : 'Failed to save global filters. Please try again.'));
+        const reason = getCustomDashboardErrorMessage(err.error);
+        this.notificationSvc.error(new Notification(reason ? `Failed to save global filters: ${reason}` : 'Failed to save global filters. Please try again.'));
       });
   }
 
@@ -358,8 +369,9 @@ export class AppCustomDashboardCrudComponent implements OnInit, OnDestroy {
     this.svc.getReview(this.dashboard.uuid).pipe(takeUntil(this.ngUnsubscribe), finalize(() => this.spinnerSvc.stop('main')))
       .subscribe((res: CustomDashboardReview) => {
         this.review = res;
-      }, () => {
-        this.notificationSvc.error(new Notification('Failed to review the dashboard.'));
+      }, (err: HttpErrorResponse) => {
+        const reason = getCustomDashboardErrorMessage(err.error);
+        this.notificationSvc.error(new Notification(reason ? `Failed to review the dashboard: ${reason}` : 'Failed to review the dashboard.'));
       });
   }
 
@@ -372,15 +384,17 @@ export class AppCustomDashboardCrudComponent implements OnInit, OnDestroy {
         this.notificationSvc.success(new Notification('Dashboard published successfully.'));
         this.goBack();
       }, (err: HttpErrorResponse) => {
+        const reason = getCustomDashboardErrorMessage(err.error);
         if (err.status === 503) {
-          this.notificationSvc.error(new Notification('Publishing is unavailable right now. The dashboard is kept as draft.'));
+          this.notificationSvc.error(new Notification(reason
+            ? `Unable to publish: ${reason} The dashboard is kept as draft.`
+            : 'Publishing is unavailable right now. The dashboard is kept as draft.'));
           return;
         }
         this.publishErrors = this.svc.getPublishErrors(err);
-        const detail = err.error && err.error.detail;
         this.notificationSvc.error(new Notification(this.publishErrors.length
           ? 'The dashboard is not ready to publish. See the issues listed above the previews.'
-          : (detail || 'Failed to publish the dashboard. Please try again.')));
+          : (reason ? `Unable to publish: ${reason}` : 'Failed to publish the dashboard. Please try again.')));
       });
   }
 

@@ -13,8 +13,6 @@ import { PAGE_SIZES, SearchCriteria } from 'src/app/shared/table-functionality/s
 import { AppCustomDashboardsService, CustomDashboardViewData } from './app-custom-dashboards.service';
 import { CustomDashboard } from './app-custom-dashboards.type';
 
-const GENERIC_ERROR_MESSAGE = 'Something went wrong. Please try again!!';
-
 @Component({
   selector: 'app-custom-dashboards',
   templateUrl: './app-custom-dashboards.component.html',
@@ -101,16 +99,24 @@ export class AppCustomDashboardsComponent implements OnInit, OnDestroy {
     this.router.navigate(['create'], { relativeTo: this.route });
   }
 
+  // Each row action is refused when the dashboard's permissions do not allow it (the template
+  // disables the same controls with accessControl).
   goToView(view: CustomDashboardViewData): void {
+    if (!view.canView) {
+      return;
+    }
     this.router.navigate([view.uuid, 'view'], { relativeTo: this.route });
   }
 
   goToEdit(view: CustomDashboardViewData): void {
+    if (!view.canManage) {
+      return;
+    }
     this.router.navigate([view.uuid, 'edit'], { relativeTo: this.route });
   }
 
   confirmStatusChange(view: CustomDashboardViewData, publish: boolean): void {
-    if (view.isPublished === publish) {
+    if (!view.canManage || view.isPublished === publish) {
       return;
     }
     this.selectedView = view;
@@ -140,6 +146,9 @@ export class AppCustomDashboardsComponent implements OnInit, OnDestroy {
   }
 
   confirmDeleteDashboard(view: CustomDashboardViewData): void {
+    if (!view.canManage) {
+      return;
+    }
     this.selectedView = view;
     this.confirmDeleteModalRef = this.modalSvc.show(this.confirmDelete, CONFIRM_MODAL_CONFIG);
   }
@@ -152,8 +161,8 @@ export class AppCustomDashboardsComponent implements OnInit, OnDestroy {
       .subscribe(() => {
         this.notificationSvc.success(new Notification('Dashboard deleted successfully.'));
         this.getDashboards();
-      }, () => {
-        this.notificationSvc.error(new Notification(GENERIC_ERROR_MESSAGE));
+      }, (err: HttpErrorResponse) => {
+        this.notificationSvc.error(new Notification(this.svc.getDeleteErrorMessage(err)));
       });
   }
 

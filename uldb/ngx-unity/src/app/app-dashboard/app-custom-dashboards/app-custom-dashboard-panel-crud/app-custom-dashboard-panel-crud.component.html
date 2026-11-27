@@ -29,7 +29,8 @@
             </div>
         </div>
         <div class="col-lg-7">
-            <app-custom-dashboard-panel-preview [panel]="previewPanel" [timeframe]="dashboard?.timeframe">
+            <app-custom-dashboard-panel-preview [panel]="previewPanel" [timeframe]="dashboard?.timeframe"
+                [activeWidgetId]="getActiveWidgetId()">
             </app-custom-dashboard-panel-preview>
         </div>
     </div>
@@ -63,45 +64,115 @@
 
         <!-- Table View -->
         <ng-container *ngIf="activeTab === 'table'">
-            <h6 class="font-weight-bold text-body mb-1">Table Columns</h6>
-            <p class="text-muted font-sm mb-3">One column per selected metric and device. Rename the header, hide a
-                column or make it sortable.</p>
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <h6 class="font-weight-bold text-body mb-1">Table Columns</h6>
+                    <p class="text-muted font-sm mb-0">One column per selected metric and device. Drag a row to
+                        reorder; removing a column keeps its metric in Data Scope.</p>
+                </div>
+                <!-- Removed columns come back from here, at their previous position. -->
+                <span dropdown container="body" placement="bottom right" *ngIf="removedColumns.length">
+                    <button type="button" class="btn btn-sm btn-outline-secondary text-body text-nowrap dropdown-toggle"
+                        dropdownToggle aria-controls="removed-columns-menu">
+                        <i class="fas fa-plus mr-1"></i>Add Column ({{removedColumns.length}})
+                    </button>
+                    <div id="removed-columns-menu" class="dropdown-menu dropdown-menu-right" *dropdownMenu role="menu">
+                        <button type="button" class="dropdown-item font-sm" role="menuitem"
+                            *ngFor="let column of removedColumns; trackBy: trackByColumn"
+                            (click)="restoreColumn(column)">{{column.get('header').value}}</button>
+                    </div>
+                </span>
+            </div>
             <div *ngIf="submitted && panelErrors.columns" class="text-danger font-sm mb-2">{{panelErrors.columns}}</div>
             <div *ngIf="!tableColumns.length" class="text-muted text-center py-4">Select metrics in Data Scope first.</div>
-            <table *ngIf="tableColumns.length" class="table table-sm text-left mb-0" formArrayName="table_columns">
-                <thead class="bg-light">
-                    <tr>
-                        <th>Show</th>
-                        <th>Column Header</th>
-                        <th>Metric</th>
-                        <th>Sortable</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr *ngFor="let column of tableColumns.controls; let i = index; trackBy: trackByIndex"
-                        [formGroupName]="i" truncateText>
-                        <td class="checkbox-column">
-                            <input type="checkbox" [checked]="!column.get('hidden').value" aria-label="Show column"
-                                (change)="toggleColumnVisibility($any(column), $any($event.target).checked)">
-                        </td>
-                        <td class="tdw-40">
-                            <div>
+            <div *ngIf="tableColumns.length && !visibleColumns.length" class="text-muted text-center py-4">
+                Every column is removed. Use Add Column to bring one back.</div>
+            <!-- Column settings grid: a deliberately wide, horizontally scrolling table (nine setting
+                 columns with form controls that need their own width), so the column-sizing
+                 directives are not used here. -->
+            <div *ngIf="visibleColumns.length" class="table-responsive">
+                <table class="table table-sm text-left mb-0 column-settings-table">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="drag-column"></th>
+                            <th>Attribute / Metric Name</th>
+                            <th>Display Header</th>
+                            <th>Value Format</th>
+                            <th>Display Style</th>
+                            <th class="text-center">Searchable</th>
+                            <th class="text-center">Sortable</th>
+                            <th class="text-center">Exportable</th>
+                            <th class="text-center">Remove</th>
+                        </tr>
+                    </thead>
+                    <tbody cdkDropList [cdkDropListData]="visibleColumns" cdkDropListLockAxis="y"
+                        (cdkDropListDropped)="onColumnDrop($event)">
+                        <tr *ngFor="let column of visibleColumns; trackBy: trackByColumn" [formGroup]="column" cdkDrag
+                            class="bg-white">
+                            <td class="drag-column align-middle text-center">
+                                <i class="fas fa-grip-vertical text-muted drag-handle" cdkDragHandle
+                                    aria-label="Drag to reorder"></i>
+                            </td>
+                            <td class="align-middle">
+                                <div class="text-truncate font-weight-bold metric-name"
+                                    [tooltip]="getColumnMetricLabel(column.get('metric_key').value)" container="body">
+                                    {{getColumnMetricLabel(column.get('metric_key').value)}}</div>
+                            </td>
+                            <td class="align-middle">
                                 <input type="text" class="form-control form-control-sm" formControlName="header"
+                                    placeholder="Column header name..." aria-label="Display header"
                                     [ngClass]="{'is-invalid' : submitted && column.get('header').invalid}">
                                 <div class="invalid-feedback" *ngIf="submitted && column.get('header').invalid">
                                     Column header is required</div>
-                            </div>
-                        </td>
-                        <td class="tdw-45">
-                            <div [tooltip]="getColumnMetricLabel(column.get('metric_key').value)">
-                                {{getColumnMetricLabel(column.get('metric_key').value)}}</div>
-                        </td>
-                        <td class="tdw-15">
-                            <div><input type="checkbox" formControlName="sortable"></div>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+                            </td>
+                            <td class="align-middle">
+                                <select class="form-control form-control-sm" formControlName="format"
+                                    aria-label="Value format"
+                                    (change)="onColumnFormatChange(column, $any($event.target).value)">
+                                    <optgroup *ngFor="let group of columnFormats; trackBy: trackByIndex" [label]="group.label">
+                                        <option *ngFor="let option of group.options; trackBy: trackByIndex"
+                                            [value]="option.value">{{option.label}}</option>
+                                    </optgroup>
+                                </select>
+                            </td>
+                            <td class="align-middle">
+                                <span dropdown container="body" class="d-block">
+                                    <button type="button" dropdownToggle aria-label="Display style"
+                                        class="btn btn-sm btn-outline-secondary text-body btn-block d-flex align-items-center justify-content-between">
+                                        <span class="text-truncate"><i class="mr-1 text-muted"
+                                                [ngClass]="getColumnStyle(column).icon"></i>{{getColumnStyle(column).label}}</span>
+                                        <i class="fas fa-palette text-primary ml-1"></i>
+                                    </button>
+                                    <div class="dropdown-menu" *dropdownMenu role="menu">
+                                        <button type="button" class="dropdown-item font-sm" role="menuitem"
+                                            *ngFor="let style of columnStyles; trackBy: trackByIndex"
+                                            [class.active]="style.value === column.get('display_style').value"
+                                            (click)="setColumnStyle(column, style.value)">
+                                            <i class="mr-2" [ngClass]="style.icon"></i>{{style.label}}</button>
+                                    </div>
+                                </span>
+                            </td>
+                            <td class="align-middle text-center">
+                                <input type="checkbox" formControlName="searchable" aria-label="Searchable"
+                                    tooltip="Enable search / filter on this column" container="body">
+                            </td>
+                            <td class="align-middle text-center">
+                                <input type="checkbox" formControlName="sortable" aria-label="Sortable"
+                                    tooltip="Enable column header sorting (ASC/DESC)" container="body">
+                            </td>
+                            <td class="align-middle text-center">
+                                <input type="checkbox" formControlName="exportable" aria-label="Exportable"
+                                    tooltip="Allow exporting this column in CSV/Excel" container="body">
+                            </td>
+                            <td class="align-middle text-center">
+                                <button type="button" class="action-icons mb-0 fas fa-trash-alt font-sm text-danger"
+                                    aria-label="Remove column" tooltip="Remove column" container="body"
+                                    (click)="removeColumn(column)"></button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </ng-container>
 
         <!-- Chart View -->
@@ -118,41 +189,171 @@
             <div *ngIf="!widgets.length" class="text-muted text-center py-4">
                 {{selectedMetrics.length ? 'Click Add Widget to create a chart.' : 'Select metrics in Data Scope first.'}}</div>
             <div formArrayName="widgets">
+                <!-- The widget being edited (last clicked / typed in) is highlighted in the Live Panel Preview. -->
                 <div *ngFor="let widget of widgets.controls; let i = index; trackBy: trackByIndex" [formGroupName]="i"
-                    class="border rounded p-3 mb-3">
+                    class="border rounded p-3 mb-3" (focusin)="setActiveWidget(widget)" (click)="setActiveWidget(widget)">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <span class="font-weight-bold text-primary">Widget {{i + 1}}</span>
                         <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeWidget(i)"><i
                                 class="fas fa-trash-alt"></i></button>
                     </div>
-                    <label class="text-body font-weight-bold font-sm mb-1">Chart Type</label>
-                    <div class="d-flex flex-wrap mb-2">
-                        <label *ngFor="let t of chartTypes; trackBy: trackByIndex"
-                            class="btn btn-sm mr-2 mb-1 pointer-link"
-                            [ngClass]="widget.get('chart_type').value === t.value ? 'btn-primary' : 'btn-outline-secondary text-body'">
-                            <input type="radio" class="d-none" formControlName="chart_type" [value]="t.value"
-                                (change)="onChartTypeChange(i)">
-                            <i class="mr-1" [ngClass]="t.icon"></i>{{t.label}}
-                        </label>
-                    </div>
+                    <!-- Design: the widget's settings on the left, its Live Real-Time Chart Preview on the right. -->
                     <div class="row">
-                        <div class="col-md-4 form-group" *ngIf="getVariants(widget.get('chart_type').value).length">
-                            <label class="text-body font-weight-bold font-sm mb-1">Variant</label>
-                            <select class="form-control form-control-sm" formControlName="variant">
-                                <option [ngValue]="''">Default</option>
-                                <option *ngFor="let v of getVariants(widget.get('chart_type').value); trackBy: trackByIndex"
-                                    [ngValue]="v">{{v}}</option>
+                    <div class="col-lg-7">
+                    <!-- Widget Title & Width (design Chart View), Tooltip Description and Badge. -->
+                    <div class="row">
+                        <div class="col-md-7 form-group">
+                            <label class="text-body font-weight-bold font-sm mb-1">Widget Title</label>
+                            <input type="text" class="form-control form-control-sm" formControlName="title"
+                                placeholder="Enter widget title..." [ngClass]="{'is-invalid' : widget.get('title').invalid}">
+                            <div class="invalid-feedback" *ngIf="widget.get('title').invalid">Widget title can have
+                                at most 250 characters.</div>
+                        </div>
+                        <div class="col-md-5 form-group">
+                            <label class="text-body font-weight-bold font-sm mb-1 d-block">Widget Width</label>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button *ngFor="let w of widths; trackBy: trackByIndex" type="button" class="btn px-2"
+                                    [ngClass]="widget.get('width').value === w ? 'btn-primary' : 'btn-outline-secondary text-body'"
+                                    (click)="setWidgetWidth(widget, w)">{{w}}%</button>
+                            </div>
+                        </div>
+                        <div class="col-md-7 form-group">
+                            <label class="text-body font-weight-bold font-sm mb-1">Tooltip Description</label>
+                            <textarea class="form-control form-control-sm" rows="2" formControlName="tooltip"
+                                placeholder="Shown when hovering the info icon on this widget"
+                                [ngClass]="{'is-invalid' : widget.get('tooltip').invalid}"></textarea>
+                            <div class="invalid-feedback" *ngIf="widget.get('tooltip').invalid">Tooltip description
+                                can have at most 2500 characters.</div>
+                        </div>
+                        <div class="col-md-5 form-group">
+                            <label class="text-body font-weight-bold font-sm mb-1">Badge</label>
+                            <input type="text" class="form-control form-control-sm" formControlName="badge"
+                                placeholder="e.g. Live" [ngClass]="{'is-invalid' : widget.get('badge').invalid}">
+                            <div class="invalid-feedback" *ngIf="widget.get('badge').invalid">Badge can have at most
+                                50 characters.</div>
+                        </div>
+                    </div>
+                    <!-- Chart picker (design): chart type tiles, "About" guidance, then the type's styles.
+                         Types the server says do not fit the widget's metrics are disabled with its reason. -->
+                    <label class="text-body font-weight-bold font-sm mb-1">Chart Type</label>
+                    <div class="d-flex flex-wrap">
+                        <ng-container *ngFor="let t of chartTypes; trackBy: trackByValue">
+                            <span *ngIf="t.separatorBefore" class="border-left mx-1 mb-1"></span>
+                            <span class="mr-1 mb-1" [tooltip]="getChartTypeTooltip(widget, t)" container="body">
+                                <button type="button" [attr.aria-label]="t.label"
+                                    class="btn btn-light border p-0 d-flex align-items-center justify-content-center chart-type-tile"
+                                    [class.selected]="getWidgetChartType(widget)?.value === t.value"
+                                    [disabled]="!!getChartTypeBlock(widget, t)" (click)="pickChartType(widget, t)"
+                                    [innerHTML]="chartThumbnails[t.styles[0].value]"></button>
+                            </span>
+                        </ng-container>
+                    </div>
+                    <ng-container *ngIf="getWidgetChartType(widget) as type">
+                        <div class="bg-light border rounded p-2 my-2">
+                            <div class="d-flex align-items-center border-bottom pb-1 mb-1">
+                                <i class="fas fa-info-circle text-primary mr-1"></i>
+                                <span class="font-weight-bold font-sm text-body">About {{type.label}}</span>
+                            </div>
+                            <div class="font-xs text-muted">
+                                <div><span class="font-weight-bold text-body">Best for:</span> {{type.bestFor}}</div>
+                                <div><span class="font-weight-bold text-body">When to use:</span> {{type.whenToUse}}</div>
+                                <div><span class="font-weight-bold text-body">Example metrics:</span> {{type.examples}}</div>
+                                <div *ngIf="type.note" class="font-italic mt-1">{{type.note}}</div>
+                            </div>
+                        </div>
+                        <label class="text-body font-weight-bold font-sm mb-1">{{type.label}} style &mdash; pick how it looks
+                            <i class="fas fa-info-circle text-muted ml-1" container="body"
+                                tooltip="Every visual variant this widget type supports. Picking one sets the chart the engine resolves to below."></i></label>
+                        <div class="d-flex flex-wrap">
+                            <button *ngFor="let s of type.styles; trackBy: trackByValue" type="button" [attr.aria-label]="s.label"
+                                class="btn btn-light border p-0 mr-1 mb-1 d-flex align-items-center justify-content-center chart-type-tile"
+                                [class.selected]="widget.get('variant').value === s.value" [tooltip]="s.label" container="body"
+                                (click)="pickChartStyle(widget, s)" [innerHTML]="chartThumbnails[s.value]"></button>
+                        </div>
+                    </ng-container>
+                    <div *ngIf="getChartFitNote(widget) as note" class="font-sm mb-1"
+                        [ngClass]="getWidgetChartType(widget) && getChartTypeBlock(widget, getWidgetChartType(widget)) ? 'text-danger' : 'text-muted'">
+                        <i class="fas fa-exclamation-circle mr-1"></i>{{note}}</div>
+                    <div class="form-group mt-2">
+                        <label class="text-body font-weight-bold font-sm mb-1">Metrics<em>*</em></label>
+                        <multiselect-dropdown [options]="metricSelectOptions" [settings]="metricSettings"
+                            class="form-control form-control-sm p-0 h-auto" formControlName="metric_keys"
+                            [ngClass]="{'is-invalid' : submitted && widget.get('metric_keys').invalid}">
+                        </multiselect-dropdown>
+                        <div class="invalid-feedback" *ngIf="submitted && widget.get('metric_keys').invalid">
+                            Select at least one metric for this widget.</div>
+                    </div>
+                    <!-- Target Devices Data (all / Top N / Bottom N) and the widget's own Time Range. -->
+                    <div class="row bg-light border rounded mx-0 pt-2 mb-2">
+                        <div class="col-md-5 form-group">
+                            <label class="text-body font-weight-bold font-sm mb-1">Target Devices Data</label>
+                            <select class="form-control form-control-sm" formControlName="sort_dir"
+                                (change)="onWidgetRankingChange(widget, $any($event.target).value)">
+                                <option *ngFor="let r of widgetRankings; trackBy: trackByIndex" [value]="r.value">{{r.label}}</option>
                             </select>
                         </div>
-                        <div class="col-md-8 form-group">
-                            <label class="text-body font-weight-bold font-sm mb-1">Metrics<em>*</em></label>
-                            <multiselect-dropdown [options]="metricSelectOptions" [settings]="metricSettings"
-                                class="form-control form-control-sm p-0 h-auto" formControlName="metric_keys"
-                                [ngClass]="{'is-invalid' : submitted && widget.get('metric_keys').invalid}">
-                            </multiselect-dropdown>
-                            <div class="invalid-feedback" *ngIf="submitted && widget.get('metric_keys').invalid">
-                                Select at least one metric for this widget.</div>
+                        <div class="col-md-3 form-group" *ngIf="widget.get('sort_dir').value">
+                            <label class="text-body font-weight-bold font-sm mb-1">Count (N)</label>
+                            <input type="number" class="form-control form-control-sm" formControlName="limit" min="1"
+                                [max]="widgetLimitMax" [ngClass]="{'is-invalid' : widget.get('limit').invalid}">
+                            <div class="invalid-feedback" *ngIf="widget.get('limit').invalid">Enter 1 to {{widgetLimitMax}}.</div>
                         </div>
+                        <div class="col-md-4 form-group">
+                            <label class="text-body font-weight-bold font-sm mb-1">Time Range</label>
+                            <select class="form-control form-control-sm" formControlName="timerange">
+                                <option value="">Dashboard time range</option>
+                                <option *ngFor="let t of timeframes; trackBy: trackByIndex" [value]="t.value">{{t.label}}</option>
+                            </select>
+                        </div>
+                    </div>
+                    <!-- Color Thresholds: the first rule that matches a value gives its colour. -->
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label class="text-body font-weight-bold font-sm mb-0">Color Thresholds</label>
+                        <button type="button" class="btn btn-sm btn-outline-secondary text-body" (click)="addThreshold(widget)"
+                            [disabled]="getWidgetThresholds(widget).length >= maxThresholds"><i
+                                class="fas fa-plus mr-1"></i>Add Rule</button>
+                    </div>
+                    <div *ngIf="!getWidgetThresholds(widget).length" class="text-muted font-sm">No threshold rules.</div>
+                    <div formArrayName="thresholds">
+                        <div *ngFor="let rule of getWidgetThresholds(widget).controls; let r = index; trackBy: trackByIndex"
+                            [formGroupName]="r" class="form-row align-items-center mb-1">
+                            <div class="col-md-4">
+                                <select class="form-control form-control-sm" formControlName="metric_key" aria-label="Applies to">
+                                    <option value="">All metrics</option>
+                                    <option *ngFor="let m of getWidgetMetricOptions(widget); trackBy: trackByIndex"
+                                        [value]="m.key">{{m.label}}</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <select class="form-control form-control-sm" formControlName="operator" aria-label="Operator">
+                                    <option *ngFor="let op of thresholdOperators; trackBy: trackByIndex" [value]="op">{{op}}</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <input type="number" class="form-control form-control-sm" formControlName="value"
+                                    aria-label="Value" placeholder="Value"
+                                    [ngClass]="{'is-invalid' : submitted && rule.get('value').invalid}">
+                            </div>
+                            <div class="col-md-3 d-flex align-items-center">
+                                <i class="fas fa-circle mr-2" [style.color]="getThresholdHex(rule.get('color').value)"></i>
+                                <select class="form-control form-control-sm" formControlName="color" aria-label="Color">
+                                    <option *ngFor="let c of thresholdColors; trackBy: trackByIndex" [value]="c.value">{{c.label}}</option>
+                                </select>
+                            </div>
+                            <div class="col-md-1 text-center">
+                                <button type="button" class="action-icons mb-0 fas fa-trash-alt font-sm text-danger"
+                                    aria-label="Remove rule" (click)="removeThreshold(widget, r)"></button>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+                    <!-- Stays in view while the settings beside it are scrolled. -->
+                    <div class="col-lg-5">
+                        <div class="sticky-top widget-preview-sticky">
+                            <app-custom-dashboard-panel-preview [panel]="previewPanel" [timeframe]="dashboard?.timeframe"
+                                [widgetId]="widget.get('id').value"></app-custom-dashboard-panel-preview>
+                        </div>
+                    </div>
                     </div>
                 </div>
             </div>

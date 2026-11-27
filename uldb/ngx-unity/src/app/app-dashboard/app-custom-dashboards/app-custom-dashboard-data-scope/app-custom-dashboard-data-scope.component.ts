@@ -349,27 +349,38 @@ export class AppCustomDashboardDataScopeComponent implements OnInit, OnDestroy {
   }
 
   areAllVisibleGroupsChecked(): boolean {
-    const visible = this.availableGroups.filter(g => g.selectable);
-    return visible.length > 0 && visible.every(g => this.isGroupChecked(g));
+    return this.availableGroups.length > 0 && this.availableGroups.every(g => this.isGroupChecked(g));
   }
 
   toggleAllVisibleGroups(checked: boolean): void {
-    const visibleKeys = this.availableGroups.filter(g => g.selectable).map(g => g.key);
+    const visibleKeys = this.availableGroups.map(g => g.key);
     const others = this.checkedGroupKeys.filter(k => !visibleKeys.includes(k));
     this.checkedGroupKeys = checked ? [...others, ...visibleKeys] : others;
   }
 
   getGroupDeviceCount(groupKey: string): number {
     const group = this.metricGroups.find(g => g.key === groupKey);
-    return group ? group.items.filter(i => i.selectable !== false && this.isDeviceSelected(i.device_id)).length : 0;
-  }
-
-  getGroupDeviceNames(group: CustomDashboardMetricGroup): string {
-    return group.items.map(i => this.getDeviceName(i.device_id)).join(', ');
+    return group ? group.items.filter(i => this.isDeviceSelected(i.device_id)).length : 0;
   }
 
   getValueTypeLabel(valueType: number): string {
     return CUSTOM_DASHBOARD_ITEM_VALUE_TYPES[valueType] || '-';
+  }
+
+  // Metric details (design inspector): Sample Value = the newest last value among the metric's
+  // devices, "<value> on <device> at <time>"; '-' when none has one.
+  getGroupSample(group: CustomDashboardMetricGroup): string {
+    const sample = this.svc.getMetricSample(group);
+    if (!sample) {
+      return '-';
+    }
+    const device = group.items.length > 1 ? ` on ${this.getDeviceName(sample.deviceId)}` : '';
+    return `${sample.value}${device}${sample.time ? ' at ' + sample.time : ''}`;
+  }
+
+  // Polling, Description and Category are shown once the server sends them ('-' until then).
+  getGroupDetail(group: CustomDashboardMetricGroup, field: 'delay' | 'description' | 'category'): string {
+    return this.svc.getMetricDetail(group, field);
   }
 
   toggleDetails(group: CustomDashboardMetricGroup): void {
@@ -383,7 +394,7 @@ export class AppCustomDashboardDataScopeComponent implements OnInit, OnDestroy {
   // Moves the checked metrics to Selected; each one applies to every selected device
   // that reports it, so the move is refused when it would exceed the series limit.
   moveRight(): void {
-    const groups = this.metricGroups.filter(g => g.selectable && this.isGroupChecked(g));
+    const groups = this.metricGroups.filter(g => this.isGroupChecked(g));
     if (!groups.length) {
       return;
     }
@@ -869,7 +880,7 @@ export class AppCustomDashboardDataScopeComponent implements OnInit, OnDestroy {
     const metrics: CustomDashboardMetricOption[] = [];
     groups.forEach(selected => {
       const group = this.metricGroups.find(g => g.key === selected.key);
-      (group ? group.items : []).filter(i => i.selectable !== false && this.isDeviceSelected(i.device_id)).forEach(item => {
+      (group ? group.items : []).filter(i => this.isDeviceSelected(i.device_id)).forEach(item => {
         const aggregation = (item.aggregations || []).includes(selected.aggregation)
           ? selected.aggregation : this.svc.getDefaultAggregation(item.aggregations);
         metrics.push(this.svc.toMetricOption(item, this.getDeviceName(item.device_id), aggregation, selected.key));

@@ -2,3 +2,52 @@
 .panel-label {
     min-width: 9rem;
 }
+
+// Table View column settings: wide enough for its form controls; the wrapper scrolls instead.
+.column-settings-table {
+    min-width: 1100px;
+
+    .drag-column {
+        width: 36px;
+    }
+
+    .metric-name {
+        max-width: 220px;
+    }
+}
+
+.drag-handle {
+    cursor: grab;
+}
+
+// The gap a dragged row leaves, and the other rows sliding into place.
+.cdk-drag-placeholder {
+    opacity: 0.4;
+}
+
+.cdk-drop-list-dragging .cdk-drag:not(.cdk-drag-placeholder) {
+    transition: transform 200ms ease;
+}
+
+// Live Real-Time Chart Preview beside a widget's settings: Bootstrap sticky-top, kept below the
+// app's fixed header while the settings scroll.
+.widget-preview-sticky {
+    top: 64px;
+    z-index: 1;
+}
+
+// Chart type / style tiles of the design's picker: 60 x 50 with the SVG thumbnail, the selected
+// one with a green border.
+.chart-type-tile {
+    width: 60px;
+    height: 50px;
+
+    &:hover:not(:disabled) {
+        border-color: #378ad8 !important;
+    }
+
+    &.selected {
+        border: 2px solid #00b050 !important;
+        background-color: #f2fbf6;
+    }
+}

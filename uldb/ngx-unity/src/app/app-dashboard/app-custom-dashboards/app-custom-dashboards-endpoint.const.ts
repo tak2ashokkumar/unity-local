@@ -21,6 +21,7 @@ export const CUSTOM_DASHBOARD_ITEMS = () => `/customer/persona/analytics-dashboa
 export const CUSTOM_DASHBOARD_HISTORY = () => `/customer/persona/analytics-dashboards/metadata/history/`;
 export const CUSTOM_DASHBOARD_TABLE_DATA = () => `/customer/persona/analytics-dashboards/metadata/table-data/`;
 export const CUSTOM_DASHBOARD_CHART_DATA = () => `/customer/persona/analytics-dashboards/metadata/chart-data/`;
+export const CUSTOM_DASHBOARD_CHART_RECOMMENDATIONS = () => `/customer/persona/analytics-dashboards/metadata/chart-recommendations/`;
 export const CUSTOM_DASHBOARD_FILTER_OPTIONS = () => `/customer/persona/analytics-dashboards/metadata/filter-options/`;
 
 // Public Cloud (Data Scope). The analytics metadata API does not list public cloud yet, so

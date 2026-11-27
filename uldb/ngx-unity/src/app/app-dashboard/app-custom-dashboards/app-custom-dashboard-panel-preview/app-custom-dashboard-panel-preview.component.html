@@ -1,74 +1,143 @@
-<div class="card mb-0 shadow-sm">
-    <div class="card-header bg-light d-flex justify-content-between align-items-center py-2">
-        <div class="d-flex align-items-center">
-            <i class="fas fa-eye text-primary mr-2"></i>
-            <span class="font-weight-bold text-uppercase font-sm">{{heading}}</span>
-            <span class="badge badge-light border ml-2">Width: {{panel?.width || 100}}%</span>
-        </div>
-        <div class="btn-group btn-group-sm" role="group" *ngIf="(panel?.view_mode || 'both') === 'both'">
-            <button type="button" class="btn" [ngClass]="activeView === 'chart' ? 'btn-primary' : 'btn-outline-primary'"
-                (click)="setView('chart')">Chart View</button>
-            <button type="button" class="btn" [ngClass]="activeView === 'table' ? 'btn-primary' : 'btn-outline-primary'"
-                (click)="setView('table')">Table View</button>
-        </div>
-    </div>
-    <div class="card-body p-2">
-        <div *ngIf="showTitle" class="bg-light rounded px-3 py-2 mb-2 font-weight-bold">{{panel?.title}}</div>
-
-        <ng-container *ngIf="activeView === 'chart'">
-            <div *ngIf="!widgetViews.length" class="text-muted text-center py-4">
-                Add a widget in Chart View to see a preview.
-            </div>
-            <div class="row">
-                <div *ngFor="let w of widgetViews; trackBy: trackByWidget" class="mb-2"
-                    [ngClass]="widgetViews.length > 1 ? 'col-md-6' : 'col-12'">
-                    <div class="border border-primary rounded p-2 position-relative">
-                        <div class="d-flex justify-content-between align-items-center border-bottom pb-1 mb-2">
-                            <span class="text-primary font-weight-bold font-sm">{{w.title}}</span>
-                            <span class="badge badge-info">{{w.chartTypeLabel}}</span>
-                        </div>
-                        <div class="position-relative preview-widget-body">
-                            <app-spinner [name]="w.loader"></app-spinner>
-                            <div *ngIf="w.chartData" echarts [options]="w.chartData.options"
-                                [extentions]="w.chartData.extensions" [defaultHeight]="220"></div>
-                            <div *ngIf="w.kpiValues.length" class="d-flex flex-wrap justify-content-center">
-                                <div *ngFor="let kpi of w.kpiValues; trackBy: trackByIndex"
-                                    class="border rounded text-center px-3 py-2 m-1">
-                                    <div class="font-2xl font-weight-bold text-primary">{{kpi.value}}<small
-                                            class="ml-1 text-muted">{{kpi.unit}}</small></div>
-                                    <div class="font-xs text-muted">{{kpi.label}}</div>
-                                </div>
-                            </div>
-                            <div *ngIf="w.message" class="text-muted text-center py-4 font-sm">{{w.message}}</div>
-                        </div>
-                    </div>
+<!-- Live Real-Time Chart Preview of one widget (design renderChartPreview: a card with just the chart). -->
+<div *ngIf="widgetId; else panelPreview" class="card mb-0 shadow-sm">
+    <div class="card-body p-3">
+        <label class="d-block font-weight-bold text-body font-sm mb-2"><i
+                class="fas fa-chart-line text-primary mr-1"></i>Live Real-Time Chart Preview</label>
+        <div *ngIf="!widgetViews.length" class="text-muted text-center py-5 font-sm">Pick a chart type and metrics to
+            see the preview.</div>
+        <div *ngFor="let w of widgetViews; trackBy: trackByWidget" class="position-relative widget-preview-body">
+            <app-spinner [name]="w.loader" [width]="0"></app-spinner>
+            <ng-container *ngFor="let key of (w.chartData ? [w.chartKey] : []); trackBy: trackByChartKey">
+                <div echarts [options]="w.chartData.options" [extentions]="w.chartData.extensions" [defaultHeight]="300"></div>
+            </ng-container>
+            <div *ngIf="w.kpiValues.length" class="d-flex flex-wrap justify-content-center align-items-center py-5">
+                <div *ngFor="let kpi of w.kpiValues; trackBy: trackByIndex" class="border rounded text-center px-3 py-2 m-1">
+                    <div class="font-2xl font-weight-bold text-primary" [style.color]="kpi.color || null">{{kpi.value}}<small
+                            class="ml-1 text-muted">{{kpi.unit}}</small></div>
+                    <div class="font-xs text-muted">{{kpi.label}}</div>
                 </div>
             </div>
-        </ng-container>
-
-        <!-- Time-series grid: one row per time bucket and up to 20 metric columns. It is a
-             deliberately wide, horizontally scrolling table (column count varies with the
-             selection), so the column-sizing directives are not used here. -->
-        <div *ngIf="activeView === 'table'" class="position-relative preview-widget-body">
-            <app-spinner [name]="tableLoader"></app-spinner>
-            <div *ngIf="tableMessage" class="text-muted text-center py-4 font-sm">{{tableMessage}}</div>
-            <div *ngIf="tableView.rows.length" class="table-responsive preview-table">
-                <table class="table table-sm table-bordered text-left mb-0">
-                    <thead class="bg-light">
-                        <tr>
-                            <th class="text-nowrap">Time</th>
-                            <th *ngFor="let header of tableView.headers; trackBy: trackByIndex" class="text-nowrap">
-                                {{header}}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr *ngFor="let row of tableView.rows; trackBy: trackByRow">
-                            <td class="text-nowrap">{{row.time}}</td>
-                            <td *ngFor="let value of row.values; trackBy: trackByIndex" class="text-nowrap">{{value}}</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+            <div *ngIf="w.message" class="text-muted text-center py-5 font-sm">{{w.message}}</div>
         </div>
     </div>
 </div>
+
+<!-- Live Panel Preview (design renderLivePreviewChartView / renderLivePreviewTableView). -->
+<ng-template #panelPreview>
+    <div class="card mb-0 shadow-sm preview-card">
+        <div class="d-flex justify-content-between align-items-center border-bottom px-2 py-1">
+            <div class="d-flex align-items-center">
+                <span class="font-weight-bold text-uppercase preview-heading"><i
+                        class="fas fa-eye text-primary mr-1"></i>{{heading}}</span>
+                <span class="badge badge-light border text-muted font-weight-normal ml-2">Width: {{panel?.width || 100}}%</span>
+            </div>
+            <div class="btn-group btn-group-sm" role="group" *ngIf="(panel?.view_mode || 'both') === 'both'">
+                <button type="button" class="btn py-0 px-2 font-xs"
+                    [ngClass]="activeView === 'chart' ? 'btn-primary' : 'btn-outline-secondary text-body'"
+                    (click)="setView('chart')">Chart View</button>
+                <button type="button" class="btn py-0 px-2 font-xs"
+                    [ngClass]="activeView === 'table' ? 'btn-primary' : 'btn-outline-secondary text-body'"
+                    (click)="setView('table')">Table View</button>
+            </div>
+        </div>
+        <div class="p-2">
+            <!-- One compact box per widget, sized by its Widget Width; the widget being edited is highlighted. -->
+            <ng-container *ngIf="activeView === 'chart'">
+                <div *ngIf="!widgetViews.length" class="text-muted text-center py-4 font-sm">
+                    Add a widget in Chart View to see a preview.
+                </div>
+                <div class="row mx-n1">
+                    <div *ngFor="let w of widgetViews; trackBy: trackByWidget" class="px-1 mb-2" [ngClass]="w.columnClass">
+                        <div class="preview-box rounded border p-2 d-flex flex-column h-100"
+                            [ngClass]="w.id === activeWidgetId ? 'border-primary bg-white shadow-sm' : 'bg-light'">
+                            <div class="d-flex align-items-center justify-content-between border-bottom pb-1 mb-1">
+                                <span class="preview-box-title font-weight-bold text-truncate mr-1"
+                                    [ngClass]="w.id === activeWidgetId ? 'text-primary' : 'text-body'" [tooltip]="w.title"
+                                    container="body">{{w.title}}</span>
+                                <span class="badge border font-weight-normal text-nowrap preview-box-badge"
+                                    [ngClass]="w.id === activeWidgetId ? 'badge-light text-primary border-primary' : 'badge-light text-muted'"
+                                    [tooltip]="w.styleLabel" container="body">{{w.styleLabel}}</span>
+                            </div>
+                            <div class="position-relative preview-box-chart">
+                                <app-spinner [name]="w.loader" [width]="0"></app-spinner>
+                                <!-- One chart element per chart type and style: switching either builds a new chart. -->
+                                <ng-container *ngFor="let key of (w.chartData ? [w.chartKey] : []); trackBy: trackByChartKey">
+                                    <div echarts [options]="w.chartData.options" [extentions]="w.chartData.extensions"
+                                        [defaultHeight]="75"></div>
+                                </ng-container>
+                                <div *ngIf="w.kpiValues.length" class="d-flex flex-wrap justify-content-center align-items-center h-100">
+                                    <span *ngFor="let kpi of w.kpiValues; trackBy: trackByIndex"
+                                        class="font-lg font-weight-bold text-primary mx-2" [style.color]="kpi.color || null"
+                                        [tooltip]="kpi.label" container="body">{{kpi.value}}<small
+                                            class="ml-1 text-muted">{{kpi.unit}}</small></span>
+                                </div>
+                                <div *ngIf="w.message" class="text-muted text-center font-xs pt-3">{{w.message}}</div>
+                            </div>
+                            <div class="d-flex align-items-center justify-content-between border-top pt-1 mt-auto text-muted preview-box-footer">
+                                <span class="text-truncate mr-1" [tooltip]="w.metricLabel" container="body">{{w.metricLabel || '-'}}</span>
+                                <i [ngClass]="w.chartIcon"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </ng-container>
+
+            <!-- Compact table (design): a bordered, scrolling table with small bold headers. It is a
+                 deliberately wide, horizontally scrolling time-series table (column count varies with
+                 the selection), so the column-sizing directives are not used here. -->
+            <div *ngIf="activeView === 'table'" class="position-relative preview-table-body">
+                <app-spinner [name]="tableLoader" [width]="0"></app-spinner>
+                <div *ngIf="tableMessage" class="text-muted text-center py-4 font-sm">{{tableMessage}}</div>
+                <div *ngIf="tableView.rows.length" class="border rounded bg-white overflow-hidden shadow-sm">
+                    <div class="table-responsive preview-table">
+                        <table class="table table-sm table-hover mb-0 preview-design-table" sortableTable
+                            (sorted)="onTableSorted($event)">
+                            <thead>
+                                <tr>
+                                    <th class="text-nowrap" sortable-column="clock"
+                                        [sort-direction]="tableSort === 'clock' ? tableOrder : ''">Time</th>
+                                    <ng-container *ngFor="let column of tableView.columns; trackBy: trackByColumn">
+                                        <th *ngIf="column.sortable" class="text-nowrap" [sortable-column]="column.id"
+                                            [sort-direction]="tableSort === column.id ? tableOrder : ''">{{column.header}}</th>
+                                        <th *ngIf="!column.sortable" class="text-nowrap">{{column.header}}</th>
+                                    </ng-container>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let row of tableRows; trackBy: trackByRow">
+                                    <td class="text-nowrap">{{row.time}}</td>
+                                    <td *ngFor="let cell of row.cells; let i = index; trackBy: trackByIndex" class="text-nowrap">
+                                        <ng-container
+                                            *ngTemplateOutlet="tableCellTmpl; context: { cell: cell, column: tableView.columns[i] }">
+                                        </ng-container>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</ng-template>
+
+<!-- One table cell in the column's Display Style (the design's DISPLAY_STYLES_CATALOG). -->
+<ng-template #tableCellTmpl let-cell="cell" let-column="column">
+    <ng-container [ngSwitch]="column.style">
+        <span *ngSwitchCase="'status_badge'" class="badge badge-pill badge-light border font-weight-normal"
+            [class.text-muted]="cell.empty">{{cell.text}}</span>
+        <span *ngSwitchCase="'toggle'" class="d-inline-flex border rounded-pill overflow-hidden font-xs">
+            <span class="px-2" [ngClass]="cell.on ? 'bg-primary text-white' : 'text-muted'">Enable</span>
+            <span class="px-2" [ngClass]="!cell.on ? 'bg-light text-body' : 'text-muted'">Disable</span>
+        </span>
+        <span *ngSwitchCase="'brand_logo'"><i class="mr-1" [ngClass]="column.icon"></i>{{cell.text}}</span>
+        <span *ngSwitchCase="'badge_count'" class="badge badge-pill badge-primary">{{cell.text}}</span>
+        <span *ngSwitchCase="'progress'" class="d-flex align-items-center">
+            <span class="progress flex-grow-1 mr-2 table-progress">
+                <span class="progress-bar" role="progressbar" [style.width.%]="cell.percent"></span>
+            </span>
+            <span>{{cell.text}}</span>
+        </span>
+        <ng-container *ngSwitchDefault>{{cell.text}}</ng-container>
+    </ng-container>
+</ng-template>

@@ -4,13 +4,13 @@
     {
       "name": "CPU utilization",
       "key": "oci.compute.cpu_utilization",
-      "value_type": 0,
+      "value_type": "float",
       "unit": "%"
     },
     {
       "name": "Memory utilization",
       "key": "oci.compute.memory_utilization",
-      "value_type": 0,
+      "value_type": "float",
       "unit": "%"
     }
   ],
@@ -18,13 +18,13 @@
     {
       "name": "Stored bytes",
       "key": "oci.objectstorage.stored_bytes",
-      "value_type": 3,
+      "value_type": "int",
       "unit": "B"
     },
     {
       "name": "Object count",
       "key": "oci.objectstorage.object_count",
-      "value_type": 3,
+      "value_type": "int",
       "unit": ""
     }
   ]

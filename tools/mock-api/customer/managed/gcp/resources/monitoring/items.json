@@ -4,19 +4,19 @@
     {
       "name": "CPU utilization",
       "key": "gcp.compute.cpu_utilization",
-      "value_type": 0,
+      "value_type": "float",
       "unit": "%"
     },
     {
       "name": "Received bytes",
       "key": "gcp.compute.received_bytes",
-      "value_type": 3,
+      "value_type": "int",
       "unit": "B"
     },
     {
       "name": "Sent bytes",
       "key": "gcp.compute.sent_bytes",
-      "value_type": 3,
+      "value_type": "int",
       "unit": "B"
     }
   ],
@@ -24,13 +24,13 @@
     {
       "name": "Read bytes",
       "key": "gcp.disk.read_bytes",
-      "value_type": 3,
+      "value_type": "int",
       "unit": "B"
     },
     {
       "name": "Write bytes",
       "key": "gcp.disk.write_bytes",
-      "value_type": 3,
+      "value_type": "int",
       "unit": "B"
     }
   ]

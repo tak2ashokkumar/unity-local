@@ -239,11 +239,9 @@
                         <div *ngFor="let group of availableGroups; trackBy: trackByGroup"
                             class="d-flex align-items-center py-1 pr-1 metric-row"
                             [class.metric-row-active]="detailsGroup === group">
-                            <label class="d-flex align-items-center mb-0 flex-grow-1 text-truncate pointer-link"
-                                [ngClass]="group.selectable ? 'text-body' : 'text-muted'"
-                                [tooltip]="group.selectable ? '' : 'This metric cannot be charted.'" container="body">
+                            <label class="d-flex align-items-center mb-0 flex-grow-1 text-truncate pointer-link text-body">
                                 <input type="checkbox" class="mr-2 flex-shrink-0" [checked]="isGroupChecked(group)"
-                                    [disabled]="!group.selectable" (change)="toggleGroupCheck(group, $any($event.target).checked)">
+                                    (change)="toggleGroupCheck(group, $any($event.target).checked)">
                                 <span class="text-truncate">{{group.name}}</span>
                                 <span *ngIf="group.unit" class="text-muted font-xs ml-1">({{group.unit}})</span>
                             </label>
@@ -268,21 +266,23 @@
                         <button type="button" class="close ml-1" aria-label="Close details" (click)="closeDetails()">
                             <span aria-hidden="true">&times;</span></button>
                     </div>
+                    <!-- The design inspector's fields only. Category / Polling / Description show '-' until
+                         the server sends them. -->
                     <dl class="font-xs mb-0">
-                        <dt class="text-muted font-weight-normal">Device Type</dt>
-                        <dd class="text-body">{{getDeviceTypeLabel(detailsGroup.device_type)}}</dd>
+                        <dt class="text-muted font-weight-normal">Category</dt>
+                        <dd class="text-body">{{getGroupDetail(detailsGroup, 'category')}}</dd>
                         <dt class="text-muted font-weight-normal">Telemetry Key</dt>
                         <dd><code class="text-body">{{detailsGroup.itemKey || '-'}}</code></dd>
-                        <dt class="text-muted font-weight-normal">Unit</dt>
-                        <dd class="text-body">{{detailsGroup.unit || '-'}}</dd>
+                        <dt class="text-muted font-weight-normal">Sample Value</dt>
+                        <dd class="text-body text-break">{{getGroupSample(detailsGroup)}}</dd>
                         <dt class="text-muted font-weight-normal">Data Type</dt>
                         <dd class="text-body">{{getValueTypeLabel(detailsGroup.value_type)}}</dd>
+                        <dt class="text-muted font-weight-normal">Polling</dt>
+                        <dd class="text-body">{{getGroupDetail(detailsGroup, 'delay')}}</dd>
                         <dt class="text-muted font-weight-normal">Aggregations</dt>
                         <dd class="text-body">{{detailsGroup.aggregations.join(', ') || '-'}}</dd>
-                        <dt class="text-muted font-weight-normal">Data Available</dt>
-                        <dd class="text-body">{{detailsGroup.dataAvailable ? 'Yes' : 'Not confirmed yet'}}</dd>
-                        <dt class="text-muted font-weight-normal">Devices</dt>
-                        <dd class="text-body mb-0">{{getGroupDeviceNames(detailsGroup)}}</dd>
+                        <dt class="text-muted font-weight-normal">Description</dt>
+                        <dd class="text-body text-break mb-0">{{getGroupDetail(detailsGroup, 'description')}}</dd>
                     </dl>
                 </div>
             </div>
@@ -321,9 +321,6 @@
                 <button *ngIf="getSelectedCount()" type="button" class="btn btn-link btn-sm p-0 text-danger font-xs"
                     (click)="clearAll()">clear all</button>
             </div>
-            <div class="font-xs pt-1" [ngClass]="currentMetrics.length > maxMetrics ? 'text-danger' : 'text-muted'"
-                tooltip="Each selected metric is shown for every selected device that reports it." container="body">
-                Metric series: {{currentMetrics.length}} / {{maxMetrics}}</div>
             <div class="pt-2 flex-grow-1 scope-box-list">
                 <div *ngFor="let group of selectedGroups; trackBy: trackByGroup" class="mb-2">
                     <div class="d-flex align-items-center">

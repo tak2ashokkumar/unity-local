@@ -161,11 +161,13 @@
         <div *ngIf="!reviewPanels.length" class="card shadow-sm">
             <div class="card-body text-center text-muted py-5">No panels yet. Add one in the Smart Panel step.</div>
         </div>
+        <!-- Each panel exactly as the View page shows it (shared panel view, loads when scrolled into view). -->
         <div class="row">
-            <div *ngFor="let panel of reviewPanels; trackBy: trackByPanel" class="mb-3"
+            <div *ngFor="let panel of reviewPanels; let i = index; trackBy: trackByPanel" class="mb-3"
                 [ngClass]="getPanelColumnClass(panel)">
-                <app-custom-dashboard-panel-preview [panel]="panel" [timeframe]="dashboard.timeframe"
-                    [filters]="panelFilters[panel.id]" [showTitle]="true"></app-custom-dashboard-panel-preview>
+                <app-custom-dashboard-panel-view [panel]="panel" [title]="panel.title || 'Panel ' + (i + 1)"
+                    [loaderKey]="'customDashboardReview_' + i" [filters]="panelFilters[panel.id]"
+                    [timeframe]="dashboard.timeframe"></app-custom-dashboard-panel-view>
             </div>
         </div>
     </ng-container>
@@ -178,6 +180,6 @@
             Draft</button>
         <button class="btn btn-md btn-primary px-4 ml-2" type="button" (click)="onNext()"
             [disabled]="currentStep === 4 && !canPublish()">
-            {{currentStep === 4 ? 'Publish Dashboard' : 'Next'}}</button>
+            {{currentStep === 4 ? 'Publish Dashboard' : 'Continue'}}</button>
     </div>
 </div>

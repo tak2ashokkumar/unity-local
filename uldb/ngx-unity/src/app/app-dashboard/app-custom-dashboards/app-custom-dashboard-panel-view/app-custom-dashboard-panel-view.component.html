@@ -1,0 +1,122 @@
+<!-- Lazy loading: the panel loads the first time it scrolls into view. -->
+<div appWidgetLazyLoader (lazyLoad)="onInView()">
+    <div class="d-flex align-items-center justify-content-between section-title">
+        <span class="panel-title" [tooltip]="title" container="body">{{title}}</span>
+        <div class="d-flex align-items-center">
+            <!-- Slot for the panel's own filters (View page). -->
+            <ng-content></ng-content>
+            <div class="public-cloud-view-toggle d-inline-flex align-items-center ml-3" *ngIf="viewMode === 'both'"
+                role="group" aria-label="Switch panel view">
+                <button type="button" class="public-cloud-view-toggle-btn"
+                    [class.public-cloud-view-toggle-btn--active]="activeView === 'table'" (click)="setView('table')">
+                    Table View
+                </button>
+                <button type="button" class="public-cloud-view-toggle-btn"
+                    [class.public-cloud-view-toggle-btn--active]="activeView === 'chart'" (click)="setView('chart')">
+                    Chart View
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="dashboard-card panel-card">
+        <ng-container *ngIf="activeView === 'chart'">
+            <div class="widget-no-data d-flex align-items-center justify-content-center" *ngIf="!widgets.length">No data
+                available</div>
+            <!-- Widgets fill the card edge to edge; thin lines divide them when there are several. -->
+            <div class="row no-gutters panel-widget-row" *ngIf="widgets.length">
+                <div *ngFor="let widget of widgets; trackBy: trackByWidget" [ngClass]="widget.columnClass">
+                    <div class="panel-widget">
+                        <!-- Widget Title, Tooltip Description (info icon), Badge, own Time Range. -->
+                        <div class="capacity-chart-title d-flex align-items-center">
+                            <span class="text-truncate">{{widget.title}}</span>
+                            <i *ngIf="widget.tooltip" class="fas fa-info-circle text-muted ml-1" [tooltip]="widget.tooltip"
+                                container="body"></i>
+                            <span *ngIf="widget.badge" class="badge badge-pill badge-primary ml-2">{{widget.badge}}</span>
+                            <span class="capacity-chart-subtitle text-nowrap">{{widget.chartTypeLabel}}<ng-container
+                                    *ngIf="widget.timeRangeLabel"> | {{widget.timeRangeLabel}}</ng-container></span>
+                        </div>
+                        <div class="panel-chart-body">
+                            <app-spinner [name]="widget.loader" [width]="0"></app-spinner>
+                            <div *ngIf="widget.chartData" echarts [options]="widget.chartData.options"
+                                [extentions]="widget.chartData.extensions" [defaultHeight]="260"></div>
+                            <div *ngIf="widget.kpiValues.length" class="kpi-row d-flex flex-wrap justify-content-center">
+                                <div *ngFor="let kpi of widget.kpiValues; trackBy: trackByIndex" class="kpi-tile">
+                                    <div class="kpi-value" [style.color]="kpi.color || null">{{kpi.value}}<small
+                                            class="kpi-unit">{{kpi.unit}}</small></div>
+                                    <div class="kpi-label">{{kpi.label}}</div>
+                                </div>
+                            </div>
+                            <div class="widget-no-data d-flex align-items-center justify-content-center" *ngIf="widget.message">
+                                {{widget.message}}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </ng-container>
+
+        <!-- Time-series grid: one row per time bucket and up to 20 metric columns. It is a
+             deliberately wide, horizontally scrolling table (column count varies with the
+             panel), so the column-sizing directives are not used here. -->
+        <div *ngIf="activeView === 'table'" class="panel-table-body">
+            <app-spinner [name]="tableLoader" [width]="0"></app-spinner>
+            <div class="widget-no-data d-flex align-items-center justify-content-center" *ngIf="tableMessage">
+                {{tableMessage}}</div>
+            <!-- Search covers the columns marked Searchable. -->
+            <div class="d-flex justify-content-end px-2 pt-2 pb-1" *ngIf="table.rows.length && table.hasSearch">
+                <div class="col-md-4 col-lg-3 px-0">
+                    <table-search-box [searchValue]="tableSearch" (searched)="onTableSearched($event)"></table-search-box>
+                </div>
+            </div>
+            <div class="panel-table-wrap" *ngIf="table.rows.length">
+                <table class="table table-sm panel-metric-table mb-0" sortableTable (sorted)="onTableSorted($event)">
+                    <thead>
+                        <tr>
+                            <th class="text-nowrap" sortable-column="clock"
+                                [sort-direction]="tableSort === 'clock' ? tableOrder : ''">Time</th>
+                            <ng-container *ngFor="let column of table.columns; trackBy: trackByColumn">
+                                <th *ngIf="column.sortable" class="text-nowrap" [sortable-column]="column.id"
+                                    [sort-direction]="tableSort === column.id ? tableOrder : ''">{{column.header}}</th>
+                                <th *ngIf="!column.sortable" class="text-nowrap">{{column.header}}</th>
+                            </ng-container>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let row of tableRows; trackBy: trackByRow">
+                            <td class="text-nowrap">{{row.time}}</td>
+                            <td *ngFor="let cell of row.cells; let i = index; trackBy: trackByIndex" class="text-nowrap">
+                                <ng-container
+                                    *ngTemplateOutlet="tableCellTmpl; context: { cell: cell, column: table.columns[i] }">
+                                </ng-container>
+                            </td>
+                        </tr>
+                        <tr *ngIf="!tableRows.length">
+                            <td [attr.colspan]="table.columns.length + 1" class="text-muted text-center">
+                                No rows match the search.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- One table cell in the column's Display Style (the design's DISPLAY_STYLES_CATALOG). -->
+<ng-template #tableCellTmpl let-cell="cell" let-column="column">
+    <ng-container [ngSwitch]="column.style">
+        <span *ngSwitchCase="'status_badge'" class="badge badge-pill badge-light border font-weight-normal"
+            [class.text-muted]="cell.empty">{{cell.text}}</span>
+        <span *ngSwitchCase="'toggle'" class="d-inline-flex border rounded-pill overflow-hidden font-xs">
+            <span class="px-2" [ngClass]="cell.on ? 'bg-primary text-white' : 'text-muted'">Enable</span>
+            <span class="px-2" [ngClass]="!cell.on ? 'bg-light text-body' : 'text-muted'">Disable</span>
+        </span>
+        <span *ngSwitchCase="'brand_logo'"><i class="mr-1" [ngClass]="column.icon"></i>{{cell.text}}</span>
+        <span *ngSwitchCase="'badge_count'" class="badge badge-pill badge-primary">{{cell.text}}</span>
+        <span *ngSwitchCase="'progress'" class="d-flex align-items-center">
+            <span class="progress flex-grow-1 mr-2 table-progress">
+                <span class="progress-bar" role="progressbar" [style.width.%]="cell.percent"></span>
+            </span>
+            <span>{{cell.text}}</span>
+        </span>
+        <ng-container *ngSwitchDefault>{{cell.text}}</ng-container>
+    </ng-container>
+</ng-template>

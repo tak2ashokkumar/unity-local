@@ -2,11 +2,16 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { AppUtilityService } from 'src/app/shared/app-utility/app-utility.service';
+import { UnityUserApplicableModulePermission } from 'src/app/shared/SharedEntityTypes/loggedin-user.type';
 import { PaginatedResult } from 'src/app/shared/SharedEntityTypes/paginated.type';
 import { SearchCriteria } from 'src/app/shared/table-functionality/search-criteria';
 import { TableApiServiceService } from 'src/app/shared/table-functionality/table-api-service.service';
+import { UnityModules } from 'src/app/shared/unity-rbac-permissions/unity-modules';
+import { PermissionService } from 'src/app/shared/unity-rbac-permissions/unity-rbac-permission.service';
 import { CUSTOM_DASHBOARDS, CUSTOM_DASHBOARD_BY_ID, CUSTOM_DASHBOARD_PUBLISH } from './app-custom-dashboards-endpoint.const';
-import { CUSTOM_DASHBOARD_CATEGORIES, getCustomDashboardRefreshLabel } from './app-custom-dashboards.const';
+import {
+  CUSTOM_DASHBOARD_CATEGORIES, getCustomDashboardErrorMessage, getCustomDashboardPermissionNames, getCustomDashboardRefreshLabel
+} from './app-custom-dashboards.const';
 import { CustomDashboard, CustomDashboardPublishError } from './app-custom-dashboards.type';
 
 @Injectable()
@@ -14,7 +19,8 @@ export class AppCustomDashboardsService {
 
   constructor(private http: HttpClient,
     private tableService: TableApiServiceService,
-    private utilSvc: AppUtilityService) { }
+    private utilSvc: AppUtilityService,
+    private permissionSvc: PermissionService) { }
 
   getDashboards(criteria: SearchCriteria): Observable<PaginatedResult<CustomDashboard>> {
     return this.tableService.getData<PaginatedResult<CustomDashboard>>(CUSTOM_DASHBOARDS(), criteria);
@@ -30,35 +36,43 @@ export class AppCustomDashboardsService {
     return this.http.post<CustomDashboard>(CUSTOM_DASHBOARD_PUBLISH(uuid), { expected_version: version });
   }
 
-  // ASSUMPTION: the contract has no unpublish endpoint. Moving back to draft is sent as a
-  // PATCH of `status`; confirm with the server team. The caller checks the returned status,
-  // so a server that ignores the field is reported instead of shown as a success.
+  // The story asks for a Published -> Draft switch, but the server has no way to do it yet: it
+  // rejects `status` from the client and has no unpublish endpoint. This PATCH of `status` is
+  // the UI side; until the server accepts it (or adds an endpoint, then only this call
+  // changes) the server's reason is shown. The caller checks the returned status, so a server
+  // that ignores the field is reported instead of shown as a success.
   moveToDraft(uuid: string, version: number): Observable<CustomDashboard> {
     return this.http.patch<CustomDashboard>(CUSTOM_DASHBOARD_BY_ID(uuid), { expected_version: version, status: 'draft' });
   }
 
   // Publish answers 400 with { errors: [{ field, panel_id, widget_id, message }] } when the
-  // dashboard is not ready, and 503 when publishing is unavailable (the draft is kept).
+  // dashboard is not ready, and 503 when publishing is unavailable (the draft is kept). Any
+  // other failure shows the server's reason (see getCustomDashboardErrorMessage).
   getStatusChangeErrorMessage(err: HttpErrorResponse, publish: boolean): string {
     const action = publish ? 'publish' : 'move to draft';
+    const reason = getCustomDashboardErrorMessage(err.error);
     if (publish && err.status === 503) {
-      return 'Publishing is unavailable right now. The dashboard is kept as draft.';
+      return reason ? `Unable to publish: ${reason} The dashboard is kept as draft.` : 'Publishing is unavailable right now. The dashboard is kept as draft.';
     }
     const publishErrors: CustomDashboardPublishError[] = err.error && Array.isArray(err.error.errors) ? err.error.errors : [];
     if (publishErrors.length) {
       const more = publishErrors.length > 1 ? ` (+${publishErrors.length - 1} more)` : '';
       return `Unable to ${action}: ${publishErrors[0].message}${more}`;
     }
-    if (err.error && err.error.detail) {
-      return `Unable to ${action}: ${err.error.detail}`;
-    }
-    return `Failed to ${action} the dashboard. Please try again.`;
+    return reason ? `Unable to ${action}: ${reason}` : `Failed to ${action} the dashboard. Please try again.`;
+  }
+
+  getDeleteErrorMessage(err: HttpErrorResponse): string {
+    const reason = getCustomDashboardErrorMessage(err.error);
+    return reason ? `Unable to delete: ${reason}` : 'Failed to delete the dashboard. Please try again.';
   }
 
   convertToViewData(data: CustomDashboard[]): CustomDashboardViewData[] {
     return data.map(d => this.convert(d));
   }
 
+  // canView / canManage follow the same permissions the accessControl directive uses for the
+  // row's controls, so the click handlers refuse exactly what the template disables.
   convert(d: CustomDashboard): CustomDashboardViewData {
     const a: CustomDashboardViewData = new CustomDashboardViewData();
     a.uuid = d.uuid;
@@ -69,6 +83,11 @@ export class AppCustomDashboardsService {
     a.lastModified = d.updated_at ? this.utilSvc.toUnityOneDateFormat(d.updated_at) : 'NA';
     a.isPublished = d.status === 'published';
     a.status = a.isPublished ? 'Published' : 'Draft';
+    a.applicableModulePermissions = d.applicable_module_permissions || [];
+    const permissions: string[] = getCustomDashboardPermissionNames(a.applicableModulePermissions,
+      this.permissionSvc.getModulePermissions(UnityModules.DASHBOARD));
+    a.canView = permissions.includes(this.permissionSvc.getViewPermissionName(UnityModules.DASHBOARD));
+    a.canManage = permissions.includes(this.permissionSvc.getManagePermissionName(UnityModules.DASHBOARD));
     return a;
   }
 
@@ -96,5 +115,8 @@ export class CustomDashboardViewData {
   lastModified: string;
   isPublished: boolean;
   status: string;
+  applicableModulePermissions: UnityUserApplicableModulePermission[] = [];
+  canView: boolean;
+  canManage: boolean;
   constructor() { }
 }

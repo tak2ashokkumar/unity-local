@@ -1,4 +1,5 @@
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, QueryList, SimpleChanges, TemplateRef, ViewChild, ViewChildren } from '@angular/core';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { Observable, Subject } from 'rxjs';
@@ -8,6 +9,7 @@ import { Notification } from 'src/app/shared/app-notification/notification.type'
 import { AppSpinnerService } from 'src/app/shared/app-spinner/app-spinner.service';
 import { CONFIRM_MODAL_CONFIG } from 'src/app/shared/shared.const';
 import { AppCustomDashboardPanelCrudComponent } from '../app-custom-dashboard-panel-crud/app-custom-dashboard-panel-crud.component';
+import { getCustomDashboardErrorMessage } from '../app-custom-dashboards.const';
 import { CustomDashboard, CustomDashboardPanel } from '../app-custom-dashboards.type';
 import { AppCustomDashboardPanelsService, CustomDashboardPanelCard } from './app-custom-dashboard-panels.service';
 
@@ -55,6 +57,7 @@ export class AppCustomDashboardPanelsComponent implements OnInit, OnChanges, OnD
   ngOnDestroy(): void {
     this.confirmDeleteModalRef?.hide();
     this.confirmDiscardModalRef?.hide();
+    this.spinnerSvc.stop('main');
     this.ngUnsubscribe.next();
     this.ngUnsubscribe.complete();
   }
@@ -110,7 +113,7 @@ export class AppCustomDashboardPanelsComponent implements OnInit, OnChanges, OnD
     if (!card.panelId) {
       return;
     }
-    this.runOperation(this.svc.duplicatePanel(this.dashboard.uuid, this.dashboard.version, card.panelId), 'Panel duplicated successfully.');
+    this.runOperation(this.svc.duplicatePanel(this.dashboard.uuid, this.dashboard.version, card.panelId), 'Panel duplicated successfully.', 'duplicate the panel');
   }
 
   confirmDeletePanel(card: CustomDashboardPanelCard): void {
@@ -124,7 +127,7 @@ export class AppCustomDashboardPanelsComponent implements OnInit, OnChanges, OnD
       this.cards = this.cards.filter(c => c !== this.selectedCard);
       return;
     }
-    this.runOperation(this.svc.deletePanel(this.dashboard.uuid, this.dashboard.version, this.selectedCard.panelId), 'Panel deleted successfully.');
+    this.runOperation(this.svc.deletePanel(this.dashboard.uuid, this.dashboard.version, this.selectedCard.panelId), 'Panel deleted successfully.', 'delete the panel');
   }
 
   // Only saved panels have a server order; drafts stay at the end until they are saved.
@@ -138,21 +141,23 @@ export class AppCustomDashboardPanelsComponent implements OnInit, OnChanges, OnD
     if (panelIds.join() === savedIds.join()) {
       return;
     }
-    this.runOperation(this.svc.reorderPanels(this.dashboard.uuid, this.dashboard.version, panelIds), 'Panel order saved.');
+    this.runOperation(this.svc.reorderPanels(this.dashboard.uuid, this.dashboard.version, panelIds), 'Panel order saved.', 'save the panel order');
   }
 
   trackByCard(_index: number, card: CustomDashboardPanelCard): string {
     return card.key;
   }
 
-  private runOperation(request$: Observable<CustomDashboard>, successMessage: string): void {
+  // action names the operation in the error, e.g. "Unable to delete the panel: <server reason>".
+  private runOperation(request$: Observable<CustomDashboard>, successMessage: string, action: string): void {
     this.spinnerSvc.start('main');
     request$.pipe(takeUntil(this.ngUnsubscribe), finalize(() => this.spinnerSvc.stop('main')))
       .subscribe((res: CustomDashboard) => {
         this.notificationSvc.success(new Notification(successMessage));
         this.dashboardChange.emit(res);
-      }, () => {
-        this.notificationSvc.error(new Notification('Something went wrong. Please try again!!'));
+      }, (err: HttpErrorResponse) => {
+        const reason = getCustomDashboardErrorMessage(err.error);
+        this.notificationSvc.error(new Notification(reason ? `Unable to ${action}: ${reason}` : 'Something went wrong. Please try again!!'));
         // Put the cards back in the server order if a reorder failed.
         this.syncCards();
       });

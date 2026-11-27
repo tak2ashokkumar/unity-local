@@ -96,11 +96,15 @@ function pickEditable(body) {
 // table values are generated (deterministic per metric) so every selection has data.
 
 const METADATA_DIR = path.join(__dirname, "..", "customer", "persona", "analytics-dashboards", "metadata");
+// The server's ranges (metadata.py TIMEFRAME_SECONDS) plus last_90_days from the story
+// (DCIM-1892), which the real server does not accept yet.
 const TIMEFRAME_SECONDS = {
   last_1_hour: 3600,
+  last_6_hours: 21600,
   last_24_hours: 86400,
   last_7_days: 604800,
-  last_30_days: 2592000
+  last_30_days: 2592000,
+  last_90_days: 7776000
 };
 
 function readMetadata(name) {
@@ -144,33 +148,48 @@ function itemsForDevice(device) {
   const devices = readMetadata("devices.json");
   const templates = readMetadata("items.json")[device.device_type] || [];
   const deviceIndex = devices.findIndex(d => d.device_id === device.device_id);
-  return templates.map((t, i) => ({
-    device_type: device.device_type,
-    device_id: device.device_id,
-    item_id: (deviceIndex + 1) * 1000 + i + 1,
-    name: t.name,
-    key: t.key,
-    unit: t.unit,
-    value_type: t.value_type,
-    flags: 0,
-    template_item_id: 0,
-    inherited: false,
-    origin: "direct",
-    enabled: true,
-    supported: true,
-    // A template can mark an item as not chartable (e.g. a text item).
-    selectable: t.selectable !== false,
-    aggregations: t.aggregations,
-    aggregation_basis: "stored_numeric_samples",
-    query_execution_available: true,
-    rate_conversion: "not_supported",
-    last_value: null,
-    last_clock: 0,
-    data_available: true,
-    data_availability: "confirmed_value",
-    freshness: "not_evaluated",
-    monitoring: { instance_id: "i1-uuid", host_id: 40 + deviceIndex }
-  }));
+  const now = Math.floor(Date.now() / 1000);
+  return templates.map((t, i) => {
+    const itemId = (deviceIndex + 1) * 1000 + i + 1;
+    // As on the server: last_value / last_clock = the latest value Zabbix holds. Numeric items get
+    // the last generated value (the same one chart-data shows for "latest"); text items the
+    // template's sample_value, if any.
+    const numeric = [0, 3].includes(t.value_type);
+    const values = numeric ? generateValues({ device_id: device.device_id, item_id: itemId, aggregation: "latest" }, t.unit, 120) : [];
+    const lastValue = numeric ? values[values.length - 1] : (t.sample_value || null);
+    const item = {
+      device_type: device.device_type,
+      device_id: device.device_id,
+      item_id: itemId,
+      name: t.name,
+      key: t.key,
+      unit: t.unit,
+      value_type: t.value_type,
+      flags: 0,
+      template_item_id: 0,
+      inherited: false,
+      origin: "direct",
+      enabled: true,
+      // As on the server: selectable = supported (the Zabbix item state). A template can mark an
+      // item as not supported; supported non-numeric items get "latest" only (template aggregations).
+      supported: t.selectable !== false,
+      selectable: t.selectable !== false,
+      aggregations: t.aggregations,
+      aggregation_basis: "stored_numeric_samples",
+      query_execution_available: true,
+      rate_conversion: "not_supported",
+      last_value: lastValue,
+      last_clock: lastValue === null ? 0 : now - 60,
+      data_available: true,
+      data_availability: "confirmed_value",
+      freshness: "not_evaluated",
+      monitoring: { instance_id: "i1-uuid", host_id: 40 + deviceIndex }
+    };
+    // Metric details the real server does not send yet (DCIM-1886). A few templates carry them so
+    // the Polling / Description / Category rows can be seen filled in.
+    ["delay", "description", "category"].filter(field => t[field]).forEach(field => item[field] = t[field]);
+    return item;
+  });
 }
 
 // Public Cloud metrics (device_type "<provider>:<resource type id>") come from the Public
@@ -232,10 +251,41 @@ function aggregate(values, aggregation) {
   }
 }
 
-function appliedFilters(req, timeframe) {
-  const filters = parseJsonParam(req.query.filters, {}) || {};
-  return { applied: filters, removed: 0, timeframe };
-}
+// Chart catalog as on the server (custom_widget/analytics/metadata.py CHART_TYPES / CHART_GUIDANCE):
+// six chart types, each with its verified variant (style) names.
+const CHART_TYPES = {
+  line: {
+    data_mode: "series",
+    variants: ["Basic Line", "Smoothed Line", "Step Line", "Stacked Line", "Line Chart + Confidence Band", "Line Chart + Markline"],
+    guidance: { best_for: "Trends over time", when_to_use: "Direction and historical movement of metrics." }
+  },
+  area: {
+    data_mode: "series",
+    variants: ["Basic Area Chart", "Stacked Area Chart", "Gradient Area Chart"],
+    guidance: { best_for: "Trends with magnitude", when_to_use: "Volume or cumulative movement over time." }
+  },
+  bar: {
+    data_mode: "series",
+    variants: ["Basic Bar", "Bar with Background", "Waterfall Chart", "Bar Chart with Negative Value", "Basic Funnel", "Inverted Funnel",
+      "Left-Aligned Funnel", "Pyramid Chart", "Horizontal Ranking Bar", "Vertical Ranking Bar", "Bullet Horizontal Chart"],
+    guidance: { best_for: "Comparison and ranking", when_to_use: "Comparing entities, Top N/Bottom N, funnels." }
+  },
+  pie: {
+    data_mode: "scalar",
+    variants: ["Basic Pie", "Doughnut Chart", "Rose Chart", "Half Doughnut"],
+    guidance: { best_for: "Share of a total", when_to_use: "Categorical share across a small set of values." }
+  },
+  treemap: {
+    data_mode: "scalar",
+    variants: ["Basic Sankey", "Sankey with Levels", "Vertical Sankey"],
+    guidance: { best_for: "Part-to-whole hierarchy", when_to_use: "Hierarchical or flow-style composition." }
+  },
+  single: {
+    data_mode: "scalar",
+    variants: ["Basic Gauge", "Progress Gauge", "Grade Gauge", "Ring Gauge", "KPI Card"],
+    guidance: { best_for: "Single point-in-time KPI", when_to_use: "Current value, gauge, or KPI card display." }
+  }
+};
 
 module.exports = (app) => {
 
@@ -312,45 +362,125 @@ module.exports = (app) => {
       return res.status(400).json({ metrics: ["Provide 1 to 20 metrics."] });
     }
     const chartType = req.query.chart_type;
-    if (!["line", "area", "bar", "pie", "treemap", "single"].includes(chartType)) {
+    if (!CHART_TYPES[chartType]) {
       return res.status(400).json({ chart_type: ["Use line, area, bar, pie, treemap or single."] });
     }
+    // As on the server (validate_chart_variant): a variant must be one of the chart type's styles.
+    if (req.query.variant && !CHART_TYPES[chartType].variants.includes(req.query.variant)) {
+      return res.status(400).json([`Unsupported chart variant. Allowed for ${chartType}: ${CHART_TYPES[chartType].variants.join(", ")}.`]);
+    }
+    // Top N / Bottom N as on the server (metadata.py chart_data): sort_dir asc|desc, limit 1-50.
+    const sortDir = req.query.sort_dir || null;
+    if (sortDir && !["asc", "desc"].includes(sortDir)) {
+      return res.status(400).json(["sort_dir must be asc or desc."]);
+    }
+    const limit = req.query.limit !== undefined && req.query.limit !== "" ? Number(req.query.limit) : null;
+    if (limit !== null && (!Number.isInteger(limit) || limit < 1 || limit > 50)) {
+      return res.status(400).json(["limit must be an integer between 1 and 50."]);
+    }
+    // Response shape as the real server sends it (checked on Alpha 2026-11-25): item details
+    // nested in `item`; line / area / bar values in `points`; no `filters` echo.
     const timeline = getTimeline(req);
+    const isValueChart = ["pie", "treemap", "single"].includes(chartType);
     const body = {
       chart_type: chartType,
       variant: req.query.variant || null,
       timeframe: timeline.timeframe,
-      points: timeline.points,
-      bucket_seconds: timeline.bucketSeconds,
-      filters: appliedFilters(req, timeline.timeframe)
+      points: timeline.points
     };
-    const described = metrics.map(m => ({ metric: m, item: findItem(m) || { name: `Item ${m.item_id}`, key: "", unit: "" } }));
-    if (["pie", "treemap", "single"].includes(chartType)) {
-      body.data = described.map(({ metric, item }) => ({
-        item_id: metric.item_id,
-        name: item.name,
-        unit: item.unit,
-        aggregation: metric.aggregation,
-        device_type: metric.device_type,
-        device_id: metric.device_id,
-        value: aggregate(generateValues(metric, item.unit, timeline.points), metric.aggregation)
-      }));
-    } else {
-      body.series = described.map(({ metric, item }) => {
-        const values = generateValues(metric, item.unit, timeline.points);
-        return {
-          item_id: metric.item_id,
+    if (!isValueChart) {
+      body.bucket_seconds = timeline.bucketSeconds;
+    }
+    const described = metrics.map(m => {
+      const item = findItem(m) || { name: `Item ${m.item_id}`, key: "", unit: "", value_type: 0 };
+      return {
+        metric: m,
+        item: {
+          value_type: item.value_type === undefined ? 0 : Number(item.value_type),
           name: item.name,
           key: item.key,
-          unit: item.unit,
-          aggregation: metric.aggregation,
-          device_type: metric.device_type,
-          device_id: metric.device_id,
-          data: timeline.clocks.map((clock, i) => ({ clock, value: values[i] }))
-        };
+          item_id: m.item_id,
+          monitoring: m.monitoring || null,
+          device_type: m.device_type,
+          aggregation: m.aggregation,
+          unit: item.unit || "",
+          device_id: m.device_id
+        }
+      };
+    });
+    // Only numeric items (value_type 0 float / 3 unsigned) have values; Alpha sends log / text
+    // items with empty points (and a null value).
+    const isNumeric = item => [0, 3].includes(item.value_type);
+    // Sorted by value (series: their latest value), empty values last, then cut to `limit`.
+    const rank = (list, valueOf) => {
+      if (!sortDir && !limit) {
+        return list;
+      }
+      const direction = (sortDir || "desc") === "desc" ? -1 : 1;
+      const sorted = [...list].sort((a, b) => {
+        const va = valueOf(a);
+        const vb = valueOf(b);
+        if (va === null || va === undefined) {
+          return 1;
+        }
+        if (vb === null || vb === undefined) {
+          return -1;
+        }
+        return (va - vb) * direction;
       });
+      return limit ? sorted.slice(0, limit) : sorted;
+    };
+    if (isValueChart) {
+      body.data = rank(described.map(({ metric, item }) => ({
+        item,
+        unit: item.unit,
+        name: item.name,
+        value: isNumeric(item) ? aggregate(generateValues(metric, item.unit, timeline.points), metric.aggregation) : null,
+        aggregation: metric.aggregation
+      })), d => d.value);
+    } else {
+      body.series = rank(described.map(({ metric, item }) => {
+        const values = generateValues(metric, item.unit, timeline.points);
+        return {
+          item,
+          points: isNumeric(item) ? timeline.clocks.map((clock, i) => ({ value: values[i], clock })) : [],
+          name: item.name
+        };
+      }), s => (s.points.length ? s.points[s.points.length - 1].value : null));
     }
     res.json(body);
+  });
+
+  app.get(`${BASE_URL}/metadata/chart-types`, (req, res) => {
+    res.json({ results: CHART_TYPES });
+  });
+
+  // As on the server (MetadataCatalog.recommend_charts): one entry per chart type saying whether it
+  // fits the metrics, with the reason when not (or a note when some metrics are non-numeric).
+  app.get(`${BASE_URL}/metadata/chart-recommendations`, (req, res) => {
+    const metrics = parseJsonParam(req.query.metrics, []);
+    if (!Array.isArray(metrics) || !metrics.length || metrics.length > 20) {
+      return res.status(400).json(["metrics must be a list of one to twenty qualified selections."]);
+    }
+    const numeric = metrics.filter(m => {
+      const item = findItem(m);
+      return !item || [0, 3].includes(Number(item.value_type));
+    }).length;
+    const results = Object.keys(CHART_TYPES).map(key => {
+      const spec = CHART_TYPES[key];
+      const entry = { chart_type: key, data_mode: spec.data_mode, variants: spec.variants, guidance: spec.guidance, compatible: true, reason: null };
+      if (key === "single" && metrics.length !== 1) {
+        entry.compatible = false;
+        entry.reason = "Single-value charts require exactly one metric selection.";
+      } else if (spec.data_mode === "series" && !numeric) {
+        entry.compatible = false;
+        entry.reason = "Requires at least one numeric monitoring item.";
+      } else if (numeric !== metrics.length) {
+        entry.reason = `${metrics.length - numeric} of ${metrics.length} selections are non-numeric; they render latest values only.`;
+      }
+      return entry;
+    });
+    res.json({ results, numeric_metrics: numeric, total_metrics: metrics.length });
   });
 
   app.get(`${BASE_URL}/metadata/table-data`, (req, res) => {
@@ -358,22 +488,36 @@ module.exports = (app) => {
     if (!Array.isArray(columns) || !columns.length || columns.length > 20) {
       return res.status(400).json({ columns: ["Provide 1 to 20 columns."] });
     }
+    // As on the server (metadata.py validate_table_columns): a table-data column takes only these
+    // fields; the display settings (format, display_style, searchable, exportable) are rejected.
+    const allowed = ["id", "header", "sortable", "hidden", "metric"];
+    if (columns.some(c => !c || Object.keys(c).some(k => !allowed.includes(k)))) {
+      return res.status(400).json(["Unsupported table column fields."]);
+    }
+    if (req.query.sort && req.query.sort !== "clock" && !columns.some(c => c.id === req.query.sort)) {
+      return res.status(400).json(["sort must reference a column identifier or clock."]);
+    }
     const timeline = getTimeline(req);
     const described = columns.map(c => {
       const item = findItem(c.metric) || { name: `Item ${c.metric.item_id}`, key: "", unit: "" };
       return {
+        // Column fields as the real server sends them (checked on Alpha 2026-11-25).
         column: {
-          id: c.id,
+          display_style: "text",
+          searchable: true,
+          format: "num_auto",
+          aggregation: c.metric.aggregation,
+          numeric: true,
           header: c.header,
+          device_type: c.metric.device_type,
+          exportable: true,
+          id: c.id,
+          unit: item.unit,
+          device_id: c.metric.device_id,
           sortable: !!c.sortable,
-          hidden: !!c.hidden,
           item_name: item.name,
           item_key: item.key,
-          unit: item.unit,
-          aggregation: c.metric.aggregation,
-          device_type: c.metric.device_type,
-          device_id: c.metric.device_id,
-          numeric: true
+          hidden: !!c.hidden
         },
         values: generateValues(c.metric, item.unit, timeline.points)
       };
@@ -387,8 +531,7 @@ module.exports = (app) => {
       points: timeline.points,
       bucket_seconds: timeline.bucketSeconds,
       columns: described.map(d => d.column),
-      rows,
-      filters: appliedFilters(req, timeline.timeframe)
+      rows
     });
   });
 

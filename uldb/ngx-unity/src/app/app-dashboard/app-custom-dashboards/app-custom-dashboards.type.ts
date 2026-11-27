@@ -1,6 +1,8 @@
 // Shapes follow the server contract for /customer/persona/analytics-dashboards/.
 // Responses on review/publish also carry a `superset` object; the UI does not use it.
 
+import { UnityUserApplicableModulePermission } from 'src/app/shared/SharedEntityTypes/loggedin-user.type';
+
 export interface CustomDashboard {
   uuid: string;
   name: string;
@@ -16,6 +18,9 @@ export interface CustomDashboard {
   created_at: string;
   updated_at: string;
   definition: CustomDashboardDefinition;
+  // Per-dashboard permissions, as other UnityOne dashboard lists send them. Not sent by the
+  // server yet; missing / empty = the user's own Dashboard permissions apply.
+  applicable_module_permissions?: UnityUserApplicableModulePermission[];
 }
 
 export interface CustomDashboardDefinition {
@@ -75,19 +80,59 @@ export interface CustomDashboardDataSource {
   status: string;
 }
 
+// A chart widget of a panel. The settings are the server's widget fields (panels.py WIDGET_FIELDS).
 export interface CustomDashboardWidget {
   id: string;
+  title?: string;
+  tooltip?: string;
+  badge?: string;
+  // 25 | 50 | 75 | 100 (% of the panel).
+  width?: number;
   chart_type?: string;
   variant?: string;
   metrics?: CustomDashboardMetric[];
+  // Top N = 'desc', Bottom N = 'asc', with limit = N; not set = all devices.
+  sort_dir?: string;
+  limit?: number;
+  thresholds?: CustomDashboardThreshold[];
+  // filter_overrides.timerange = the widget's own Time Range.
+  filter_overrides?: { [key: string]: CustomDashboardFilterOverride };
 }
 
+// Color threshold rule. metric_index = position in the widget's metrics; not set = every metric.
+// color = a CUSTOM_DASHBOARD_THRESHOLD_COLORS value or '#rrggbb'.
+export interface CustomDashboardThreshold {
+  metric_index?: number;
+  operator: string;
+  value: number;
+  color: string;
+}
+
+// A Table View column. Order in table_columns = column order. A removed column is kept with
+// hidden: true, so its metric stays in the panel's Data Scope (the story: removing a column does
+// not remove its source metric). format / display_style values: CUSTOM_DASHBOARD_COLUMN_FORMATS /
+// CUSTOM_DASHBOARD_COLUMN_STYLES.
 export interface CustomDashboardTableColumn {
   id: string;
   header: string;
   sortable: boolean;
   hidden?: boolean;
+  format?: string;
+  display_style?: string;
+  searchable?: boolean;
+  exportable?: boolean;
   metric: CustomDashboardMetric;
+}
+
+// Editable settings of one Table View column.
+export interface CustomDashboardColumnSettings {
+  header: string;
+  format: string;
+  display_style: string;
+  searchable: boolean;
+  sortable: boolean;
+  exportable: boolean;
+  hidden: boolean;
 }
 
 export interface CustomDashboardMetric {
@@ -239,6 +284,22 @@ export interface CustomDashboardItem {
   aggregations: string[];
   data_available: boolean;
   monitoring: CustomDashboardMetricMonitoring;
+  // The latest value Zabbix holds for the item and when it arrived (unix seconds); null when there
+  // is none. Public Cloud items do not carry them.
+  last_value?: number | string;
+  last_clock?: number;
+  // Metric details the server does not send yet (DCIM-1886): polling interval (Zabbix item
+  // `delay`, e.g. "1m"), description and metric category. Shown as soon as they are sent.
+  delay?: string;
+  description?: string;
+  category?: string;
+}
+
+// Sample Value of a Data Scope metric: the newest last value among its devices.
+export interface CustomDashboardMetricSample {
+  value: string;
+  deviceId: string;
+  time: string;
 }
 
 // Selected metric plus the labels the builder shows for it (labels are not saved).
@@ -289,12 +350,13 @@ export interface CustomDashboardPublicCloudResource {
   monitoring?: { configured: boolean, enabled: boolean };
 }
 
-// resources/<uuid>/monitoring/items/ (Zabbix items of the resource).
+// resources/<uuid>/monitoring/items/ (Zabbix items of the resource); value_type is
+// 'float' | 'int' | 'str' (checked on Alpha).
 export interface CustomDashboardPublicCloudItem {
   item_id: number | string;
   name: string;
   key: string;
-  value_type: number | string;
+  value_type: string;
 }
 
 // Every page of a paginated metadata list, read up to a page limit.
@@ -355,7 +417,6 @@ export interface CustomDashboardMetricGroup {
   unit: string;
   value_type: number;
   aggregations: string[];
-  selectable: boolean;
   dataAvailable: boolean;
   items: CustomDashboardItem[];
 }
@@ -396,25 +457,49 @@ export interface CustomDashboardChartPoint {
   value: number;
 }
 
-export interface CustomDashboardChartSeries {
+// The monitoring item a chart series / value belongs to (`item` in chart-data).
+export interface CustomDashboardChartItem {
   item_id: number;
   name: string;
   key: string;
   unit: string;
+  value_type: number;
   aggregation: string;
   device_type: string;
   device_id: string;
-  data: CustomDashboardChartPoint[];
+  monitoring: CustomDashboardMetricMonitoring;
+}
+
+// Shapes as the server sends them (checked on Alpha): the item details are nested in `item`;
+// line / area / bar values are in `points` (empty for items with no numeric data).
+export interface CustomDashboardChartSeries {
+  name: string;
+  item: CustomDashboardChartItem;
+  points: CustomDashboardChartPoint[];
 }
 
 export interface CustomDashboardChartValue {
-  item_id: number;
   name: string;
   unit: string;
   aggregation: string;
-  device_type: string;
-  device_id: string;
   value: number;
+  item: CustomDashboardChartItem;
+}
+
+// metadata/chart-recommendations: whether each chart_type fits the given metrics; `reason` says
+// why not, or is a note when it fits (e.g. some metrics are non-numeric).
+export interface CustomDashboardChartRecommendation {
+  chart_type: string;
+  data_mode: string;
+  variants: string[];
+  compatible: boolean;
+  reason: string;
+}
+
+export interface CustomDashboardChartRecommendations {
+  results: CustomDashboardChartRecommendation[];
+  numeric_metrics: number;
+  total_metrics: number;
 }
 
 // line / area / bar return `series`; pie / treemap / single return `data`.
@@ -423,17 +508,23 @@ export interface CustomDashboardChartData {
   variant: string;
   timeframe: string;
   points: number;
-  bucket_seconds: number;
+  bucket_seconds?: number;
   series?: CustomDashboardChartSeries[];
   data?: CustomDashboardChartValue[];
-  filters: CustomDashboardAppliedFilters;
+  filters?: CustomDashboardAppliedFilters;
 }
 
+// table-data echoes format / display_style / searchable / exportable with their defaults (it does
+// not accept them in the request yet); the UI takes them from the saved panel instead.
 export interface CustomDashboardTableDataColumn {
   id: string;
   header: string;
   sortable: boolean;
   hidden: boolean;
+  format?: string;
+  display_style?: string;
+  searchable?: boolean;
+  exportable?: boolean;
   item_name: string;
   item_key: string;
   unit: string;
@@ -450,5 +541,5 @@ export interface CustomDashboardTableData {
   bucket_seconds: number;
   columns: CustomDashboardTableDataColumn[];
   rows: number[][];
-  filters: CustomDashboardAppliedFilters;
+  filters?: CustomDashboardAppliedFilters;
 }
