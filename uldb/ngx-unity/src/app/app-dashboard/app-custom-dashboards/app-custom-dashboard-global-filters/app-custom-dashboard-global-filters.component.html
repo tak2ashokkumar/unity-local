@@ -18,6 +18,8 @@
                             [tooltip]="getDef(filter.get('key').value).description"></i>
                         <span *ngIf="!getGroup(filter.get('key').value).available" class="text-muted font-sm ml-3">
                             {{getGroup(filter.get('key').value).reason}}</span>
+                        <span *ngIf="getDef(filter.get('key').value).informational"
+                            class="text-muted font-sm ml-3">Descriptive only &mdash; does not filter data</span>
                     </div>
                     <div class="d-flex">
                         <div class="mr-4">

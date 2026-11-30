@@ -237,7 +237,9 @@ export class AppCustomDashboardPanelPreviewComponent implements OnInit, OnChange
     view.chartKey = chartView.chartKey;
     view.chartData = this.widgetId ? chartView.chartData : this.svc.toCompactChart(chartView.chartData);
     view.kpiValues = chartView.kpiValues;
-    view.message = view.chartData || view.kpiValues.length ? '' : 'No data for the selected metrics.';
+    view.message = view.chartData || view.kpiValues.length ? ''
+      : (view.rawData && view.rawData.empty_reason === 'no_matching_metrics'
+        ? 'No metrics match the applied filters.' : 'No data for the selected metrics.');
   }
 
   private clearChart(view: CustomDashboardWidgetViewData, message: string): void {
@@ -282,7 +284,9 @@ export class AppCustomDashboardPanelPreviewComponent implements OnInit, OnChange
     }
     this.tableView = this.svc.convertToTableViewData(this.tableData, this.tableColumns);
     this.tableRows = this.tableView.rows;
-    this.tableMessage = this.tableView.rows.length ? '' : 'No data for the selected columns.';
+    this.tableMessage = this.tableView.rows.length ? ''
+      : (this.tableData.empty_reason === 'no_matching_metrics'
+        ? 'No metrics match the applied filters.' : 'No data for the selected columns.');
     this.cdr.markForCheck();
   }
 

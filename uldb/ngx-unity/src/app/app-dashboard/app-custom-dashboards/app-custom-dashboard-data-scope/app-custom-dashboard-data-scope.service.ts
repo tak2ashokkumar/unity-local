@@ -152,7 +152,8 @@ export class AppCustomDashboardDataScopeService {
     return {
       results: loaded.reduce((all, list) => all.concat(list.results), [] as T[]),
       count: loaded.reduce((total, list) => total + list.count, 0),
-      truncated: loaded.length < lists.length || loaded.some(list => list.truncated)
+      truncated: loaded.length < lists.length || loaded.some(list => list.truncated),
+      skippedDevices: loaded.reduce((all, list) => all.concat(list.skippedDevices || []), [])
     };
   }
 
@@ -347,7 +348,9 @@ export class AppCustomDashboardDataScopeService {
       const rest$: Observable<CustomDashboardListResponse<T>[]> = rest.length ? forkJoin(rest) : of([]);
       return rest$.pipe(map(pages => {
         const results = pages.reduce((list, page) => list.concat(page.results || []), [...(first.results || [])]);
-        return { results, count: Math.max(total, results.length), truncated: results.length < total };
+        const skippedDevices = pages.reduce((list, page) => list.concat(page.skipped_devices || []),
+          [...(first.skipped_devices || [])]);
+        return { results, count: Math.max(total, results.length), truncated: results.length < total, skippedDevices };
       }));
     }));
   }

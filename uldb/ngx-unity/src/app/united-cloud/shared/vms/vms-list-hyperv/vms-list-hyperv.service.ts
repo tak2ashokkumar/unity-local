@@ -237,8 +237,17 @@ export class VmsListHypervService {
       data.memoryError = data.memoryRequired ? 'Memory is required' : '';
       return !data.memoryRequired;
     }
-    if (Number(data.memory) < 4) {
+    const memoryBytes = Number(this.utilService.convertSizeToBytes(data.memory, data.memoryUnit));
+    if (!Number.isFinite(memoryBytes)) {
+      data.memoryError = 'Memory must be a valid number';
+      return false;
+    }
+    if (memoryBytes < 4 * 1024 * 1024) {
       data.memoryError = 'Minimum memory is 4 MB';
+      return false;
+    }
+    if (memoryBytes % (2 * 1024 * 1024) !== 0) {
+      data.memoryError = 'Hyper-V memory must be a multiple of 2 MB. Use an even number of MB.';
       return false;
     }
     data.memoryError = '';

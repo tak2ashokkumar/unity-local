@@ -63,6 +63,7 @@ export class AimlConditionsComponent implements OnInit, OnDestroy {
   acknowledgeFormErrors: any;
   acknowledgeFormValidationMessages: any;
   conditionCount: number;
+  isConditionsLoading = true;
 
   isBlinking = false;
   blinkInterval: any;
@@ -191,10 +192,12 @@ export class AimlConditionsComponent implements OnInit, OnDestroy {
   }
 
   getConditions() {
+    this.isConditionsLoading = true;
     this.conditionSvc.getConditions(this.currentCriteria, this.dateRangeParams).pipe(takeUntil(this.ngUnsubscribe)).subscribe((res) => {
       this.spinner.stop('main');
       this.conditionCount = res.count;
       this.viewData = this.conditionSvc.convertToViewdata(res.results);
+      this.isConditionsLoading = false;
       if (this.selectedConditionId) {
         let index = this.viewData.findIndex((vd) => vd.uuid == this.selectedConditionId);
         this.selectedConditionIndex = (index == -1) ? 0 : index;
@@ -203,6 +206,7 @@ export class AimlConditionsComponent implements OnInit, OnDestroy {
         this.selectCondition(this.selectedConditionIndex);
       }
     }, (err) => {
+      this.isConditionsLoading = false;
       this.notification.error(new Notification('Error whlie getting conditions'));
       this.spinner.stop('main');
     });

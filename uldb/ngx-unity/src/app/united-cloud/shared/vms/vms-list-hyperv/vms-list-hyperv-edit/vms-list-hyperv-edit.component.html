@@ -76,7 +76,9 @@
           <div class="value-wrapper float-left px-2 py-1">
             <div class="row">
               <div class="col-8">
-                <input type="number" min="4" class="form-control form-control-sm float-left col-3 mr-3"
+                <input type="number" [min]="editData.memory.memoryUnit === 'MB' ? 4 : 0"
+                  [step]="editData.memory.memoryUnit === 'MB' ? 2 : 'any'"
+                  class="form-control form-control-sm float-left col-3 mr-3"
                   [(ngModel)]="editData.memory.memory"
                   (ngModelChange)="hyperVService.validateHardwareMemory(editData.memory)"
                   [class.is-invalid]="editData.memory.memoryError" [disabled]="!editData.editable" />

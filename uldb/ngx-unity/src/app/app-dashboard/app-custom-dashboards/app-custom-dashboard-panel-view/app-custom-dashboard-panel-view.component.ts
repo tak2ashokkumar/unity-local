@@ -201,7 +201,9 @@ export class AppCustomDashboardPanelViewComponent implements OnInit, OnChanges, 
           view.chartKey = chartView.chartKey;
           view.chartData = chartView.chartData;
           view.kpiValues = chartView.kpiValues;
-          view.message = view.chartData || view.kpiValues.length ? '' : 'No data available';
+          view.message = view.chartData || view.kpiValues.length ? ''
+            : (data.empty_reason === 'no_matching_metrics'
+              ? 'No metrics match the applied filters.' : 'No data available');
         }, () => {
           view.message = 'No data available';
           onError();
@@ -226,7 +228,9 @@ export class AppCustomDashboardPanelViewComponent implements OnInit, OnChanges, 
       (data: CustomDashboardTableData) => {
         this.table = this.previewSvc.convertToTableViewData(data, columns);
         this.tableRows = this.previewSvc.filterTableRows(this.table, this.tableSearch);
-        this.tableMessage = this.table.rows.length ? '' : 'No data available';
+        this.tableMessage = this.table.rows.length ? ''
+          : (data.empty_reason === 'no_matching_metrics'
+            ? 'No metrics match the applied filters.' : 'No data available');
       }, () => {
         this.table = new CustomDashboardTableView();
         this.tableRows = [];

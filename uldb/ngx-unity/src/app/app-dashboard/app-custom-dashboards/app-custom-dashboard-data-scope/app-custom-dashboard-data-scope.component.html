@@ -288,6 +288,7 @@
             </div>
             <div *ngIf="itemsTruncated" class="text-muted font-xs pt-1">Only part of the metric list could be
                 loaded; narrow the device selection to see every metric.</div>
+            <div *ngIf="skippedDeviceMessage" class="text-warning font-xs pt-1">{{skippedDeviceMessage}}</div>
         </div>
     </div>
 

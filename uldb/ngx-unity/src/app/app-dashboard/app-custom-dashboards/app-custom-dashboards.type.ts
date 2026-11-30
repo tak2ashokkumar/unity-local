@@ -319,6 +319,17 @@ export interface CustomDashboardListResponse<T> {
   next: string;
   previous: string;
   results: T[];
+  // metadata/items only: devices dropped from the multi-device lookup.
+  skipped_devices?: CustomDashboardSkippedDevice[];
+}
+
+// A selected device the items API could not serve. `reason` is
+// 'not_monitored' (no Zabbix mapping) or 'monitoring_unavailable'
+// (e.g. a stale host id; the device is skipped, not a request failure).
+export interface CustomDashboardSkippedDevice {
+  device_type: string;
+  device_id: string;
+  reason: string;
 }
 
 // ---------- Existing Public Cloud APIs (/customer/managed/<provider>/...) ----------
@@ -364,6 +375,8 @@ export interface CustomDashboardPagedResults<T> {
   results: T[];
   count: number;
   truncated: boolean;
+  // Union of `skipped_devices` across the pages read (items API only).
+  skippedDevices?: CustomDashboardSkippedDevice[];
 }
 
 // ---------- Data Scope builder view models (never sent to the server) ----------
@@ -448,6 +461,9 @@ export interface CustomDashboardDataScopeChange {
 
 export interface CustomDashboardAppliedFilters {
   applied: { [key: string]: string[] };
+  // Descriptive-only filters the server accepted but did not filter on
+  // (environment, businessunit, costcenter, application, service).
+  informational?: { [key: string]: string[] };
   removed: number;
   timeframe: string;
 }
@@ -512,6 +528,8 @@ export interface CustomDashboardChartData {
   series?: CustomDashboardChartSeries[];
   data?: CustomDashboardChartValue[];
   filters?: CustomDashboardAppliedFilters;
+  // 'no_matching_metrics' when filters removed every metric before querying.
+  empty_reason?: string;
 }
 
 // table-data echoes format / display_style / searchable / exportable with their defaults (it does
@@ -542,4 +560,6 @@ export interface CustomDashboardTableData {
   columns: CustomDashboardTableDataColumn[];
   rows: number[][];
   filters?: CustomDashboardAppliedFilters;
+  // 'no_matching_metrics' when filters removed every metric before querying.
+  empty_reason?: string;
 }

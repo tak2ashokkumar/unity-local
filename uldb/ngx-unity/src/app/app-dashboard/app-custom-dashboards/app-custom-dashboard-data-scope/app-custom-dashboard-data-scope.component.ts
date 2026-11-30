@@ -81,6 +81,7 @@ export class AppCustomDashboardDataScopeComponent implements OnInit, OnDestroy {
   itemsLoading = false;
   itemsFailed = false;
   itemsTruncated = false;
+  skippedDeviceMessage = '';
   detailsGroup: CustomDashboardMetricGroup;
   private loadedItemsFor: string = null;
 
@@ -764,6 +765,7 @@ export class AppCustomDashboardDataScopeComponent implements OnInit, OnDestroy {
     }
     this.loadedItemsFor = failed ? null : signature;
     this.itemsTruncated = res.truncated;
+    this.skippedDeviceMessage = this.getSkippedDeviceMessage(res.skippedDevices || []);
     this.metricGroups = this.svc.buildMetricGroups(res.results);
     if (!this.metricsHydrated && !failed) {
       this.hydrateSelectedGroups(res.results);
@@ -772,6 +774,23 @@ export class AppCustomDashboardDataScopeComponent implements OnInit, OnDestroy {
     this.pruneSelectedGroups();
     this.refreshMetricList();
     this.emitChange();
+  }
+
+  // Devices the items API skipped (not monitored / stale monitoring mapping) with their
+  // list names, so the user knows why a selected device shows no metrics.
+  private getSkippedDeviceMessage(skipped: { device_id: string, reason: string }[]): string {
+    if (!skipped.length) {
+      return '';
+    }
+    const names = skipped.map(s => {
+      const device = this.deviceOptions.find(d => d.device_id === s.device_id);
+      return device && device.name ? device.name : s.device_id;
+    });
+    const reasons = skipped.map(s => s.reason);
+    const reason = reasons.every(r => r === 'monitoring_unavailable') ? 'monitoring unavailable'
+      : reasons.every(r => r === 'not_monitored') ? 'not monitored'
+      : 'unavailable';
+    return `${skipped.length} device${skipped.length > 1 ? 's' : ''} skipped (${reason}): ${names.join(', ')}`;
   }
 
   // Saved metrics -> the metrics they belong to in the list.

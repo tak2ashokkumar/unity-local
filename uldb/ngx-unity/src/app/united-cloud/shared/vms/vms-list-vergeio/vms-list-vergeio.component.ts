@@ -58,20 +58,17 @@ export class VmsListVergeioComponent implements OnInit, OnDestroy {
   }
 
   pageChange(pageNo: number) {
-    this.spinner.start('main');
     this.currentCriteria.pageNo = pageNo;
     this.getVMData();
   }
 
   pageSizeChange(pageSize: number) {
-    this.spinner.start('main');
     this.currentCriteria.pageSize = pageSize;
     this.currentCriteria.pageNo = 1;
     this.getVMData();
   }
 
   refreshData(pageNo: number) {
-    this.spinner.start('main');
     this.currentCriteria.pageNo = pageNo;
     this.getVMData();
   }
