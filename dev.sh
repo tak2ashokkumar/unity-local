@@ -117,6 +117,15 @@ serveunity() {
     npm run static-server
 }
 
+# remove a stale/locked dist/ that breaks the next build
+# (fixes "EPERM: operation not permitted, lstat ...dist/main-*.js.gz" left
+#  behind by an interrupted build or a static-server still holding the file).
+# Stop any running buildunity / serveunity terminal FIRST, then run this.
+cleanunity() {
+    unity || return
+    rm -rf dist
+}
+
 # ---- ngx-mtp ----
 buildmtp() {
     mtp || return
@@ -126,6 +135,15 @@ buildmtp() {
 servemtp() {
     mtp || return
     npm run static-server
+}
+
+# remove a stale/locked dist/ that breaks the next build
+# (fixes "EPERM: operation not permitted, lstat ...dist/main-*.js.gz" left
+#  behind by an interrupted build or a static-server still holding the file).
+# Stop any running buildmtp / servemtp terminal FIRST, then run this.
+cleanmtp() {
+    mtp || return
+    rm -rf dist
 }
 
 # ---- admin panel : legacy AngularJS (served from uldb/static) ----
