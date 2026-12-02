@@ -126,12 +126,6 @@ export const VERGEIO_ACCOUNT_BY_ID = (accountId: string) => `customer/vergeio/ac
 // Private Cloud account details include monitoring state from the managed serializer.
 export const VERGEIO_MANAGED_ACCOUNT_BY_ID = (accountId: string) => `customer/managed/vergeio/accounts/${accountId}/`;
 
-export const VERGEIO_CHECK_CONNECTION = (accountId: string) => `customer/vergeio/accounts/${accountId}/check_connection/`;
-
-// Collection-level connection check for validating credentials before the
-// account exists (Add flow). The credentials are sent in the request body.
-export const VERGEIO_CHECK_CONNECTION_NEW = () => `customer/vergeio/accounts/check_connection/`;
-
 export const VERGEIO_SYNC = (accountId: string) => `customer/vergeio/accounts/${accountId}/sync/`;
 
 export const VERGEIO_COMPONENT_SUMMARY = (accountId: string) => `customer/vergeio/accounts/${accountId}/component_summary/`;

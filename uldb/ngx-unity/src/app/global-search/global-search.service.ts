@@ -79,6 +79,7 @@ export class GlobalSearchService {
             case 'vmware':
             case 'esxi':
             case 'hyperv':
+            case 'vergeio':
             case 'virtual_machine': return `/${device.deviceId}/zbx/details`;
             default: return `/${device.deviceId}/zbx/${device.monitoring.configured && device.monitoring.enabled ? 'monitoring-graphs' : 'configure'}`;
           }
@@ -116,6 +117,8 @@ export class GlobalSearchService {
       case 'hyperv': return `/unitycloud/devices/vms/hyperv`;
       case 'proxmox': return `/unitycloud/devices/vms/proxmox/`;
       case 'g3_kvm': return `/unitycloud/devices/vms/g3kvm/`;
+      // Devices-level VergeIO VM route is created by DCIM-1995; the search result links here once it exists.
+      case 'vergeio': return `/unitycloud/devices/vms/vergeio`;
       case 'virtual_machine': return `/unitycloud/devices/vms/custom`;
       case 'aws_vm': return `/unitycloud/devices/vms/aws`;
       case 'azure_vm': return `/unitycloud/devices/vms/azure`;
@@ -281,6 +284,11 @@ export const deviceTypes: SharedDOMObjectType[] = [
     name: "g3_kvm",
     displayName: "G3 Virtual Machine",
     mapping: DeviceMapping.G3_KVM
+  },
+  {
+    name: "vergeio",
+    displayName: "VergeIO Virtual Machine",
+    mapping: DeviceMapping.VERGEIO_VIRTUAL_MACHINE
   },
   {
     name: "awsvirtualmachine",

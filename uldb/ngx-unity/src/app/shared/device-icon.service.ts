@@ -24,6 +24,7 @@ export class DeviceIconService {
       case DeviceMapping.CABINET_VIZ: return FaIconMapping.CABINET;
       case DeviceMapping.DC_VIZ: return FaIconMapping.DATACENTER;
       case DeviceMapping.VMWARE_VIRTUAL_MACHINE:
+      case DeviceMapping.VERGEIO_VIRTUAL_MACHINE:
       case DeviceMapping.VCLOUD:
       case DeviceMapping.OPENSTACK_VIRTUAL_MACHINE:
       case DeviceMapping.ESXI:
@@ -50,6 +51,7 @@ export class DeviceIconService {
       case DeviceMapping.DB_SERVER: return DATABASE_SVG_ICON(nodeColors, badgeColors);
       case DeviceMapping.MOBILE_DEVICE: return MOBILE_SVG_ICON(nodeColors, badgeColors);
       case DeviceMapping.VMWARE_VIRTUAL_MACHINE:
+      case DeviceMapping.VERGEIO_VIRTUAL_MACHINE:
       case DeviceMapping.VCLOUD:
       case DeviceMapping.OPENSTACK_VIRTUAL_MACHINE:
       case DeviceMapping.ESXI:

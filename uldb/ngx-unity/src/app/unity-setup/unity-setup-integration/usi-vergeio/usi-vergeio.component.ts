@@ -26,7 +26,6 @@ export class UsiVergeioComponent implements OnInit, OnDestroy {
   count: number;
   viewData: VergeIOAccountViewData[] = [];
   selectedView: VergeIOAccountViewData;
-  selectedToggleView: VergeIOAccountViewData;
 
   discoveryView: VergeIOAccountViewData;
   discoveryHistoryData: VergeIODiscoveryViewData[] = [];
@@ -37,8 +36,6 @@ export class UsiVergeioComponent implements OnInit, OnDestroy {
   deleteModalRef: BsModalRef;
   @ViewChild('discoveryHistory') discoveryHistory: TemplateRef<void>;
   discoveryHistoryRef: BsModalRef;
-  @ViewChild('confirmToggle') confirmToggleTemplate: TemplateRef<void>;
-  toggleModalRef: BsModalRef;
 
   constructor(private svc: UsiVergeioService,
     private router: Router,
@@ -58,7 +55,6 @@ export class UsiVergeioComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.deleteModalRef?.hide();
     this.discoveryHistoryRef?.hide();
-    this.toggleModalRef?.hide();
     this.spinnerSvc.stop('main');
     this.ngUnsubscribe.next();
     this.ngUnsubscribe.complete();
@@ -124,57 +120,6 @@ export class UsiVergeioComponent implements OnInit, OnDestroy {
       view.syncInProgress = false;
       this.cdr.markForCheck();
       this.notificationSvc.error(new Notification('Failed to start sync. Please try again.'));
-    });
-  }
-
-  testConnection(view: VergeIOAccountViewData) {
-    if (view.testInProgress) {
-      return;
-    }
-    view.testInProgress = true;
-    this.cdr.markForCheck();
-    this.svc.checkConnection(view.uuid).pipe(takeUntil(this.ngUnsubscribe), finalize(() => {
-      view.testInProgress = false;
-      this.cdr.markForCheck();
-    })).subscribe(res => {
-      if (res && res.connected) {
-        this.notificationSvc.success(new Notification(`Connection to ${view.name} successful.`));
-      } else {
-        this.notificationSvc.error(new Notification(`Connection to ${view.name} failed. Please verify the account details.`));
-      }
-    }, (err: HttpErrorResponse) => {
-      this.notificationSvc.error(new Notification(err?.error?.detail ? err.error.detail : `Connection to ${view.name} failed. Please try again.`));
-    });
-  }
-
-  toggleEnabled(view: VergeIOAccountViewData, event: Event) {
-    // Keep the switch in its current position until the user confirms: revert the
-    // native checkbox the click just flipped, then ask for confirmation.
-    (event.target as HTMLInputElement).checked = view.enabled;
-    if (view.statusInProgress) {
-      return;
-    }
-    this.selectedToggleView = view;
-    this.toggleModalRef = this.modalSvc.show(this.confirmToggleTemplate, CONFIRM_MODAL_CONFIG);
-  }
-
-  confirmToggle() {
-    this.toggleModalRef?.hide();
-    const view = this.selectedToggleView;
-    if (!view) {
-      return;
-    }
-    const newValue = !view.enabled;
-    view.statusInProgress = true;
-    this.svc.toggleEnabled(view.uuid, newValue).pipe(takeUntil(this.ngUnsubscribe), finalize(() => {
-      view.statusInProgress = false;
-      this.cdr.markForCheck();
-    })).subscribe(() => {
-      view.enabled = newValue;
-      view.enabledIcon = newValue ? 'fa-check-circle text-success' : 'fa-check-circle text-muted';
-      this.notificationSvc.success(new Notification(`VergeIO account ${newValue ? 'enabled' : 'disabled'}.`));
-    }, (err: HttpErrorResponse) => {
-      this.notificationSvc.error(new Notification('Failed to update account status. Please try again.'));
     });
   }
 

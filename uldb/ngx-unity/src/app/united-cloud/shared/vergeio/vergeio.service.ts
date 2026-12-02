@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { PRIVATE_CLOUD_WIDGET_DATA, VERGEIO_MANAGED_ACCOUNT_BY_ID, VERGEIO_COMPONENT_SUMMARY } from 'src/app/shared/api-endpoint.const';
 import { DeviceMonitoringType } from 'src/app/shared/SharedEntityTypes/devices-monitoring.type';
-import { PrivateCloudColocationCloudType } from 'src/app/shared/SharedEntityTypes/private-cloud.type';
+import { PrivateCloudColocationCloudType, PrivateCloudRemoteWebAccessType } from 'src/app/shared/SharedEntityTypes/private-cloud.type';
 import { AppUtilityService } from 'src/app/shared/app-utility/app-utility.service';
 import { UsageData } from '../entities/usage-data.type';
 
@@ -33,8 +33,18 @@ export class VergeioService {
   getActionIconViewData(data: VergeioAccountSummary): VergeioIconViewData {
     let view = new VergeioIconViewData();
     view.uuid = data.uuid;
+    view.vmId = data.uuid;
     view.name = data.name;
     view.monitoring = data.monitoring;
+    // Account-level Web Console: mirror the vCenter summary. The backend reports remote
+    // web access availability and the launch URL is created via RemoteAccessService.
+    // showRemoteWebAccessButton stays false until the backend returns remote_web_access,
+    // so the button simply does not render until that contract lands.
+    view.remoteWebAccess = data.remote_web_access;
+    view.isNewTabEnabled = !!data.remote_web_access?.can_create_session;
+    view.showRemoteWebAccessButton = view.isNewTabEnabled;
+    view.newTabTooltipMessage = data.remote_web_access?.message || 'Remote web access unavailable';
+    view.deviceType = 'vergeio';
     // VergeIO reports integration health as up/down/error; use the shared status labels.
     const status = { up: '1', down: '0', error: '-1', unknown: '-1' }[(data.status || '').toLowerCase()] || data.status;
     view.deviceStatus = this.utilService.getDeviceStatus(status);
@@ -89,15 +99,22 @@ export interface VergeioAccountSummary {
   colocation_cloud: PrivateCloudColocationCloudType;
   total_resources: number;
   monitoring?: DeviceMonitoringType;
+  remote_web_access?: PrivateCloudRemoteWebAccessType;
 }
 
 export class VergeioIconViewData {
   uuid: string;
+  vmId: string;
   name: string;
   monitoring: DeviceMonitoringType;
   deviceStatus: string;
   isStatsButtonEnabled: boolean = false;
   statsTooltipMessage: string;
+  isNewTabEnabled: boolean;
+  showRemoteWebAccessButton: boolean = false;
+  newTabTooltipMessage: string;
+  remoteWebAccess: PrivateCloudRemoteWebAccessType;
+  deviceType: string;
 }
 
 export interface VergeioAlertsSummary {

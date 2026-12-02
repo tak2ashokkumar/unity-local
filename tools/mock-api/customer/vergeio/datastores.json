@@ -1,0 +1,34 @@
+[
+  {
+    "uuid": "dddd1111-0000-0000-0000-000000000001",
+    "cloud_id": "11111111-1111-1111-1111-111111111111",
+    "cloud_uuid": "11111111-1111-1111-1111-111111111111",
+    "name": "vsan-tier0",
+    "resource_type": "datastore",
+    "management_ip": "10.192.21.11",
+    "data": {
+      "tier": "0",
+      "capacity": 10995116277760,
+      "used": 4398046511104,
+      "used_pct": 40,
+      "dedupe_ratio": 2.4
+    },
+    "monitoring": { "zabbix": true, "observium": false, "configured": true, "enabled": true }
+  },
+  {
+    "uuid": "dddd1111-0000-0000-0000-000000000002",
+    "cloud_id": "11111111-1111-1111-1111-111111111111",
+    "cloud_uuid": "11111111-1111-1111-1111-111111111111",
+    "name": "vsan-tier1",
+    "resource_type": "datastore",
+    "management_ip": "10.192.21.12",
+    "data": {
+      "tier": "1",
+      "capacity": 54975581388800,
+      "used": 13743895347200,
+      "used_pct": 25,
+      "dedupe_ratio": 1.8
+    },
+    "monitoring": { "zabbix": true, "observium": false, "configured": false, "enabled": false }
+  }
+]

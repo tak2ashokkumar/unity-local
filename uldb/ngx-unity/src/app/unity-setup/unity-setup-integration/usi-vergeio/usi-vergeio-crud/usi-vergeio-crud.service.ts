@@ -3,9 +3,10 @@ import { Injectable } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { NoWhitespaceValidator } from 'src/app/shared/app-utility/app-utility.service';
-import { GET_AGENT_CONFIGURATIONS, VERGEIO_ACCOUNTS, VERGEIO_ACCOUNT_BY_ID, VERGEIO_CHECK_CONNECTION, VERGEIO_CHECK_CONNECTION_NEW } from 'src/app/shared/api-endpoint.const';
+import { DATA_CENTERS, GET_AGENT_CONFIGURATIONS, VERGEIO_ACCOUNTS, VERGEIO_ACCOUNT_BY_ID } from 'src/app/shared/api-endpoint.const';
 import { DeviceDiscoveryAgentConfigurationType } from 'src/app/unity-setup/unity-setup-on-boarding/advanced-discovery-connectivity/agent-config.type';
-import { VergeIOAccount, VergeIOConnectionCheck } from '../usi-vergeio.type';
+import { DataCenter } from 'src/app/united-cloud/datacenter/tabs';
+import { VergeIOAccount } from '../usi-vergeio.type';
 
 // Default HTTPS port for the VergeIO API endpoint.
 const VERGEIO_DEFAULT_PORT = 443;
@@ -24,19 +25,16 @@ export class UsiVergeioCrudService {
     return this.http.get<DeviceDiscoveryAgentConfigurationType[]>(GET_AGENT_CONFIGURATIONS(), { params: new HttpParams().set('page_size', '0') });
   }
 
+  getDataCenters(): Observable<DataCenter[]> {
+    return this.http.get<DataCenter[]>(DATA_CENTERS(), { params: new HttpParams().set('page_size', '0') });
+  }
+
   saveInstance(data: any, instanceId?: string): Observable<VergeIOAccount> {
     if (instanceId) {
       return this.http.put<VergeIOAccount>(VERGEIO_ACCOUNT_BY_ID(instanceId), data);
     } else {
       return this.http.post<VergeIOAccount>(VERGEIO_ACCOUNTS(), data);
     }
-  }
-
-  // Validate connectivity/credentials. Uses the account-scoped endpoint when
-  // editing, and the collection-level endpoint (credentials in body) on Add.
-  checkConnection(payload: VergeIOConnectionCheck, instanceId?: string): Observable<{ connected: boolean }> {
-    const url = instanceId ? VERGEIO_CHECK_CONNECTION(instanceId) : VERGEIO_CHECK_CONNECTION_NEW();
-    return this.http.post<{ connected: boolean }>(url, payload);
   }
 
   buildCredentialForm(data: VergeIOAccount): FormGroup {
@@ -47,9 +45,8 @@ export class UsiVergeioCrudService {
         'port': [data.port != null ? data.port : VERGEIO_DEFAULT_PORT, [Validators.required, Validators.min(1), Validators.max(65535)]],
         'username': [data.username ? data.username : '', [Validators.required, NoWhitespaceValidator]],
         'api_token': ['', []],
-        'verify_ssl': [data.verify_ssl != null ? data.verify_ssl : true],
         'collector': [data.collector ? data.collector : '', [Validators.required]],
-        'enabled': [data.enabled ? data.enabled : false],
+        'colocation_cloud': [data.colocation_cloud ? data.colocation_cloud : ''],
         'is_managed': [data.is_managed ? data.is_managed : false],
       });
     } else {
@@ -59,9 +56,8 @@ export class UsiVergeioCrudService {
         'port': [VERGEIO_DEFAULT_PORT, [Validators.required, Validators.min(1), Validators.max(65535)]],
         'username': ['', [Validators.required, NoWhitespaceValidator]],
         'api_token': ['', [Validators.required, NoWhitespaceValidator]],
-        'verify_ssl': [true],
         'collector': ['', [Validators.required]],
-        'enabled': [true],
+        'colocation_cloud': [''],
         'is_managed': [false],
       });
     }

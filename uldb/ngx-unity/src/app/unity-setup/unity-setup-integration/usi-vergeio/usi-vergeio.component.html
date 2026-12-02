@@ -39,7 +39,6 @@
                                 <th class="tdw-25 text-nowrap">Name</th>
                                 <th class="tdw-40 text-nowrap">Host Name</th>
                                 <th class="tdw-15 text-center text-nowrap">Status</th>
-                                <th class="status-toggle-column text-center text-nowrap">Enabled</th>
                                 <th class="tdw-20 text-center text-nowrap">Manage Account</th>
                                 <th class="action-icons-column text-center text-nowrap">Actions</th>
                             </thead>
@@ -54,31 +53,12 @@
                                     <td class="tdw-15 text-center">
                                         <shared-device-status [status]="view.status"></shared-device-status>
                                     </td>
-                                    <td class="status-toggle-column text-center">
-                                        <div class="custom-control custom-switch d-inline-block"
-                                            [tooltip]="view.enabled ? 'Disable' : 'Enable'" placement="top"
-                                            container="body">
-                                            <input class="custom-control-input" type="checkbox"
-                                                [id]="'vergeio-enabled-' + view.uuid" [checked]="view.enabled"
-                                                (change)="toggleEnabled(view, $event)" accessControl
-                                                moduleName="Private Cloud" accessType="Manage Private Cloud"
-                                                elementType="actionbtn">
-                                            <label class="custom-control-label"
-                                                [for]="'vergeio-enabled-' + view.uuid"></label>
-                                        </div>
-                                    </td>
                                     <td class="tdw-20 text-center">
                                         <div [tooltip]="view.isManaged">
                                             <span class="fas fa-lg" [ngClass]="view.isManagedIcon"></span>
                                         </div>
                                     </td>
                                     <td class="action-icons-column text-center">
-                                        <button class="action-icons mb-0 fas font-sm ml-1"
-                                            [tooltip]="view.testInProgress ? 'Testing...' : 'Test Connection'"
-                                            [ngClass]="view.testInProgress ? 'fa-spinner fa-spin action-icons-disabled' : 'fa-plug'"
-                                            (click)="testConnection(view)" accessControl moduleName="Private Cloud"
-                                            accessType="Manage Private Cloud" elementType="actionbtn">
-                                        </button>
                                         <button class="action-icons mb-0 fas fa-sync font-sm ml-1"
                                             (click)="syncNow(view)"
                                             [tooltip]="view.syncInProgress ? 'In Progress': 'Sync Now'"
@@ -138,26 +118,6 @@
     </div>
 </ng-template>
 
-<ng-template #confirmToggle>
-    <div class="card mb-0">
-        <div class="card-header">
-            {{ selectedToggleView?.enabled ? 'Disable Account' : 'Enable Account' }}
-            <div class="card-header-actions">
-                <a class="card-header-action btn-close" (click)="toggleModalRef.hide()">
-                    <i class="fas fa-times"></i>
-                </a>
-            </div>
-        </div>
-        <div class="card-body">
-            Are you sure you want to {{ selectedToggleView?.enabled ? 'disable' : 'enable' }} this account?
-        </div>
-        <div class="card-footer">
-            <button class="btn btn-sm btn-success pull-right ml-1" type="button" (click)="confirmToggle()">Yes</button>
-            <button class="btn btn-sm btn-danger pull-right" (click)="toggleModalRef.hide()" type="button">No</button>
-        </div>
-    </div>
-</ng-template>
-
 <ng-template #discoveryHistory>
     <div class="card mb-0">
         <div class="card-header d-flex justify-content-between align-items-center">
@@ -170,8 +130,10 @@
             <table class="table text-left">
                 <thead>
                     <tr>
-                        <th>Completed At</th>
+                        <th>Started At</th>
                         <th>Status</th>
+                        <th>Ended At</th>
+                        <th>Executed By</th>
                         <th class="text-center">VMs</th>
                         <th class="text-center">Clusters</th>
                         <th class="text-center">Hosts</th>
@@ -181,12 +143,14 @@
                 </thead>
                 <tbody>
                     <tr *ngFor="let view of discoveryHistoryData">
-                        <td>{{view.completedAt}}</td>
+                        <td>{{view.startedAt}}</td>
                         <td class="{{view.statusClass}}">
                             {{view.status}}
                             <i class="fas fa-info-circle ml-1" *ngIf="view.error" [tooltip]="view.error"
                                 container="body"></i>
                         </td>
+                        <td>{{view.completedAt}}</td>
+                        <td>{{view.executedBy}}</td>
                         <td class="text-center">{{view.vm}}</td>
                         <td class="text-center">{{view.cluster}}</td>
                         <td class="text-center">{{view.host}}</td>

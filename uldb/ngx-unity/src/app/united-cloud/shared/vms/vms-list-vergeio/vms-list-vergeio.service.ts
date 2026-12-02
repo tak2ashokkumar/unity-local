@@ -19,7 +19,9 @@ export class VmsListVergeioService {
     private utilService: AppUtilityService) { }
 
   getVMs(pcId: string, criteria: SearchCriteria): Observable<PaginatedResult<VergeioVmType>> {
-    return this.tableService.getData<PaginatedResult<VergeioVmType>>(`${VERGEIO_VMS()}?cloud_uuid=${pcId}`, criteria);
+    // Devices-level tab (no pcId) lists every VergeIO VM; the private-cloud tab scopes by cloud_uuid.
+    const url = pcId ? `${VERGEIO_VMS()}?cloud_uuid=${pcId}` : VERGEIO_VMS();
+    return this.tableService.getData<PaginatedResult<VergeioVmType>>(url, criteria);
   }
 
   convertToViewData(data: VergeioVmType[]): VergeioVmViewData[] {

@@ -367,6 +367,9 @@ import { VcenterNetworksComponent } from './vcenter-cloud/vcenter-networks/vcent
 import { VcenterZabbixComponent } from './vcenter-cloud/vcenter-zabbix/vcenter-zabbix.component';
 import { ZabbixVcenterMonitoringConfigComponent } from './vcenter-cloud/vcenter-zabbix/zabbix-vcenter-monitoring-config/zabbix-vcenter-monitoring-config.component';
 import { VergeioResourcesComponent } from './vergeio/vergeio-resources/vergeio-resources.component';
+import { ZabbixClusterDetailsComponent } from './vergeio/zabbix-cluster-details/zabbix-cluster-details.component';
+import { ZabbixDatastoreDetailsComponent } from './vergeio/zabbix-datastore-details/zabbix-datastore-details.component';
+import { ZabbixNetworkDetailsComponent } from './vergeio/zabbix-network-details/zabbix-network-details.component';
 import { VergeioComponent } from './vergeio/vergeio.component';
 import { NutanixVmsDetailsComponent } from './vms/vms-list-nutanix/nutanix-vms-details/nutanix-vms-details.component';
 import { VmsListNutanixComponent } from './vms/vms-list-nutanix/vms-list-nutanix.component';
@@ -628,6 +631,9 @@ export const MY_NATIVE_FORMATS = {
     NutanixComponent,
     VergeioComponent,
     VergeioResourcesComponent,
+    ZabbixClusterDetailsComponent,
+    ZabbixDatastoreDetailsComponent,
+    ZabbixNetworkDetailsComponent,
     NutanixClustersComponent,
     NutanixClusterDetailsComponent,
     NutanixHostsComponent,

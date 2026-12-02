@@ -1,0 +1,91 @@
+<div class="row">
+    <div class="col-12">
+        <form *ngIf="detailForm" [formGroup]="detailForm">
+            <div class="card">
+                <div class="card-header d-flex align-items-center font-weight-bold px-2 py-1">
+                    <div class="w-75 py-1">
+                        <span>Details</span>
+                    </div>
+                    <div class="w-25" *ngIf="isEditable">
+                        <button class="action-icons fas fa-pencil-alt font-sm pull-right mb-0 ml-1"
+                            (click)="manageDetailsForm()" [tooltip]="'Edit'" container="body" accessControl
+                            moduleName="Monitoring" accessType="Manage Monitoring" elementType="actionbtn"></button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row text-right">
+                        <div class="col-6">
+                            <div class="form-group row">
+                                <label for="name" class="col-3 col-form-label">Name<em>*</em></label>
+                                <div class="col-9">
+                                    <input id="name" class="form-control" type="text" formControlName="name"
+                                        [class.is-invalid]="detailFormErrors.name">
+                                    <div class="invalid-feedback text-left" *ngIf="detailFormErrors.name">
+                                        {{detailFormErrors.name}}</div>
+                                </div>
+                            </div>
+
+                            <div class="form-group row">
+                                <label for="tier" class="col-3 col-form-label">Tier</label>
+                                <div class="col-9">
+                                    <input id="tier" class="form-control" type="text" formControlName="tier">
+                                </div>
+                            </div>
+
+                            <div class="form-group row">
+                                <label for="capacity" class="col-3 col-form-label">Capacity (bytes)</label>
+                                <div class="col-9">
+                                    <input id="capacity" class="form-control" type="number" formControlName="capacity">
+                                </div>
+                            </div>
+
+                            <div class="form-group row">
+                                <label for="used" class="col-3 col-form-label">Used (bytes)</label>
+                                <div class="col-9">
+                                    <input id="used" class="form-control" type="number" formControlName="used">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-6">
+                            <div class="form-group row">
+                                <label for="management_ip" class="col-3 col-form-label">Management IP</label>
+                                <div class="col-9">
+                                    <input id="management_ip" class="form-control" type="text"
+                                        formControlName="management_ip"
+                                        [class.is-invalid]="detailFormErrors.management_ip">
+                                    <div class="invalid-feedback text-left" *ngIf="detailFormErrors.management_ip">
+                                        {{detailFormErrors.management_ip}}</div>
+                                </div>
+                            </div>
+
+                            <div class="form-group row">
+                                <label for="used_pct" class="col-3 col-form-label">Used %</label>
+                                <div class="col-9">
+                                    <input id="used_pct" class="form-control" type="number" formControlName="used_pct">
+                                </div>
+                            </div>
+
+                            <div class="form-group row">
+                                <label for="dedupe_ratio" class="col-3 col-form-label">Dedupe Ratio</label>
+                                <div class="col-9">
+                                    <input id="dedupe_ratio" class="form-control" type="number"
+                                        formControlName="dedupe_ratio">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 text-left" *ngIf="nonFieldErr">
+                            <div class="text-danger">{{nonFieldErr}}</div>
+                        </div>
+
+                        <div class="col-12 text-center" *ngIf="detailForm.dirty">
+                            <button type="button" class="btn btn-primary" (click)="submitDetailForm()">Update</button>
+                            <button type="button" class="btn btn-danger ml-2" (click)="buildDetailForm()">Reset</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

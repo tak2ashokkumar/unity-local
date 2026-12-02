@@ -35,6 +35,7 @@ export class UnityTopologydataService {
       case 'database': return `/unitycloud/devices/databases`;
       case 'mobile': return `/unitycloud/devices/mobiledevices`;
       case 'vmware': return `/unitycloud/devices/vms/vmware/${node.uuid}/zbx/details`;
+      case 'vergeio': return `/unitycloud/devices/vms/vergeio/${node.uuid}/zbx/details`;
       case 'vcloud': return `/unitycloud/devices/vms/vcloud/`;
       case 'hyperv': return `/unitycloud/devices/vms/hyperv/${node.uuid}/zbx/details`;
       case 'esxi': return `/unitycloud/devices/vms/esxi/${node.uuid}/zbx/details`;
