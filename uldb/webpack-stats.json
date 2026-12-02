@@ -1,5 +1,5 @@
 {
-  "status": "done",
+  "status": "compile",
   "assets": {
     "main-72b471e15c9be3e0e835.js": {
       "name": "main-72b471e15c9be3e0e835.js",
@@ -1107,5 +1107,7 @@
       }
     ]
   },
-  "publicPath": "http://localhost:8091/"
+  "publicPath": "http://localhost:8091/",
+  "error": "ModuleBuildError",
+  "message": "Module build failed (from ./node_modules/mini-css-extract-plugin/dist/loader.js):\nModuleNotFoundError: Module not found: Error: Can't resolve 'C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\node_modules\\css-loader\\dist\\cjs.js' in 'C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\node_modules\\@ng-select\\ng-select\\themes'\n    at C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\node_modules\\webpack\\lib\\Compilation.js:1773:28\n    at C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\node_modules\\webpack\\lib\\NormalModuleFactory.js:811:13\n    at eval (eval at create (C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\node_modules\\tapable\\lib\\HookCodeFactory.js:31:10), <anonymous>:10:1)\n    at C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\node_modules\\webpack\\lib\\NormalModuleFactory.js:286:22\n    at eval (eval at create (C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\node_modules\\tapable\\lib\\HookCodeFactory.js:31:10), <anonymous>:9:1)\n    at C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\node_modules\\webpack\\lib\\NormalModuleFactory.js:442:22\n    at C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\node_modules\\webpack\\lib\\NormalModuleFactory.js:128:11\n    at C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\node_modules\\webpack\\lib\\NormalModuleFactory.js:638:23\n    at C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\node_modules\\neo-async\\async.js:2830:7\n    at done (C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\node_modules\\neo-async\\async.js:2925:13)"
 }

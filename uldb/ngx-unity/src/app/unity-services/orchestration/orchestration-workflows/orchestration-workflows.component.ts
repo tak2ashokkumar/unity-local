@@ -311,7 +311,9 @@ export class OrchestrationWorkflowsComponent implements OnInit, OnDestroy {
   getFilterOptions() {
     this.svc.getFilterOptions().pipe(takeUntil(this.ngUnsubscribe)).subscribe(data => {
       const optionsByFilter: Record<string, WorkflowFilterOption[]> = {
-        category: data.filters.category,
+        category: data.filters.category.some(option => option.value === 'Agentic')
+          ? data.filters.category
+          : [...data.filters.category, { key: 'Agentic', value: 'Agentic' }],
         workflow_status: data.filters.workflow_status,
         trigger_type: data.filters.trigger_type
       };
@@ -567,4 +569,3 @@ export class OrchestrationWorkflowsComponent implements OnInit, OnDestroy {
     }[item.name];
   }
 }
-

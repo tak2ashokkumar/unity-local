@@ -9,160 +9,112 @@
                             (click)="goBack()"><i class="fa fa-arrow-left"></i>
                         </button>
                     </div>
-                    <div class="card-body" *ngIf="formReady">
-                        <div class="row">
-                            <div class="col-4 offset-4 d-flex justify-content-between pt-2">
-                                <div class="d-flex flex-column align-items-center step">
-                                    <span class="badge icon-wrap pointer-link"
-                                        [class.active]="activeForm == 'credentialForm'"
-                                        (click)="manageActiveForm('credentialForm')">
-                                        <span class="fas fa-cog font-xl"></span>
-                                    </span>
-                                    <span class="text-primary font-500 mt-1">Add Credentials</span>
+                    <div class="card-body">
+                        <form *ngIf="credentialForm" [formGroup]="credentialForm">
+                            <div class="form-group" *ngIf="nonFieldErr">
+                                <div class="invalid-credentials">{{nonFieldErr}}</div>
+                            </div>
+                            <div class="row">
+                                <div class="col-6 form-group">
+                                    <label for="name" class="form-col-form-label">Account Name<em>*</em></label>
+                                    <input id="name" class="form-control" type="text" formControlName="name"
+                                        placeholder="Enter Account Name"
+                                        [class.is-invalid]="credentialFormErrors.name">
+                                    <div class="invalid-feedback" *ngIf="credentialFormErrors.name">
+                                        {{credentialFormErrors.name}}</div>
                                 </div>
-                                <div class="d-flex flex-column align-items-center step">
-                                    <span class="badge icon-wrap pointer-link"
-                                        [class.active]="activeForm == 'scheduleForm'"
-                                        (click)="manageActiveForm('scheduleForm')">
-                                        <span class="fas fa-clock font-xl"></span>
-                                    </span>
-                                    <span class="text-primary font-500 mt-1">Scheduled Discovery</span>
+                                <div class="col-6 form-group">
+                                    <label for="hostname" class="form-col-form-label">Host Name<em>*</em></label>
+                                    <input id="hostname" class="form-control" type="text" formControlName="hostname"
+                                        placeholder="Enter Host Name"
+                                        [class.is-invalid]="credentialFormErrors.hostname">
+                                    <div class="invalid-feedback" *ngIf="credentialFormErrors.hostname">
+                                        {{credentialFormErrors.hostname}}</div>
+                                </div>
+                                <div class="col-6 form-group">
+                                    <label for="port" class="form-col-form-label">Port<em>*</em></label>
+                                    <input id="port" class="form-control" type="number" formControlName="port"
+                                        placeholder="Enter Port" [class.is-invalid]="credentialFormErrors.port">
+                                    <div class="invalid-feedback" *ngIf="credentialFormErrors.port">
+                                        {{credentialFormErrors.port}}</div>
+                                </div>
+                                <div class="col-6 form-group">
+                                    <label for="username" class="form-col-form-label">User Name<em>*</em></label>
+                                    <input id="username" class="form-control" type="text" formControlName="username"
+                                        placeholder="Enter User Name"
+                                        [class.is-invalid]="credentialFormErrors.username">
+                                    <div class="invalid-feedback" *ngIf="credentialFormErrors.username">
+                                        {{credentialFormErrors.username}}</div>
+                                </div>
+                                <div class="col-6 form-group">
+                                    <label for="api_token" class="form-col-form-label">API Token<em
+                                            *ngIf="action === 'Add'">*</em></label>
+                                    <input id="api_token" class="form-control" type="password"
+                                        formControlName="api_token"
+                                        [placeholder]="action === 'Edit' ? 'Leave blank to keep unchanged' : 'Enter API Token'"
+                                        [class.is-invalid]="credentialFormErrors.api_token">
+                                    <div class="invalid-feedback" *ngIf="credentialFormErrors.api_token">
+                                        {{credentialFormErrors.api_token}}</div>
+                                </div>
+                                <div class="col-6 form-group">
+                                    <label for="collector" class="form-col-form-label">Collector<em>*</em></label>
+                                    <select id="collector" name="collector" class="form-control"
+                                        formControlName="collector"
+                                        [ngClass]="{'is-invalid': credentialFormErrors.collector}">
+                                        <option [value]="''" disabled>Select Collector</option>
+                                        <option *ngFor="let collector of collectorList" [ngValue]="collector">
+                                            {{collector.name}}</option>
+                                    </select>
+                                    <div class="invalid-feedback" *ngIf="credentialFormErrors.collector">
+                                        {{credentialFormErrors.collector}}</div>
+                                </div>
+                            </div>
+                            <div class="row form-group">
+                                <div class="col d-flex align-items-center justify-content-start">
+                                    <div class="w-20">
+                                        <input id="enabled" class="ut-checkbox" type="checkbox"
+                                            formControlName="enabled">
+                                        <label for="enabled" class="primary mb-0">Enabled</label>
+                                    </div>
+                                    <div class="w-20">
+                                        <input id="is_managed" class="ut-checkbox" type="checkbox"
+                                            formControlName="is_managed">
+                                        <label for="is_managed" class="primary mb-0">Manage Account</label>
+                                    </div>
+                                    <div class="w-20">
+                                        <input id="verify_ssl" class="ut-checkbox" type="checkbox"
+                                            formControlName="verify_ssl">
+                                        <label for="verify_ssl" class="primary mb-0">Verify SSL</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                        <div class="row mx-0" *ngIf="testResult">
+                            <div class="col-12 px-0">
+                                <div class="alert py-2 mb-0"
+                                    [ngClass]="testResult.success ? 'alert-success' : 'alert-danger'">
+                                    <i class="fas mr-1"
+                                        [ngClass]="testResult.success ? 'fa-check-circle' : 'fa-times-circle'"></i>
+                                    {{testResult.message}}
                                 </div>
                             </div>
                         </div>
-                        <div class="row">
-                            <div class="col-4 offset-4 divider-wrap">
-                                <hr class="divider-line w-85 ml-0">
-                            </div>
-                        </div>
-                        <div class="row mt-4">
-                            <div class="col">
-                                <ng-container [ngSwitch]="activeForm">
-                                    <ng-container *ngSwitchCase="'credentialForm'">
-                                        <ng-container *ngTemplateOutlet="credentialFormRef"></ng-container>
-                                    </ng-container>
-                                    <ng-container *ngSwitchCase="'scheduleForm'">
-                                        <ng-container *ngTemplateOutlet="scheduleFormRef"></ng-container>
-                                    </ng-container>
-                                </ng-container>
-                            </div>
-                        </div>
+                    </div>
+                    <div class="card-footer d-flex justify-content-end align-items-center" *ngIf="formReady">
+                        <button class="btn btn-sm btn-primary mr-auto" type="button" (click)="testConnection()"
+                            [disabled]="testing" accessControl moduleName="Private Cloud"
+                            accessType="Manage Private Cloud" elementType="btn">
+                            <i class="fas fa-plug mr-1" [ngClass]="{'fa-spin': testing}"></i>
+                            {{testing ? 'Testing...' : 'Test Connection'}}
+                        </button>
+                        <button class="btn btn-sm btn-danger ml-1" type="button" (click)="goBack()">Cancel</button>
+                        <button class="btn btn-sm btn-success ml-1" type="button" (click)="onSubmit()"
+                            [disabled]="!connectionTested"
+                            [tooltip]="!connectionTested ? 'Run Test Connection successfully to enable Save' : ''"
+                            container="body">Save</button>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
-
-<ng-template #credentialFormRef>
-    <div class="card border-0">
-        <div class="card-body">
-            <div class="row">
-                <div class="col-8 offset-2">
-                    <form *ngIf="credentialForm" [formGroup]="credentialForm">
-                        <div class="form-group" *ngIf="nonFieldErr">
-                            <div class="invalid-credentials">{{nonFieldErr}}</div>
-                        </div>
-                        <div class="row">
-                            <div class="col-6 form-group">
-                                <label for="name" class="form-col-form-label">Account Name<em>*</em></label>
-                                <input id="name" class="form-control" type="text" formControlName="name"
-                                    placeholder="Enter Account Name"
-                                    [class.is-invalid]="credentialFormErrors.name">
-                                <div class="invalid-feedback" *ngIf="credentialFormErrors.name">
-                                    {{credentialFormErrors.name}}</div>
-                            </div>
-                            <div class="col-6 form-group">
-                                <label for="hostname" class="form-col-form-label">Host Name<em>*</em></label>
-                                <input id="hostname" class="form-control" type="text" formControlName="hostname"
-                                    placeholder="Enter Host Name"
-                                    [class.is-invalid]="credentialFormErrors.hostname">
-                                <div class="invalid-feedback" *ngIf="credentialFormErrors.hostname">
-                                    {{credentialFormErrors.hostname}}</div>
-                            </div>
-                            <div class="col-6 form-group">
-                                <label for="port" class="form-col-form-label">Port<em>*</em></label>
-                                <input id="port" class="form-control" type="number" formControlName="port"
-                                    placeholder="Enter Port" [class.is-invalid]="credentialFormErrors.port">
-                                <div class="invalid-feedback" *ngIf="credentialFormErrors.port">
-                                    {{credentialFormErrors.port}}</div>
-                            </div>
-                            <div class="col-6 form-group">
-                                <label for="username" class="form-col-form-label">User Name<em>*</em></label>
-                                <input id="username" class="form-control" type="text" formControlName="username"
-                                    placeholder="Enter User Name"
-                                    [class.is-invalid]="credentialFormErrors.username">
-                                <div class="invalid-feedback" *ngIf="credentialFormErrors.username">
-                                    {{credentialFormErrors.username}}</div>
-                            </div>
-                            <div class="col-6 form-group">
-                                <label for="api_token" class="form-col-form-label">API Token<em
-                                        *ngIf="action === 'Add'">*</em></label>
-                                <input id="api_token" class="form-control" type="password"
-                                    formControlName="api_token"
-                                    [placeholder]="action === 'Edit' ? 'Leave blank to keep unchanged' : 'Enter API Token'"
-                                    [class.is-invalid]="credentialFormErrors.api_token">
-                                <div class="invalid-feedback" *ngIf="credentialFormErrors.api_token">
-                                    {{credentialFormErrors.api_token}}</div>
-                            </div>
-                            <div class="col-6 form-group">
-                                <label for="collector" class="form-col-form-label">Collector<em>*</em></label>
-                                <select id="collector" name="collector" class="form-control"
-                                    formControlName="collector"
-                                    [ngClass]="{'is-invalid': credentialFormErrors.collector}">
-                                    <option [value]="''" disabled>Select Collector</option>
-                                    <option *ngFor="let collector of collectorList" [ngValue]="collector">
-                                        {{collector.name}}</option>
-                                </select>
-                                <div class="invalid-feedback" *ngIf="credentialFormErrors.collector">
-                                    {{credentialFormErrors.collector}}</div>
-                            </div>
-                            <div class="col-6 form-group">
-                                <label for="colocation_cloud" class="form-col-form-label">Datacenter</label>
-                                <select id="colocation_cloud" name="colocation_cloud" class="form-control"
-                                    formControlName="colocation_cloud">
-                                    <option [ngValue]="''">Select Datacenter</option>
-                                    <option *ngFor="let dc of datacenterList" [ngValue]="dc">{{dc.name}}</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="row form-group">
-                            <div class="col d-flex align-items-center justify-content-start">
-                                <div class="w-20">
-                                    <input id="is_managed" class="ut-checkbox" type="checkbox"
-                                        formControlName="is_managed">
-                                    <label for="is_managed" class="primary mb-0">Manage Account</label>
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-        <div class="card-footer bg-white border-top-0 d-flex justify-content-center py-3">
-            <button class="btn btn-outline-danger" type="button" (click)="goBack()">Cancel</button>
-            <button class="btn btn-success ml-3" type="button" (click)="onSubmitCredentialForm()">Next</button>
-        </div>
-    </div>
-</ng-template>
-
-<ng-template #scheduleFormRef>
-    <div class="card border-0">
-        <div class="card-body">
-            <div class="row">
-                <div class="col-10 offset-1">
-                    <div class="form-group" *ngIf="nonFieldErr">
-                        <div class="invalid-credentials">{{nonFieldErr}}</div>
-                    </div>
-                    <unity-schedule></unity-schedule>
-                </div>
-            </div>
-        </div>
-        <div class="card-footer bg-white border-top-0 d-flex justify-content-center py-3">
-            <button class="btn btn-outline-danger" type="button" (click)="goBack()">Cancel</button>
-            <button class="btn btn-success ml-3" type="button" (click)="onSubmitScheduleForm(false)">Save</button>
-            <button class="btn btn-success ml-3" type="button" (click)="onSubmitScheduleForm(true)">Save &
-                Run</button>
-        </div>
-    </div>
-</ng-template>

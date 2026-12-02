@@ -76,8 +76,11 @@ export class VmsListVergeioComponent implements OnInit, OnDestroy {
   getVMData() {
     this.vmSubscription?.unsubscribe();
     this.monitoringSubscription?.unsubscribe();
-    // pcId is present on the private-cloud tab and absent on the Devices-level tab,
-    // where the service lists every VergeIO VM.
+    if (!this.pcId) {
+      this.viewData = [];
+      this.spinner.stop('main');
+      return;
+    }
     this.spinner.start('main');
     this.vmSubscription = this.svc.getVMs(this.pcId, this.currentCriteria).pipe(takeUntil(this.ngUnsubscribe), finalize(() => {
       this.spinner.stop('main');

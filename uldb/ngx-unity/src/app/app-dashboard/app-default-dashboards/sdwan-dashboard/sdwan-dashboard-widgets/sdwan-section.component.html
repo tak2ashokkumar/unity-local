@@ -2,7 +2,7 @@
   <div class="card-header">
     <span class="sec-title">
       {{ view.def.title }}
-      <span class="source-note" [class.demo]="view.source === 'demo'">{{ view.sourceNote }}</span>
+      <span class="source-note">{{ view.sourceNote }}</span>
     </span>
     <div class="btn-group btn-group-sm mx-viewtoggle" role="group" [attr.aria-label]="view.def.title + ' view'">
       <button type="button" class="btn btn-sm" [ngClass]="mode === 'table' ? 'btn-primary' : 'btn-outline-secondary'"
@@ -14,9 +14,9 @@
 
   <div class="card-body">
     <div *ngIf="view.loading || view.error; else content" class="section-state">
-      <span *ngIf="view.loading"><i class="fas fa-circle-notch fa-spin mr-1"></i>Loading Cisco Viptela and Meraki devices...</span>
+      <span *ngIf="view.loading"><i class="fas fa-circle-notch fa-spin mr-1"></i>Loading SD-WAN data...</span>
       <span *ngIf="!view.loading && view.error" class="text-danger">
-        <i class="fas fa-exclamation-circle mr-1"></i>Unable to load Cisco Viptela and Meraki devices.</span>
+        <i class="fas fa-exclamation-circle mr-1"></i>{{ view.errorText }}</span>
     </div>
 
     <ng-template #content>

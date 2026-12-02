@@ -721,6 +721,15 @@ const UNITED_CLOUD_NAV_ITEMS = (svc: PermissionService, orgName: string) => {
             }
         },
         {
+            name: 'Inventory Groups',
+            url: '/unitycloud/inventory-groups',
+            icon: 'fas fa-layer-group',
+            attributes: {
+                module: UnityModules.DEVOPS_AUTOMATION,
+                access: 'View'
+            }
+        },
+        {
             name: 'Mesh Services',
             url: '/unitycloud/services',
             icon: 'fa fa-table',

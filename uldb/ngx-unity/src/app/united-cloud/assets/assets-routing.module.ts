@@ -47,7 +47,6 @@ import { VmsListNutanixComponent } from '../shared/vms/vms-list-nutanix/vms-list
 import { VmsListOpenstackComponent } from '../shared/vms/vms-list-openstack/vms-list-openstack.component';
 import { VmsListProxmoxComponent } from '../shared/vms/vms-list-proxmox/vms-list-proxmox.component';
 import { VmsListVcloudComponent } from '../shared/vms/vms-list-vcloud/vms-list-vcloud.component';
-import { VmsListVergeioComponent } from '../shared/vms/vms-list-vergeio/vms-list-vergeio.component';
 import { VmsListVmwareComponent } from '../shared/vms/vms-list-vmware/vms-list-vmware.component';
 import { OBSERVIUM_VMS_ROUTES } from '../shared/vms/vms-observium/vms-obs-routing.const';
 import { VMS_ROUTES } from '../shared/vms/vms-routing.const';
@@ -532,27 +531,6 @@ const tempRoutes: Routes = [
             stepbackCount: 1
           }
         }
-      },
-      {
-        path: 'vergeio',
-        component: VmsListVergeioComponent,
-        data: {
-          breadcrumb: {
-            title: 'VergeIO VMs',
-            stepbackCount: 1
-          }
-        }
-      },
-      {
-        path: 'vergeio/:deviceid/zbx',
-        component: VmsZabbixComponent,
-        data: {
-          breadcrumb: {
-            title: 'VergeIO VMs',
-            stepbackCount: 1
-          }
-        },
-        children: ZABBIX_VMS_ROUTES
       },
     ]
   },

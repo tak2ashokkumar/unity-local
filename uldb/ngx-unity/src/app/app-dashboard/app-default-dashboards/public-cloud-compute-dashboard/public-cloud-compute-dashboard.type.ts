@@ -183,6 +183,8 @@ export interface PublicCloudCapacityPerformanceTableResponse {
   items?: PublicCloudCapacityPerformanceRowResponse[];
 }
 
+export type PublicCloudCapacityPerformanceSortKey = 'diskIOPS' | 'availableMemoryBytes' | 'memPct' | 'monitored' | 'netStatus' | 'state' | 'diskThroughputMBs' | 'provider' | 'type' | 'status' | 'cpuTrend' | 'memStatus' | 'name' | 'account' | 'availableMemory' | 'cpuPct' | 'storPct' | 'os' | 'region' | 'forecastStatus' | 'cpuStatus' | 'cpuForecast90d' | 'storStatus' | 'netThroughputMbps';
+
 export interface PublicCloudCapacityPerformanceRow {
   id: string;
   name: string;
@@ -282,6 +284,8 @@ export interface PublicCloudStorageVolumesTableResponse {
   data?: PublicCloudStorageVolumeRowResponse[];
   items?: PublicCloudStorageVolumeRowResponse[];
 }
+
+export type PublicCloudStorageVolumeSortKey = 'volume_name' | 'attached_instance' | 'provider' | 'volume_type' | 'size_gb' | 'iops_tier';
 
 export interface PublicCloudStorageVolumeRow {
   volumeName: string;
@@ -937,6 +941,8 @@ export interface PublicCloudAccountSubscriptionMetricsResponse {
 
 export type PublicCloudAccountSubscriptionMetricsApiResponse = PublicCloudAccountSubscriptionMetricsResponse | PublicCloudAccountSubscriptionMetricResponseItem[];
 
+export type PublicCloudAccountSubscriptionMetricSortKey = 'provider' | 'account' | 'estimated_monthly_cost' | 'region' | 'instance_count' | 'total_vcpu';
+
 export interface PublicCloudAccountMetricChartResponseItem {
   provider?: string;
   account?: string;
@@ -965,4 +971,3 @@ export interface PublicCloudSortState {
   key: string;
   direction: 'asc' | 'desc';
 }
-

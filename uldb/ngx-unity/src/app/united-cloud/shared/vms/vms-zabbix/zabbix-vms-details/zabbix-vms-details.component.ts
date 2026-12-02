@@ -106,7 +106,7 @@ export class ZabbixVmsDetailsComponent implements OnInit, OnDestroy {
       this.device = <DeviceTabData>this.storage.getByKey('device', StorageType.SESSIONSTORAGE);
       this.device.uuid = this.deviceId;
       this.deviceType = this.device.deviceType;
-      this.isEditable = this.deviceType == DeviceMapping.VMWARE_VIRTUAL_MACHINE || this.deviceType == DeviceMapping.HYPER_V || this.deviceType == DeviceMapping.VERGEIO_VIRTUAL_MACHINE;
+      this.isEditable = this.deviceType == DeviceMapping.VMWARE_VIRTUAL_MACHINE || this.deviceType == DeviceMapping.HYPER_V;
       this.isVmwareVm = this.deviceType == DeviceMapping.VMWARE_VIRTUAL_MACHINE;
       this.isHypervVm = this.deviceType == DeviceMapping.HYPER_V;
       this.getOperatingSystems();

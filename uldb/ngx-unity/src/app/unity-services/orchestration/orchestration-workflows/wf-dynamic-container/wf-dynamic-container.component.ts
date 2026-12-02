@@ -182,6 +182,7 @@ export class WfDynamicContainerComponent implements OnInit, AfterViewInit {
     ];
   private lastCanvasPointerEvent: MouseEvent | null = null;
   private workflowReturnUrl: string;
+  private pendingRunInputs: WorkflowExecution['inputs'];
 
   showRunHeading: boolean = true;   // controls "Run Workflow" heading vs status+stop
   private pollingUnsubscribe$ = new Subject<void>();
@@ -273,6 +274,9 @@ export class WfDynamicContainerComponent implements OnInit, AfterViewInit {
       (this.route.snapshot.queryParamMap.get('from') === 'executions'
         ? '/services/orchestration/executions'
         : '/services/orchestration/workflows');
+    if (navigationState?.['openRunPanel']) {
+      this.pendingRunInputs = navigationState?.['runInputs'];
+    }
     this.workspaceMode = this.route.snapshot.routeConfig?.path?.endsWith('/execute') ? 'execution' : 'workflow';
     this.isViewMode = this.isExecutionMode || this.route.snapshot.routeConfig?.path?.endsWith('/view');
   }
@@ -877,6 +881,12 @@ export class WfDynamicContainerComponent implements OnInit, AfterViewInit {
       this.triggerNode,
       this.triggerNode?.config?.properties || {}
     );
+
+    if (this.pendingRunInputs !== undefined) {
+      const runInputs = this.pendingRunInputs;
+      this.pendingRunInputs = undefined;
+      this.prepareWorkflowRun(runInputs);
+    }
 
     this.waitForEditorAndImport(drawflowData, true, () => {
       this.workflowCanvasReady = true;
@@ -3440,8 +3450,22 @@ export class WfDynamicContainerComponent implements OnInit, AfterViewInit {
       : undefined;
     if (this.isViewMode && this.isExecutionMode && executionInputs === undefined) return;
     if (this.isExecutionMode) {
-      this.setWorkspaceMode('workflow');
+      this.router.navigate(
+        ['/services/orchestration/workflows/dynamic-workflow', this.workFlowId, 'view'],
+        {
+          state: {
+            workflowReturnUrl: this.workflowReturnUrl,
+            openRunPanel: true,
+            runInputs: executionInputs
+          }
+        }
+      );
+      return;
     }
+    this.prepareWorkflowRun(executionInputs);
+  }
+
+  private prepareWorkflowRun(executionInputs?: WorkflowExecution['inputs']): void {
     this.executionMode = 'from_start';
     this.workflowStatus = '';
     this.isRunning = false;

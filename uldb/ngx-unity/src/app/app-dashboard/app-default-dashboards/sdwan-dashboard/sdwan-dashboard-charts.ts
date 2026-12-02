@@ -1,5 +1,5 @@
 /**
- * ECharts option builders for the SD-WAN dashboard (port of the mockup's chart engine).
+ * ECharts option builders for the SD-WAN dashboard.
  * Pure functions: rows in, EChartsOption out.
  */
 import { EChartsOption } from 'echarts';
@@ -71,7 +71,7 @@ export const STATUS_FMT = (v: number | null) => v == null ? 'N/A'
   : v === 100 ? 'OK' : v === 85 ? 'Cloud' : v === 50 ? 'Degraded' : 'Down';
 
 /**
- * Scroll window for long category axes so live fleets larger than the mockup stay readable.
+ * Scroll window for long category axes so large fleets stay readable.
  * Returns the dataZoom config and the grid padding it needs.
  */
 function categoryWindow(count: number, axis: 'x' | 'y'): { dataZoom?: any[]; pad: number } {

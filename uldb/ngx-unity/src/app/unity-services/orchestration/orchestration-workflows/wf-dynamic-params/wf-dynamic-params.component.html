@@ -726,6 +726,12 @@
                                             </label>
                                             <label class="form-check dynamic-radio-option">
                                                 <input class="form-check-input" type="radio"
+                                                    formControlName="target_source" value="INVENTORY_GROUP"
+                                                    (change)="onTargetSourceChange(field, form)" />
+                                                <span class="form-check-label">Inventory Group</span>
+                                            </label>
+                                            <label class="form-check dynamic-radio-option">
+                                                <input class="form-check-input" type="radio"
                                                     formControlName="target_source" value="DIRECT"
                                                     (change)="onTargetSourceChange(field, form)" />
                                                 <span class="form-check-label">Direct</span>
@@ -734,9 +740,12 @@
                                     </div>
 
                                     <div class="form-group">
-                                        <label class="text-muted">Target <em>*</em></label>
+                                        <label class="text-muted">
+                                            {{ getDynamicFormGroup(form, field.control_name).get('target_source')?.value === 'INVENTORY_GROUP' ? 'Target Group' : 'Target' }}
+                                            <em>*</em>
+                                        </label>
                                         <ng-select #targetSelectionDropdown
-                                            *ngIf="getDynamicFormGroup(form, field.control_name).get('target_source')?.value === 'INVENTORY'; else directTarget"
+                                            *ngIf="getDynamicFormGroup(form, field.control_name).get('target_source')?.value === 'INVENTORY'"
                                             class="dynamic-ng-select"
                                             [items]="getTargetSelectionOptions(field, 'target')"
                                             bindLabel="label" bindValue="value" formControlName="target"
@@ -762,10 +771,28 @@
                                                 </div>
                                             </ng-template>
                                         </ng-select>
-                                        <ng-template #directTarget>
-                                            <input type="text" class="form-control" formControlName="target"
-                                                placeholder="Enter comma-separated host names or addresses" />
-                                        </ng-template>
+
+                                        <ng-select #targetGroupDropdown
+                                            *ngIf="getDynamicFormGroup(form, field.control_name).get('target_source')?.value === 'INVENTORY_GROUP'"
+                                            class="dynamic-ng-select"
+                                            [items]="getTargetSelectionOptions(field, 'group')"
+                                            bindLabel="label" bindValue="value" formControlName="target"
+                                            [searchable]="true" [clearable]="true"
+                                            [compareWith]="compareTargetSelectionValues"
+                                            [searchFn]="matchRemoteOption"
+                                            [loading]="isTargetSelectionLoading(field, 'group')"
+                                            (change)="onTargetGroupChange(field, form)"
+                                            (open)="onTargetSelectionOpen(field, form, 'group')"
+                                            (search)="onTargetSelectionSearch(field, form, 'group', $event.term, targetGroupDropdown)"
+                                            loadingText="Loading inventory groups..." notFoundText="No active inventory groups found"
+                                            placeholder="Select an inventory group">
+                                            <ng-template ng-option-tmp let-item="item">
+                                                <span>{{ item.label }}</span>
+                                            </ng-template>
+                                        </ng-select>
+                                        <input *ngIf="getDynamicFormGroup(form, field.control_name).get('target_source')?.value === 'DIRECT'"
+                                            type="text" class="form-control" formControlName="target"
+                                            placeholder="Enter comma-separated host names or addresses" />
                                     </div>
 
                                     <div class="form-group"
@@ -803,7 +830,7 @@
                                     </div>
 
                                     <div class="form-group"
-                                        *ngIf="getDynamicFormGroup(form, field.control_name).get('target_source')?.value === 'INVENTORY'">
+                                        *ngIf="getDynamicFormGroup(form, field.control_name).get('target_source')?.value !== 'DIRECT'">
                                         <label class="text-muted d-block">Credential Source <em>*</em></label>
                                         <div class="dynamic-radio-options">
                                             <label class="form-check dynamic-radio-option">

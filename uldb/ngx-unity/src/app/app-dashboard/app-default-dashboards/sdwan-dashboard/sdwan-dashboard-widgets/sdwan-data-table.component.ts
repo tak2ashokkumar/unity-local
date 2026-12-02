@@ -11,9 +11,9 @@ interface PreparedRow {
 }
 
 /**
- * Section table (mockup table view): search, sortable headers, sticky header with scroll,
+ * Section table: search, sortable headers, sticky header with scroll,
  * page sizes 5 / 10 / 12 / 25 / 50 (default 12) and the shared table-pager.
- * The first column and columns marked sortable:false are not sortable, as in the mockup.
+ * The first column and columns marked sortable:false are not sortable.
  */
 @Component({
   selector: 'sdwan-data-table',
@@ -86,7 +86,7 @@ export class SdwanDataTableComponent implements OnChanges, OnDestroy {
   onSearch(value: string): void {
     this.searchText = value;
     clearTimeout(this.searchTimer);
-    // Debounced like the mockup.
+    // Debounced search.
     this.searchTimer = setTimeout(() => {
       this.pageNo = 1;
       this.refresh();
@@ -120,7 +120,14 @@ export class SdwanDataTableComponent implements OnChanges, OnDestroy {
     if (this.sortIndex >= 0) {
       const col = this.columns[this.sortIndex];
       const value = (r: PreparedRow) => col.sortValue ? col.sortValue(r.row) : r.row[col.key];
-      rows = [...rows].sort((a, b) => compare(value(a), value(b)) * this.sortDir);
+      rows = [...rows].sort((a, b) => {
+        const va = value(a);
+        const vb = value(b);
+        // Unreported values (N/A) stay at the bottom in both directions.
+        const ea = isEmpty(va);
+        const eb = isEmpty(vb);
+        return ea || eb ? (ea === eb ? 0 : ea ? 1 : -1) : compare(va, vb) * this.sortDir;
+      });
     }
     this.matched = rows;
     const pages = Math.max(1, Math.ceil(rows.length / this.pageSize));
@@ -132,13 +139,12 @@ export class SdwanDataTableComponent implements OnChanges, OnDestroy {
   }
 }
 
-/** Numbers numerically, everything else as natural text; empty values last. */
+function isEmpty(v: any): boolean {
+  return v == null || v === '' || v === 'N/A' || (typeof v === 'number' && isNaN(v));
+}
+
+/** Numbers numerically, everything else as natural text. */
 function compare(a: any, b: any): number {
-  const emptyA = a == null || a === '';
-  const emptyB = b == null || b === '';
-  if (emptyA || emptyB) {
-    return emptyA === emptyB ? 0 : (emptyA ? 1 : -1);
-  }
   if (typeof a === 'number' && typeof b === 'number') {
     return a - b;
   }

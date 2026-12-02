@@ -1,0 +1,12 @@
+.matching-targets,
+.inventory-results {
+  height: 250px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.matching-targets::-webkit-scrollbar,
+.inventory-results::-webkit-scrollbar {
+  display: none;
+}

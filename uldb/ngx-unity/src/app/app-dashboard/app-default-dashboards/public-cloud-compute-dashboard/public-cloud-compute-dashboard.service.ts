@@ -1291,13 +1291,15 @@ trigger: 'axis',
   /*
    * -----Start----- Account - Subscription - Project Metrics Widget Related -------------------
    */
-  getAccountSubscriptionProjectMetrics(criteria?: PublicCloudDashboardFilterCriteria, search = '', page = 1, pageSize = 10): Observable<PublicCloudAccountSubscriptionMetricsApiResponse> {
+  getAccountSubscriptionProjectMetrics(criteria?: PublicCloudDashboardFilterCriteria, search = '', page = 1, pageSize = 10, sortBy = 'estimated_monthly_cost', sortOrder: 'asc' | 'desc' = 'desc'): Observable<PublicCloudAccountSubscriptionMetricsApiResponse> {
     let params = this.convertFiltersToApiParams(criteria);
     if (search) {
       params = params.set('search', search);
     }
     params = params.set('page', String(page));
     params = params.set('page_size', String(pageSize));
+    params = params.set('sort_by', sortBy);
+    params = params.set('sort_order', sortOrder);
     return this.http.get<PublicCloudAccountSubscriptionMetricsApiResponse>(PUBLIC_CLOUD_ACCOUNT_SUBSCRIPTION_PROJECT_METRICS_ENDPOINT, { params });
   }
 
@@ -1467,13 +1469,15 @@ trigger: 'axis',
   /*
    * -----Start----- Capacity and Performance Widget Related -------------------
    */
-  getCapacityPerformanceTable(criteria?: PublicCloudDashboardFilterCriteria, search = '', page = 1, pageSize = 10): Observable<PublicCloudCapacityPerformanceTableResponse> {
+  getCapacityPerformanceTable(criteria?: PublicCloudDashboardFilterCriteria, search = '', page = 1, pageSize = 10, sortBy = 'cpuPct', sortOrder: 'asc' | 'desc' = 'desc'): Observable<PublicCloudCapacityPerformanceTableResponse> {
     let params = this.convertFiltersToApiParams(criteria);
     if (search) {
       params = params.set('search', search);
     }
     params = params.set('page', String(page));
     params = params.set('page_size', String(pageSize));
+    params = params.set('sort_by', sortBy);
+    params = params.set('sort_order', sortOrder);
     return this.http.get<PublicCloudCapacityPerformanceTableResponse>(PUBLIC_CLOUD_CAPACITY_PERFORMANCE_TABLE_ENDPOINT, { params });
   }
 
@@ -1722,13 +1726,15 @@ trigger: 'axis',
   /*
    * -----Start----- Storage - Volumes / Disks Widget Related -------------------
    */
-  getStorageVolumesTable(criteria?: PublicCloudDashboardFilterCriteria, search = '', page = 1, pageSize = 10): Observable<PublicCloudStorageVolumesTableResponse> {
+  getStorageVolumesTable(criteria?: PublicCloudDashboardFilterCriteria, search = '', page = 1, pageSize = 10, sortBy = 'volume_name', sortOrder: 'asc' | 'desc' = 'asc'): Observable<PublicCloudStorageVolumesTableResponse> {
     let params = this.convertFiltersToApiParams(criteria);
     if (search) {
       params = params.set('search', search);
     }
     params = params.set('page', String(page));
     params = params.set('page_size', String(pageSize));
+    params = params.set('sort_by', sortBy);
+    params = params.set('sort_order', sortOrder);
     return this.http.get<PublicCloudStorageVolumesTableResponse>(PUBLIC_CLOUD_STORAGE_VOLUMES_DISKS_ENDPOINT, { params });
   }
 

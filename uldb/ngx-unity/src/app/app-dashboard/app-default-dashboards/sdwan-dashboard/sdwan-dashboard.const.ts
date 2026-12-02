@@ -1,10 +1,24 @@
 import { SdwanOption, SdwanRangeOption } from './sdwan-dashboard.type';
 
-/** Existing UnityOne endpoints the dashboard reads (page_size=0 returns a plain list). */
+/** UnityOne endpoints the dashboard reads (page_size=0 returns a plain list). */
 export const SDWAN_ENDPOINTS = {
   viptelaDevices: '/customer/viptela/devices/',
-  merakiDevices: '/customer/meraki/devices/'
+  merakiDevices: '/customer/meraki/devices/',
+  controlConnections: '/customer/viptela/device_connections/',
+  bfdSessions: '/customer/viptela/bfd_sessions/',
+  ompPeers: '/customer/viptela/omp_peers/',
+  tunnels: '/customer/viptela/tunnels/',
+  interfaces: '/customer/viptela/interfaces/',
+  alerts: '/customer/aiops/alerts/',
+  remediation: '/customer/viptela/sdwan_dashboard/auto_remediation/'
 };
+
+/** AIOps alert device types that belong to SD-WAN. */
+export const SDWAN_ALERT_DEVICE_TYPES = ['viptela', 'viptela_device', 'meraki_device'];
+/** Viptela transport VPN; its interfaces are the WAN-facing ones. */
+export const SDWAN_TRANSPORT_VPN = '0';
+/** VPN 0 interfaces that are not WAN links (system IP, controller-internal bridges, loopbacks). */
+export const SDWAN_NON_WAN_INTERFACE = /^(system|docker\d*|cbr-.*|loopback.*)$/i;
 
 /** Meraki product type that carries SD-WAN (MX security & SD-WAN appliances). */
 export const SDWAN_MERAKI_PRODUCT_TYPE = 'appliance';
@@ -43,7 +57,7 @@ export const SDWAN_MODEL_MATCHERS: { [option: string]: RegExp } = {
   'MX68': /^MX68/i
 };
 
-/** Mockup order; 30 Days is the default. */
+/** Display order; 30 Days is the default. */
 export const SDWAN_RANGE_OPTIONS: SdwanRangeOption[] = [
   { label: '30 Days', value: '30 Days', hours: 30 * 24 },
   { label: '24 Hours', value: '24 Hours', hours: 24 },
@@ -55,7 +69,7 @@ export const SDWAN_DEFAULT_RANGE = '30 Days';
 export const SDWAN_PAGE_SIZES = [5, 10, 12, 25, 50];
 export const SDWAN_DEFAULT_PAGE_SIZE = 12;
 
-/** Charts per row before wrapping (mockup chart grid). */
+/** Charts per row before wrapping. */
 export const SDWAN_CHARTS_PER_ROW = 4;
 /** Category axes longer than this get a scroll window instead of squeezed labels. */
 export const SDWAN_CHART_WINDOW = 12;
@@ -85,7 +99,7 @@ export const SDWAN_UTIL_CRIT = 80;
 export const SDWAN_AVAIL_OK = 99.5;
 export const SDWAN_AVAIL_WARN = 98;
 
-/** Pill tone per status value (mockup ST map, plus Invalid / Unknown seen in live data). */
+/** Pill tone per status value (includes Invalid / Unknown seen in live data). */
 export const SDWAN_PILL_TONES: { [status: string]: string } = {
   'Healthy': 'ok', 'Warning': 'warn', 'Critical': 'crit',
   'Up': 'ok', 'Online': 'ok', 'Down': 'crit', 'Offline': 'crit',
@@ -100,28 +114,24 @@ export const SDWAN_PILL_TONES: { [status: string]: string } = {
 
 export const SDWAN_TABLE_EMPTY = 'No records match your filters or search. Clear search or reset filters to view all rows.';
 
-export const SDWAN_DEMO_NOTE = 'Demo data';
-
-/** Why each section that has no UnityOne API shows demo data. */
-export const SDWAN_DEMO_REASONS: { [section: string]: string } = {
-  exec: 'no Cisco Viptela or Meraki MX devices are discovered for this account',
-  alerts: 'SD-WAN threshold alerts are not collected yet',
-  reach: 'availability polling is not collected yet',
-  health: 'no Cisco Viptela or Meraki MX devices are discovered for this account',
-  control: 'per-controller session status is not collected yet',
-  tunnels: 'tunnel performance is not collected yet',
-  routing: 'OMP route and path metrics are not collected yet',
-  wanif: 'WAN interface traffic is not collected yet',
-  resource: 'load, disk and process metrics are not collected yet',
-  certs: 'no Cisco Viptela or Meraki MX devices are discovered for this account',
-  capacity: 'memory and disk capacity is not collected yet',
-  inventory: 'no Cisco Viptela or Meraki MX devices are discovered for this account',
-  remediation: 'SD-WAN auto-remediation runs are not collected yet'
+/** Header note per section: which collected data it is built from. */
+export const SDWAN_SOURCE_NOTES: { [section: string]: string } = {
+  exec: 'Cisco Viptela and Meraki MX device inventory',
+  alerts: 'AIOps alerts raised on Cisco Viptela and Meraki devices',
+  reach: 'Device reachability and status from vManage and Meraki Dashboard',
+  health: 'Device status, certificates, CPU and memory from vManage and Meraki Dashboard',
+  control: 'vManage control connections and BFD sessions',
+  tunnels: 'vManage tunnel statistics',
+  routing: 'vManage OMP peers, BFD sessions and tunnel statistics',
+  wanif: 'vManage transport (VPN 0) interfaces',
+  resource: 'vManage CPU and memory readings',
+  certs: 'Device certificates from vManage',
+  capacity: 'vManage CPU core and memory readings',
+  inventory: 'Cisco Viptela and Meraki MX device inventory',
+  remediation: 'Auto-remediation runbook executions on SD-WAN devices'
 };
 
-export const SDWAN_LIVE_NOTE = 'Live: Cisco Viptela and Meraki device inventory';
-
-/** Executive Summary KPI tooltips (mockup text). */
+/** Executive Summary KPI tooltips. */
 export const SDWAN_EXEC_TIPS = {
   total: 'Total SD-WAN devices discovered across Cisco Viptela and Cisco Meraki environments.',
   vedge: 'Total Cisco Viptela vEdge routers deployed across branches and remote sites.',

@@ -1,4 +1,4 @@
-/* SD-WAN dashboard page (mockup header row, Executive Summary, Auto-Remediation). Scoped to this component. */
+/* SD-WAN dashboard page (header row, Executive Summary, Auto-Remediation). Scoped to this component. */
 :host {
   display: block;
 }
@@ -162,10 +162,6 @@
   font-weight: 400;
   font-style: italic;
   color: #8892a2;
-
-  &.demo {
-    color: #b45309;
-  }
 }
 
 .section-state {

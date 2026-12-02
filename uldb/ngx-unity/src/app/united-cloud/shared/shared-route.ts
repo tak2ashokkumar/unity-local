@@ -52,7 +52,6 @@ import { VcenterZabbixComponent } from './vcenter-cloud/vcenter-zabbix/vcenter-z
 import { VcenterContentLibraryFilesComponent } from './vcenter-content-library/vcenter-content-library-files/vcenter-content-library-files.component';
 import { VcenterContentLibraryComponent } from './vcenter-content-library/vcenter-content-library.component';
 import { VergeioResourcesComponent } from './vergeio/vergeio-resources/vergeio-resources.component';
-import { ZABBIX_CLUSTER_ROUTES, ZABBIX_DATASTORE_ROUTES, ZABBIX_NETWORK_ROUTES } from './vergeio/vergeio-resource-zabbix-routing.const';
 import { OBSERVIUM_VMS_ROUTES } from './vms/vms-observium/vms-obs-routing.const';
 import { ALL_DEVICES_VMS_ROUTES, VMS_ROUTES } from './vms/vms-routing.const';
 import { ZABBIX_VMS_ROUTES } from './vms/vms-zabbix/vms-zabbix-routing.const';
@@ -597,7 +596,7 @@ const VERGEIO_RESOURCE_ROUTES: Routes = [
         path: 'vergeioclusters/:deviceid/zbx',
         component: VmsZabbixComponent,
         data: { breadcrumb: { title: 'Clusters', stepbackCount: 2 } },
-        children: ZABBIX_CLUSTER_ROUTES
+        children: ZABBIX_VMS_ROUTES
     },
     {
         path: 'vergeiodatastores',
@@ -608,7 +607,7 @@ const VERGEIO_RESOURCE_ROUTES: Routes = [
         path: 'vergeiodatastores/:deviceid/zbx',
         component: VmsZabbixComponent,
         data: { breadcrumb: { title: 'Datastores', stepbackCount: 2 } },
-        children: ZABBIX_DATASTORE_ROUTES
+        children: ZABBIX_VMS_ROUTES
     },
     {
         path: 'vergeionetworks',
@@ -619,7 +618,7 @@ const VERGEIO_RESOURCE_ROUTES: Routes = [
         path: 'vergeionetworks/:deviceid/zbx',
         component: VmsZabbixComponent,
         data: { breadcrumb: { title: 'Networks', stepbackCount: 2 } },
-        children: ZABBIX_NETWORK_ROUTES
+        children: ZABBIX_VMS_ROUTES
     }
 ];
 

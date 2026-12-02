@@ -45,10 +45,6 @@ export const cloudAttributes = [
   {
     cloudType: "ESXi",
     attributes: ["name", "account_id", "cloud_type", "username", "password", "hostname", "config", "port"]
-  },
-  {
-    cloudType: "VergeIO",
-    attributes: ["name", "account_id", "cloud_type", "hostname", "username", "api_token"]
   }
 ];
 

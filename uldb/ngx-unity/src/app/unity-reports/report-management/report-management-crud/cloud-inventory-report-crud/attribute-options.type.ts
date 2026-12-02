@@ -10,7 +10,6 @@ export const PrivateCloud = [
   'G3 KVM',
   'Hyperv',
   'Nutanix',
-  'VergeIO',
 ];
 export const AllCloud = PublicCloud.concat(PrivateCloud);
 export const Status = ['Up', 'Down', 'Unknown'];

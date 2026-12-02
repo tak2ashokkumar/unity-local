@@ -182,9 +182,9 @@ export class WfDynamicRightExecuteComponent implements OnInit {
     const inputs = this.rightExecuteData?.executionInputs;
     if (!Array.isArray(inputs)) return;
 
-    // Preserve saved values (including zero/false) and submit them via getRawValue().
+    // Preserve saved values (including zero/false) while allowing them to be
+    // adjusted before the workflow is re-run.
     form.get('inputs')?.patchValue(inputs);
-    form.get('inputs')?.disable({ emitEvent: false });
   }
 
   buildWebhookForm(values: any) {

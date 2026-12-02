@@ -3,7 +3,7 @@ import { SDWAN_CHART_EXTENSIONS } from '../sdwan-dashboard-charts';
 import { SdwanChart } from '../sdwan-dashboard.type';
 
 /**
- * Chart card (mockup .mx-chart-card): heading with info tooltip, then the chart or the reason it
+ * Chart card: heading with info tooltip, then the chart or the reason it
  * cannot be drawn. Disposes its ECharts instance on destroy (the echarts directive does not).
  */
 @Component({

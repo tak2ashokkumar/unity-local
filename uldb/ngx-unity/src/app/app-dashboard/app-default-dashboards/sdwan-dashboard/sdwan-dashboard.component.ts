@@ -16,7 +16,9 @@ interface RemediationView {
   failedPct: string;
   total: number;
   failed: number;
-  avgMinutes: string;
+  running: number;
+  /** Mean duration of successful runs (one decimal); null when unknown. */
+  avgMinutes: string | null;
   chart: EChartsOption;
   actions: (SdwanRemediationAction & { width: number })[];
 }
@@ -92,7 +94,11 @@ export class SdwanDashboardComponent implements OnInit, OnDestroy {
     goBackFromDefaultDashboard(this.router, this.route);
   }
 
+  /** The donut is re-created when the remediation card leaves its empty state; dispose the previous instance. */
   onRemediationChartInit(instance: any): void {
+    if (this.remediationChartInstance && this.remediationChartInstance !== instance && !this.remediationChartInstance.isDisposed()) {
+      this.remediationChartInstance.dispose();
+    }
     this.remediationChartInstance = instance;
   }
 
@@ -111,9 +117,7 @@ export class SdwanDashboardComponent implements OnInit, OnDestroy {
   private rebuild(): void {
     this.view = this.svc.buildView(this.filters, this.live, this.now);
     this.scopeText = this.describeScope();
-    if (!this.remediation) {
-      this.remediation = this.remediationView();
-    }
+    this.remediation = this.remediationView();
   }
 
   private describeScope(): string {
@@ -125,15 +129,16 @@ export class SdwanDashboardComponent implements OnInit, OnDestroy {
   }
 
   private remediationView(): RemediationView {
-    const r = this.view.remediation;
-    const total = r.successful + r.failed;
+    const r = this.view.remediation.data;
+    const finished = r.successful + r.failed;
     const max = Math.max(...r.actions.map(a => a.count), 1);
     return {
-      successPct: (total ? r.successful / total * 100 : 0).toFixed(1) + '%',
-      failedPct: (total ? r.failed / total * 100 : 0).toFixed(1) + '%',
-      total,
+      successPct: finished ? (r.successful / finished * 100).toFixed(1) + '%' : 'N/A',
+      failedPct: finished ? (r.failed / finished * 100).toFixed(1) + '%' : 'N/A',
+      total: finished + r.running,
       failed: r.failed,
-      avgMinutes: r.avgMinutes.toFixed(1),
+      running: r.running,
+      avgMinutes: r.avgMinutes === null ? null : r.avgMinutes.toFixed(1),
       chart: remediationDonut(r.successful, r.failed),
       actions: r.actions.map(a => ({ ...a, width: Math.round(a.count / max * 1000) / 10 }))
     };

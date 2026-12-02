@@ -32,8 +32,7 @@ export class AssetsVmsResolverService implements Resolve<TabData[]> {
       case 'Azure': return 'azure';
       case 'GCP': return 'gcp';
       case 'Oracle': return 'oracle';
-      case 'Nutanix': return 'nutanix';
-      case 'VergeIO': return 'vergeio';
+      case 'Nutanix': return 'nutanix';      
       default: return null;
     }
   }
@@ -153,10 +152,6 @@ const privateCloudTabItems: TabData[] = [
   {
     name: 'Nutanix VMs',
     url: 'nutanix'
-  },
-  {
-    name: 'VergeIO VMs',
-    url: 'vergeio'
   },
 ];
 

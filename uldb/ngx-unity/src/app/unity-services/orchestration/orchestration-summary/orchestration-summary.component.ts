@@ -173,13 +173,13 @@ export class OrchestrationSummaryComponent implements OnInit, OnDestroy {
   goToTasks(chartName?: string, params?: any): void {
     switch (chartName) {
       case ChartNames.TASKS_BY_STATUS:
-        this.router.navigate(['tasks'], { queryParams: { status: params.name }, relativeTo: this.route.parent });
+        this.router.navigate(['tasks'], { queryParams: { enabled: params.name }, relativeTo: this.route.parent });
         break;
       case ChartNames.TASKS_BY_TARGET:
         this.router.navigate(['tasks'], { queryParams: { target: params.name }, relativeTo: this.route.parent });
         break;
       case ChartNames.TASKS_BY_TYPE:
-        this.router.navigate(['tasks'], { queryParams: { scriptType: params.name }, relativeTo: this.route.parent });
+        this.router.navigate(['tasks'], { queryParams: { script_type: params.name }, relativeTo: this.route.parent });
         break;
       default:
         this.router.navigate(['tasks'], { relativeTo: this.route.parent });

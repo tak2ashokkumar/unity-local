@@ -49,12 +49,12 @@
       <div class="card-header">
         <span class="sec-title">
           <i class="fas fa-tachometer-alt exec-icon"></i> Executive Summary
-          <span class="source-note" [class.demo]="view.exec.source === 'demo'">{{ view.exec.sourceNote }}</span>
+          <span class="source-note">{{ view.exec.sourceNote }}</span>
         </span>
       </div>
       <div class="card-body">
         <div *ngIf="view.exec.loading || view.exec.error; else execKpis" class="section-state">
-          <span *ngIf="view.exec.loading"><i class="fas fa-circle-notch fa-spin mr-1"></i>Loading Cisco Viptela and Meraki devices...</span>
+          <span *ngIf="view.exec.loading"><i class="fas fa-circle-notch fa-spin mr-1"></i>Loading SD-WAN data...</span>
           <span *ngIf="!view.exec.loading && view.exec.error" class="text-danger">
             <i class="fas fa-exclamation-circle mr-1"></i>Unable to load Cisco Viptela and Meraki devices.</span>
         </div>
@@ -78,10 +78,18 @@
     <!-- ===================== Auto-Remediation ===================== -->
     <div class="remediation-heading">
       <span class="sec-title">Auto-Remediation
-        <span class="source-note demo">{{ view.remediationNote }}</span>
+        <span class="source-note">{{ view.remediation.sourceNote }}</span>
       </span>
     </div>
     <div class="remediation-card">
+      <div *ngIf="view.remediation.loading || view.remediation.error || !remediation.total; else remediationContent" class="section-state">
+        <span *ngIf="view.remediation.loading"><i class="fas fa-circle-notch fa-spin mr-1"></i>Loading SD-WAN data...</span>
+        <span *ngIf="!view.remediation.loading && view.remediation.error" class="text-danger">
+          <i class="fas fa-exclamation-circle mr-1"></i>Unable to load auto-remediation runs.</span>
+        <span *ngIf="!view.remediation.loading && !view.remediation.error">
+          No auto-remediation runs on SD-WAN devices in the selected time range and filters.</span>
+      </div>
+      <ng-template #remediationContent>
       <div class="remediation-grid">
         <div class="remediation-left">
           <div class="remediation-donut-wrap">
@@ -92,7 +100,8 @@
               <div class="remediation-lg-item"><span class="remediation-lg-dot fail"></span><span>Failed {{ remediation.failedPct }}</span></div>
             </div>
           </div>
-          <div class="remediation-sub">Total runs: {{ remediation.total }} &middot; Avg duration: {{ remediation.avgMinutes }} min</div>
+          <div class="remediation-sub">Total runs: {{ remediation.total }}<ng-container *ngIf="remediation.running"> ({{ remediation.running }} running)</ng-container>
+            &middot; Avg duration: {{ remediation.avgMinutes === null ? 'N/A' : remediation.avgMinutes + ' min' }}</div>
         </div>
 
         <div class="remediation-mid">
@@ -118,7 +127,7 @@
             </div>
             <div class="remediation-kpi-item">
               <div class="remediation-kpi-lbl">Avg MTTR</div>
-              <div class="remediation-kpi-val kpi-c-blue">{{ remediation.avgMinutes }}m</div>
+              <div class="remediation-kpi-val kpi-c-blue">{{ remediation.avgMinutes === null ? 'N/A' : remediation.avgMinutes + 'm' }}</div>
             </div>
             <div class="remediation-kpi-item">
               <div class="remediation-kpi-lbl">Runbook Failures</div>
@@ -127,6 +136,7 @@
           </div>
         </div>
       </div>
+      </ng-template>
     </div>
   </div>
 </div>

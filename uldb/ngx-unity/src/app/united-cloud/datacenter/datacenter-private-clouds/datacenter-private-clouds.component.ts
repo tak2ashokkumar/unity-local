@@ -122,33 +122,18 @@ export class DatacenterPrivateCloudsComponent implements OnInit, OnDestroy {
   }
 
   showDeviceTab(tab: TabData, res: PrivateCloudType): boolean {
-    // VergeIO reuses the shared, platform-agnostic Hypervisors tab for its hosts and
-    // uses dedicated VergeIO tabs for Clusters / Datastores / Networks (the shared
-    // vCenter tabs for those are bound to VMware-only endpoints). Restrict VergeIO to
-    // just these tabs (plus Summary) so the generic VMware tabs do not appear.
-    if (this.isVergeioCloud(res)) {
-      switch (tab.url) {
-        case 'summary':
-        case 'vergeioclusters':
-        case 'vergeiodatastores':
-        case 'vergeionetworks': return true;
-        // Hosts reuse the shared Hypervisors tab (fetches by cloud uuid).
-        case 'hypervisors': return res['hypervisors'] ? res['hypervisors'].length ? true : false : false;
-        default: return false;
-      }
-    }
     switch (tab.url) {
-      case 'alldevices': return res['nutanix'] || this.isVergeioCloud(res) ? false : true;
+      case 'alldevices': return res['nutanix'] ? false : true;
       case 'switches': return res['switch'] ? res['switch'].length ? true : false : false;
       case 'firewalls': return res['firewall'] ? res['firewall'].length ? true : false : false;
       case 'loadbalancers': return res['load_balancer'] ? res['load_balancer'].length ? true : false : false;
       case 'hypervisors': return res['hypervisors'] ? res['hypervisors'].length ? true : false : false;
       case 'bmservers': return res['bm_server'] ? res['bm_server'].length ? true : false : false;
       case 'macdevices': return res['mac_device'] ? res['mac_device'].length ? true : false : false;
-      case 'containercontrollers': return this.isVcenterCloud(res) || this.isVergeioCloud(res) || res['nutanix'] ? false : true;
+      case 'containercontrollers': return this.isVcenterCloud(res) || res['nutanix'] ? false : true;
       case 'storagedevices': return res['storage_device'] ? res['storage_device'].length ? true : false : false;
-      case 's3account': return this.isVcenterCloud(res) || this.isVergeioCloud(res) || res['nutanix'] ? false : true;
-      case 'databases': return this.isVcenterCloud(res) || this.isVergeioCloud(res) || res['nutanix'] ? false : true;
+      case 's3account': return this.isVcenterCloud(res) || res['nutanix'] ? false : true;
+      case 'databases': return this.isVcenterCloud(res) || res['nutanix'] ? false : true;
       case 'otherdevices': return res['customdevice'] ? res['customdevice'].length ? true : false : false;
       case 'clusters': return res['nutanix'] ? res.nutanix.cluster?.total ? true : false : false;
       case 'vcclusters': return res['clusters'] ? res['clusters'].length ? true : false : false;
@@ -159,9 +144,6 @@ export class DatacenterPrivateCloudsComponent implements OnInit, OnDestroy {
       case 'virtualdisks': return res['nutanix'] ? res.nutanix.virtual_disks?.total ? true : false : false;
       case 'datastores': return res['datastores'] ? res['datastores'].length ? true : false : false;
       case 'networks': return this.isVcenterCloud(res) ? true : false;
-      case 'vergeioclusters':
-      case 'vergeiodatastores':
-      case 'vergeionetworks': return this.isVergeioCloud(res) ? true : false;
       default: return true;
     }
   }
@@ -169,13 +151,6 @@ export class DatacenterPrivateCloudsComponent implements OnInit, OnDestroy {
   isVcenterCloud(res: PrivateCloudType) {
     const cloudPlatform = this.utilService.getCloudTypeByPlatformType(res.platform_type);
     if (this.pcId == res.uuid && (cloudPlatform == PlatFormMapping.VMWARE || cloudPlatform == PlatFormMapping.UNITED_PRIVATE_CLOUD_VCENTER)) {
-      return true;
-    }
-  }
-
-  isVergeioCloud(res: PrivateCloudType) {
-    const cloudPlatform = this.utilService.getCloudTypeByPlatformType(res.platform_type);
-    if (this.pcId == res.uuid && cloudPlatform == PlatFormMapping.VERGEIO) {
       return true;
     }
   }
@@ -401,21 +376,6 @@ const tabData: TabData[] = [
   {
     name: 'Networks',
     url: 'networks',
-    icon: FaIconMapping.NETWORKS
-  },
-  {
-    name: 'Clusters',
-    url: 'vergeioclusters',
-    icon: FaIconMapping.CLUSTER
-  },
-  {
-    name: 'Datastores',
-    url: 'vergeiodatastores',
-    icon: FaIconMapping.DATASTORE
-  },
-  {
-    name: 'Networks',
-    url: 'vergeionetworks',
     icon: FaIconMapping.NETWORKS
   },
 ];

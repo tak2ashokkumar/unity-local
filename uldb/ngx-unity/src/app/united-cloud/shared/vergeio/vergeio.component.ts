@@ -2,17 +2,13 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { Subject } from 'rxjs';
-import { finalize, takeUntil } from 'rxjs/operators';
+import { takeUntil } from 'rxjs/operators';
 import { AppSpinnerService } from 'src/app/shared/app-spinner/app-spinner.service';
 import { AppUtilityService, DeviceMapping, FaIconMapping, PlatFormMapping } from 'src/app/shared/app-utility/app-utility.service';
 import { PcCrudService } from 'src/app/app-shared-crud/pc-crud/pc-crud.service';
 import { StorageService, StorageType } from 'src/app/shared/app-storage/storage.service';
 import { SUMMARY_TICKET_METADATA, TICKET_SUBJECT } from 'src/app/shared/create-ticket.const';
 import { SharedCreateTicketService } from 'src/app/shared/shared-create-ticket/shared-create-ticket.service';
-import { AppNotificationService } from 'src/app/shared/app-notification/app-notification.service';
-import { Notification } from 'src/app/shared/app-notification/notification.type';
-import { AppLevelService } from 'src/app/app-level.service';
-import { RemoteAccessService } from 'src/app/shared/remote-access/remote-access.service';
 import { UsageStatsPercent } from '../entities/usage-data.type';
 import { VergeioAccountSummary, VergeioAlertsSummary, VergeioComponentSummary, VergeioIconViewData, VergeioService, VergeioUsageViewData, VergeioWidgetData } from './vergeio.service';
 
@@ -35,7 +31,6 @@ export class VergeioComponent implements OnInit, OnDestroy {
   showStastics: boolean = true;
   usageData: VergeioUsageViewData = null;
   statsPercent: UsageStatsPercent = { vcpuPercent: 0, ramPercent: 0, storageDiskPercent: 0 };
-  remoteWebLaunching: boolean = false;
 
   constructor(private svc: VergeioService,
     private route: ActivatedRoute,
@@ -44,10 +39,7 @@ export class VergeioComponent implements OnInit, OnDestroy {
     private utilService: AppUtilityService,
     private crudSvc: PcCrudService,
     private storageSvc: StorageService,
-    private ticketSvc: SharedCreateTicketService,
-    private notification: AppNotificationService,
-    private appService: AppLevelService,
-    private remoteAccess: RemoteAccessService) { }
+    private ticketSvc: SharedCreateTicketService) { }
 
   ngOnInit(): void {
     this.route.parent.paramMap.pipe(takeUntil(this.ngUnsubscribe)).subscribe((params: ParamMap) => {
@@ -120,58 +112,6 @@ export class VergeioComponent implements OnInit, OnDestroy {
     } else {
       this.router.navigate(['vergeio', 'zbx', 'configure'], { relativeTo: this.route });
     }
-  }
-
-  webAccessNewTab(view: VergeioIconViewData) {
-    if (!view?.isNewTabEnabled || this.remoteWebLaunching) {
-      return;
-    }
-    const resourceId = view.remoteWebAccess?.resource_id || view.vmId;
-    if (!resourceId) {
-      this.notification.error(new Notification('Unable to open VergeIO web console. Resource identifier is missing.'));
-      return;
-    }
-    const viewerWindow = this.openIsolatedViewerTab();
-    if (!viewerWindow) {
-      this.notification.error(new Notification('Popup blocked. Allow popups for UnityOne and try opening the web console again.'));
-      return;
-    }
-
-    this.remoteWebLaunching = true;
-    const resourceType = view.remoteWebAccess?.resource_type || 'vergeio';
-    this.remoteAccess.createWebLaunch(resourceId, resourceType)
-      .pipe(
-        takeUntil(this.ngUnsubscribe),
-        finalize(() => this.remoteWebLaunching = false)
-      )
-      .subscribe(launch => {
-        if (!launch.viewerUrl) {
-          viewerWindow.close();
-          this.notification.error(new Notification('Remote web viewer URL was not returned by UnityOne.'));
-          return;
-        }
-        this.appService.updateActivityLog(view.deviceType, view.vmId);
-        viewerWindow.location.replace(launch.viewerUrl);
-      }, err => {
-        viewerWindow.close();
-        this.notification.error(new Notification(this.remoteWebErrorMessage(err)));
-      });
-  }
-
-  private openIsolatedViewerTab(): Window | null {
-    const viewerWindow = window.open('about:blank', '_blank');
-    if (viewerWindow) {
-      viewerWindow.opener = null;
-      try {
-        viewerWindow.document.title = 'Opening UnityOne Remote Web Viewer';
-        viewerWindow.document.body.innerHTML = '<div style="font-family:Arial,sans-serif;padding:24px;">Opening UnityOne Remote Web Viewer...</div>';
-      } catch (e) { }
-    }
-    return viewerWindow;
-  }
-
-  private remoteWebErrorMessage(err: any): string {
-    return err?.error?.error || err?.error?.detail || err?.message || 'Unable to create remote web session. Please try again or contact support.';
   }
 
   createTicket() {

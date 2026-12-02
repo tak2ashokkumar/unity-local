@@ -126,10 +126,6 @@ export const deviceTypesOptions: Array<DeviceTypesOptionsType> = [
     value: 'hyperv'
   },
   {
-    label: 'VergeIO VM',
-    value: 'vergeio'
-  },
-  {
     label: 'Viptela Device',
     value: 'viptela_device'
   },

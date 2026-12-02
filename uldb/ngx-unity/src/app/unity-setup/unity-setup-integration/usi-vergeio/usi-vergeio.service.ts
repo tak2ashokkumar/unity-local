@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { AppUtilityService } from 'src/app/shared/app-utility/app-utility.service';
 import { CeleryTask } from 'src/app/shared/SharedEntityTypes/celery-task.type';
 import { PaginatedResult } from 'src/app/shared/SharedEntityTypes/paginated.type';
-import { VERGEIO_ACCOUNT_BY_ID, VERGEIO_ACCOUNTS, VERGEIO_DISCOVERY, VERGEIO_SYNC } from 'src/app/shared/api-endpoint.const';
+import { VERGEIO_ACCOUNT_BY_ID, VERGEIO_ACCOUNTS, VERGEIO_CHECK_CONNECTION, VERGEIO_DISCOVERY, VERGEIO_SYNC } from 'src/app/shared/api-endpoint.const';
 import { SearchCriteria } from 'src/app/shared/table-functionality/search-criteria';
 import { TableApiServiceService } from 'src/app/shared/table-functionality/table-api-service.service';
 import { VergeIOAccount, VergeIODiscoveryHistory } from './usi-vergeio.type';
@@ -27,6 +27,15 @@ export class UsiVergeioService {
     return this.http.delete(VERGEIO_ACCOUNT_BY_ID(instanceId));
   }
 
+  toggleEnabled(instanceId: string, enabled: boolean): Observable<VergeIOAccount> {
+    return this.http.patch<VergeIOAccount>(VERGEIO_ACCOUNT_BY_ID(instanceId), { enabled });
+  }
+
+  // Re-test connectivity for an existing account (uses stored credentials).
+  checkConnection(instanceId: string): Observable<{ connected: boolean }> {
+    return this.http.post<{ connected: boolean }>(VERGEIO_CHECK_CONNECTION(instanceId), {});
+  }
+
   syncNow(instanceId: string): Observable<CeleryTask> {
     return this.http.post<CeleryTask>(VERGEIO_SYNC(instanceId), { components: VERGEIO_SYNC_COMPONENTS });
   }
@@ -41,9 +50,7 @@ export class UsiVergeioService {
       let a = new VergeIODiscoveryViewData();
       a.status = h.status ? h.status : 'NA';
       a.statusClass = this.getDiscoveryStatusClass(h.status);
-      a.startedAt = h.started_at ? this.utilSvc.toUnityOneDateFormat(h.started_at) : 'NA';
       a.completedAt = h.completed_at ? this.utilSvc.toUnityOneDateFormat(h.completed_at) : 'NA';
-      a.executedBy = h.executed_by ? h.executed_by : 'NA';
       a.error = h.error ? h.error : '';
       a.vm = h.summary && h.summary.vm != null ? h.summary.vm : 0;
       a.cluster = h.summary && h.summary.cluster != null ? h.summary.cluster : 0;
@@ -78,6 +85,8 @@ export class UsiVergeioService {
       view.hostname = v.hostname ? v.hostname : 'NA';
       view.status = v.status ? v.status : 'NA';
       view.statusClass = this.getStatusClass(v.status);
+      view.enabled = v.enabled;
+      view.enabledIcon = v.enabled ? 'fa-check-circle text-success' : 'fa-check-circle text-muted';
       view.isManaged = v.is_managed;
       view.isManagedIcon = v.is_managed ? 'fa-check-circle text-success' : 'fa-check-circle text-muted';
       viewData.push(view);
@@ -100,17 +109,19 @@ export class VergeIOAccountViewData {
   hostname: string;
   status: string;
   statusClass: string;
+  enabled: boolean;
+  enabledIcon: string;
   isManaged: boolean;
   isManagedIcon: string;
   syncInProgress: boolean = false;
+  statusInProgress: boolean = false;
+  testInProgress: boolean = false;
 }
 
 export class VergeIODiscoveryViewData {
   status: string;
   statusClass: string;
-  startedAt: string;
   completedAt: string;
-  executedBy: string;
   error: string;
   vm: number;
   cluster: number;

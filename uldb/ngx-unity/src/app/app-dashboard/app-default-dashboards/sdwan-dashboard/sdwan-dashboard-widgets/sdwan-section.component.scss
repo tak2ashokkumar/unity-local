@@ -1,4 +1,4 @@
-/* Mockup section card, KPI strip, view toggle, legend and chart grid. Scoped to this component. */
+/* Section card, KPI strip, view toggle, legend and chart grid. Scoped to this component. */
 :host {
   display: block;
 }
@@ -44,10 +44,6 @@
   font-weight: 400;
   font-style: italic;
   color: #8892a2;
-
-  &.demo {
-    color: #b45309;
-  }
 }
 
 .section-state {

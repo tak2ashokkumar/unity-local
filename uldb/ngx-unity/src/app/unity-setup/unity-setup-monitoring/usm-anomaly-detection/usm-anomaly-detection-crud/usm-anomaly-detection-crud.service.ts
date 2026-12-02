@@ -279,10 +279,6 @@ export const deviceTypesOptions: Array<DeviceTypesOptionsType> = [
     label: 'Hyper-V VM',
     value: 'hyperv'
   },
-  {
-    label: 'VergeIO VM',
-    value: 'vergeio'
-  },
   // {
   //   label: 'PDU',
   //   value: 'pdu'

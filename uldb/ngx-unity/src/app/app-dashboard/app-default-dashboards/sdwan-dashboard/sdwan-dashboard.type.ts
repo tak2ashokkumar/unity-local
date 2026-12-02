@@ -3,8 +3,6 @@ import { EChartsOption } from 'echarts';
 export type SdwanViewType = 'chart' | 'table';
 export type SdwanVendor = 'Cisco Viptela' | 'Cisco Meraki';
 export type SdwanDeviceKind = 'Edge' | 'Controller';
-/** Where a section's rows come from: an existing UnityOne API, or the isolated demo dataset. */
-export type SdwanDataSource = 'live' | 'demo';
 
 export interface SdwanFilters {
   manufacturer: string;
@@ -105,10 +103,11 @@ export interface SdwanSectionView<T = any> {
   def: SdwanSectionDef<T>;
   rows: T[];
   stats: SdwanStat[];
-  source: SdwanDataSource;
   sourceNote: string;
   loading: boolean;
   error: boolean;
+  /** What failed to load, for the error message. */
+  errorText: string;
 }
 
 export interface SdwanChartCell {
@@ -130,6 +129,8 @@ export interface SdwanAlertRow {
   device: string;
   site: string;
   alert: string;
+  /** Full alert description (tooltip). */
+  detail: string;
   cur: string;
   thr: string;
   /** Generated time, epoch ms. */
@@ -145,7 +146,8 @@ export interface SdwanReachRow {
   resp: string;
   state: string;
   uptime: number | null;
-  avail: number;
+  /** Rolling availability %; null when not collected. */
+  avail: number | null;
 }
 
 export interface SdwanHealthRow {
@@ -186,10 +188,11 @@ export interface SdwanTunnelRow {
   color: string;
   encap: string;
   state: string;
-  lat: number;
-  jit: number;
-  loss: number;
-  tput: string;
+  lat: number | null;
+  jit: number | null;
+  loss: number | null;
+  /** Bytes transmitted + received; null when not reported. */
+  bytes: number | null;
   sla: string;
   health: string;
 }
@@ -197,12 +200,12 @@ export interface SdwanTunnelRow {
 export interface SdwanRoutingRow {
   name: string;
   color: string;
-  omp: number;
+  omp: number | null;
   bfd: string;
   tunnel: string;
   lat: number | null;
   jit: number | null;
-  loss: number;
+  loss: number | null;
   status: string;
 }
 
@@ -219,22 +222,22 @@ export interface SdwanWanIfRow {
   outT: string;
   inP: string;
   outP: string;
-  drops: number;
-  errs: number;
-  util: number;
+  drops: number | null;
+  errs: number | null;
+  util: number | null;
 }
 
 export interface SdwanResourceRow {
   name: string;
   vendor: SdwanVendor;
-  cpu: number;
-  cores: number;
+  cpu: number | null;
+  cores: number | null;
   load: string;
   memUsed: string;
-  mem: number;
+  mem: number | null;
   diskUsed: string;
-  disk: number;
-  procs: number;
+  disk: number | null;
+  procs: number | null;
   health: string;
   /** Days since last reboot (cross-referenced from System Capacity). */
   uptime: number | null;
@@ -255,15 +258,16 @@ export interface SdwanCertRow {
 
 export interface SdwanCapacityRow {
   name: string;
-  totMem: number;
-  usedMem: number;
-  totDisk: number;
-  usedDisk: number;
-  cores: number;
-  procs: number;
+  /** GB; null when only percentages are reported. */
+  totMem: number | null;
+  usedMem: number | null;
+  totDisk: number | null;
+  usedDisk: number | null;
+  cores: number | null;
+  procs: number | null;
   uptime: number | null;
-  memPct: number;
-  diskPct: number;
+  memPct: number | null;
+  diskPct: number | null;
 }
 
 export interface SdwanInventoryRow {
@@ -290,28 +294,14 @@ export interface SdwanRemediationAction {
 export interface SdwanRemediation {
   successful: number;
   failed: number;
-  avgMinutes: number;
+  running: number;
+  /** Mean duration of successful runs; null when none has a duration. */
+  avgMinutes: number | null;
   actions: SdwanRemediationAction[];
 }
 
-/** Every dataset the dashboard renders, after source selection. */
-export interface SdwanDatasets {
-  devices: SdwanDeviceRef[];
-  alerts: SdwanAlertRow[];
-  reach: SdwanReachRow[];
-  health: SdwanHealthRow[];
-  control: SdwanControlRow[];
-  tunnels: SdwanTunnelRow[];
-  routing: SdwanRoutingRow[];
-  wanif: SdwanWanIfRow[];
-  resource: SdwanResourceRow[];
-  certs: SdwanCertRow[];
-  capacity: SdwanCapacityRow[];
-  inventory: SdwanInventoryRow[];
-}
-
 /* ---------------------------------------------------------------------------
- * Existing UnityOne API payloads (customer/viptela/devices, customer/meraki/devices)
+ * UnityOne API payloads
  * ------------------------------------------------------------------------- */
 
 export interface SdwanUsage {
@@ -336,7 +326,7 @@ export interface ViptelaDeviceApi {
   cpu_load: SdwanUsage | null;
   memory_utilization: SdwanUsage | null;
   board_serial_number: string;
-  total_cpu_count: number;
+  total_cpu_count: number | null;
   uptime: string;
   validity: string;
   certificate_expiration_date: string;
@@ -359,8 +349,86 @@ export interface MerakiDeviceApi {
   meraki_organization_name: string;
 }
 
+/** Device summary nested in every Viptela sub-resource payload. */
+export interface ViptelaDeviceBrief {
+  uuid?: string;
+  name?: string;
+  device_type?: string;
+  system_ip?: string;
+}
+
+export interface ViptelaControlConnectionApi {
+  state: string;
+  protocol: string;
+  device: ViptelaDeviceBrief;
+  connected_device: ViptelaDeviceBrief;
+}
+
+export interface ViptelaBfdSessionApi {
+  state: string;
+  device: ViptelaDeviceBrief;
+  bfd_device: ViptelaDeviceBrief;
+}
+
+export interface ViptelaOmpPeerApi {
+  state: string;
+  device: ViptelaDeviceBrief;
+  omp_peer_device: ViptelaDeviceBrief;
+}
+
+export interface ViptelaTunnelApi {
+  device_data_key: string;
+  tunnel_type: string;
+  local_remote_interface_name: string;
+  protocol: string;
+  state: string;
+  latency: string | number | null;
+  jitter: string | number | null;
+  loss_percentage: string | number | null;
+  tx_octets: number | null;
+  rx_octets: number | null;
+  tunnel_endpoints: string | null;
+  device: ViptelaDeviceBrief;
+}
+
+export interface ViptelaInterfaceApi {
+  vpn_id: string;
+  name: string;
+  ip_address: string;
+  operational_status: string;
+  interface_type: string;
+  speed: string | number | null;
+  rx_discards: number | null;
+  rx_errors: number | null;
+  tx_discards: number | null;
+  tx_errors: number | null;
+  device: ViptelaDeviceBrief;
+}
+
+export interface SdwanAlertApi {
+  uuid: string;
+  device_name: string;
+  device_type: string;
+  description: string;
+  event_metric: string;
+  severity: string;
+  status: string;
+  is_acknowledged: boolean;
+  alert_datetime: string;
+  last_event_datetime: string;
+}
+
+export interface SdwanRemediationRunApi {
+  name: string;
+  status: string;
+  device: string | null;
+  start_time: string;
+  duration_minutes: number | null;
+}
+
 /** Live device records mapped from the existing APIs. */
 export interface SdwanLiveDevice extends SdwanDeviceRef {
+  uuid?: string;
   deviceType: string | null;
   typeLabel: string;
   site: string | null;
@@ -373,8 +441,11 @@ export interface SdwanLiveDevice extends SdwanDeviceRef {
   certExpiry: number | null;
   certDays: number | null;
   ctrl: string;
+  /** Viptela "up/total" BFD sessions from the device record; N/A when none. */
+  bfd: string;
   cpu: number | null;
   mem: number | null;
+  cores: number | null;
   health: string;
   sw: string | null;
   serial: string | null;

@@ -102,7 +102,7 @@ export class SdwanSectionComponent implements OnChanges, AfterViewInit, OnDestro
 }
 
 /**
- * Mockup chart grid: up to four charts per row; a `full` chart closes the current row
+ * Chart grid: up to four charts per row; a `full` chart closes the current row
  * (which keeps the four-column grid) and takes a row of its own.
  */
 export function layoutRows(cells: SdwanChartCell[]): SdwanChartRow[] {

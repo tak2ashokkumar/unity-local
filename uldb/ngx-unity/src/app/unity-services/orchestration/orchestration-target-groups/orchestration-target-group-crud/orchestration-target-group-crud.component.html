@@ -1,0 +1,210 @@
+<div class="card mx-3 mt-2">
+  <div class="card-header bg-transparent d-flex justify-content-between align-items-center py-2">
+    <span class="font-lg font-500">{{ targetGroupId ? 'Edit' : 'Add' }} Inventory Group</span>
+    <button class="btn btn-pill btn-warning btn-sm" type="button" tooltip="Back" (click)="goBack()">
+      <i class="fa fa-arrow-left"></i>
+    </button>
+  </div>
+
+  <div class="card-body" [formGroup]="form">
+    <div class="row">
+      <div class="col-lg-5 border-right">
+        <h6 class="mb-3">Group Details</h6>
+        <div class="form-group">
+          <label for="target-group-name">Name <em>*</em></label>
+          <input id="target-group-name" class="form-control form-control-sm" formControlName="name"
+            maxlength="128" placeholder="Enter a unique group name"
+            [class.is-invalid]="(submitted && form.get('name').invalid) || serverErrors.name" />
+          <div class="invalid-feedback" *ngIf="form.get('name').hasError('required')">Name is required.</div>
+          <div class="invalid-feedback" *ngIf="serverErrors.name">{{ serverErrors.name[0] }}</div>
+        </div>
+
+        <div class="form-group">
+          <label for="target-group-description">Description</label>
+          <textarea id="target-group-description" class="form-control form-control-sm" rows="3"
+            formControlName="description" placeholder="Describe how this group is used"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="d-block">Inventory Type <em>*</em></label>
+          <div class="form-check form-check-inline">
+            <input id="inventory-type-static" class="form-check-input" type="radio"
+              formControlName="group_type" value="STATIC" (change)="onGroupTypeChange()" />
+            <label class="form-check-label" for="inventory-type-static">Static Inventory</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input id="inventory-type-dynamic" class="form-check-input" type="radio"
+              formControlName="group_type" value="DYNAMIC" (change)="onGroupTypeChange()" />
+            <label class="form-check-label" for="inventory-type-dynamic">Dynamic Inventory</label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="custom-control custom-switch">
+            <input id="target-group-active" type="checkbox" class="custom-control-input"
+              formControlName="is_active" />
+            <label class="custom-control-label" for="target-group-active">Active</label>
+          </div>
+        </div>
+
+        <div class="alert alert-info py-2 mb-0">
+          <ng-container *ngIf="!isDynamic; else dynamicHelp">
+            Search inventory by name or IP, then add matching targets. Searches start after two characters.
+          </ng-container>
+          <ng-template #dynamicHelp>
+            Dynamic inventory is resolved from the latest inventory whenever this group is selected.
+          </ng-template>
+        </div>
+      </div>
+
+      <div class="col-lg-7 mt-4 mt-lg-0">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h6 class="mb-0">Inventory Targets</h6>
+          <span class="badge badge-secondary">
+            {{ selectedTargets.length }} {{ isDynamic ? 'matches' : 'selected' }}
+          </span>
+        </div>
+
+        <ng-container *ngIf="!isDynamic">
+          <div class="input-group input-group-sm mb-2">
+            <div class="input-group-prepend"><span class="input-group-text"><i class="fas fa-search"></i></span></div>
+            <input type="search" class="form-control" placeholder="Search by target name or IP"
+              (input)="onInventorySearch($event.target.value)" />
+            <div class="input-group-append" *ngIf="inventoryResults.length">
+              <button class="btn btn-outline-primary" type="button" (click)="addAllResults()">Add all results</button>
+            </div>
+          </div>
+
+          <div class="text-muted small py-2" *ngIf="inventoryLoading">
+            <i class="fas fa-spinner fa-spin mr-1"></i> Searching inventory...
+          </div>
+          <div class="text-danger small py-2" *ngIf="inventorySearchFailed">Unable to search inventory.</div>
+          <div class="text-muted small py-2" *ngIf="!inventoryLoading && inventorySearchTerm.length < 2">
+            Enter at least two characters to search.
+          </div>
+          <div class="text-muted small py-2"
+            *ngIf="!inventoryLoading && inventorySearchTerm.length >= 2 && !inventoryResults.length && !inventorySearchFailed">
+            No inventory targets found.
+          </div>
+
+          <div class="inventory-results table-responsive mb-3" *ngIf="inventoryResults.length">
+            <table class="table table-sm table-hover mb-0">
+              <thead><tr><th>Name</th><th>IP Address</th><th>Type</th><th></th></tr></thead>
+              <tbody>
+                <tr *ngFor="let target of inventoryResults">
+                  <td>{{ target.name || 'N/A' }}</td>
+                  <td>{{ target.ip_address || 'N/A' }}</td>
+                  <td>{{ target.device_type || 'N/A' }}</td>
+                  <td class="text-right">
+                    <button class="btn btn-sm" type="button" (click)="addTarget(target)"
+                      [disabled]="isSelected(target)"
+                      [ngClass]="isSelected(target) ? 'btn-outline-secondary' : 'btn-outline-primary'">
+                      {{ isSelected(target) ? 'Added' : 'Add' }}
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </ng-container>
+
+        <div *ngIf="isDynamic" class="border rounded p-3 mb-3">
+          <div class="form-group row align-items-center">
+            <label class="col-sm-4 col-form-label">Match conditions</label>
+            <div class="col-sm-8">
+              <select class="form-control form-control-sm" [(ngModel)]="matchMode"
+                [ngModelOptions]="{standalone: true}">
+                <option value="ALL">All conditions</option>
+                <option value="ANY">Any condition</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row align-items-center mb-2" *ngFor="let rule of dynamicRules; let index = index">
+            <div class="col-md-3">
+              <select class="form-control form-control-sm" [(ngModel)]="rule.field"
+                [ngModelOptions]="{standalone: true}" (change)="onRuleFieldChange(rule)">
+                <option value="name">Name</option>
+                <option value="ip_address">IP Address</option>
+                <option value="tag">Tags</option>
+                <option value="device_type">Device Type</option>
+                <option value="cloud_account">Cloud Account</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <select class="form-control form-control-sm" [(ngModel)]="rule.operator"
+                [ngModelOptions]="{standalone: true}">
+                <option value="contains" *ngIf="rule.field === 'name' || rule.field === 'ip_address'">Contains</option>
+                <option value="starts_with" *ngIf="rule.field === 'name' || rule.field === 'ip_address'">Starts with</option>
+                <option value="equals">Equals</option>
+              </select>
+            </div>
+            <div class="col-md-5">
+              <select *ngIf="rule.field === 'tag'" class="form-control form-control-sm"
+                [(ngModel)]="rule.value" [ngModelOptions]="{standalone: true}">
+                <option value="">Select Tag</option>
+                <option *ngFor="let tag of tags" [value]="tag.tag_name">{{ tag.tag_name }}</option>
+              </select>
+              <select *ngIf="rule.field === 'device_type'" class="form-control form-control-sm"
+                [(ngModel)]="rule.value" [ngModelOptions]="{standalone: true}">
+                <option value="">Select Device Type</option>
+                <option *ngFor="let deviceType of deviceTypes" [value]="deviceType.name">
+                  {{ deviceType.displayName }}
+                </option>
+              </select>
+              <select *ngIf="rule.field === 'cloud_account'" class="form-control form-control-sm"
+                [(ngModel)]="rule.value" [ngModelOptions]="{standalone: true}">
+                <option value="">Select Cloud Account</option>
+                <option *ngFor="let account of cloudAccounts" [value]="account.uuid">
+                  {{ account.account_name }}
+                </option>
+              </select>
+              <input *ngIf="rule.field === 'name' || rule.field === 'ip_address'"
+                class="form-control form-control-sm" [(ngModel)]="rule.value"
+                [ngModelOptions]="{standalone: true}" placeholder="Enter rule value" />
+            </div>
+            <div class="col-md-1 text-right">
+              <button class="btn btn-sm btn-outline-danger" type="button" (click)="removeRule(index)"
+                aria-label="Remove rule"><i class="fas fa-times"></i></button>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-outline-primary" type="button" (click)="addRule()">
+            <i class="fas fa-plus mr-1"></i>Add Rule
+          </button>
+
+          <button class="btn btn-sm btn-primary float-right" type="button" (click)="previewDynamicInventory()"
+            [disabled]="previewLoading">
+            <i class="fas mr-1" [ngClass]="previewLoading ? 'fa-spinner fa-spin' : 'fa-search'"></i>
+            Preview Matches
+          </button>
+          <div class="clearfix"></div>
+          <div class="text-danger small mt-2" *ngIf="rulesError">{{ rulesError }}</div>
+          <div class="text-danger small mt-2" *ngIf="serverErrors.rules">{{ serverErrors.rules[0] }}</div>
+        </div>
+
+        <h6 class="mb-2">{{ isDynamic ? 'Matching Targets' : 'Selected Targets' }}</h6>
+        <div class="matching-targets border rounded p-2">
+          <div *ngIf="!selectedTargets.length" class="text-muted text-center py-4">No targets selected.</div>
+          <div class="d-flex justify-content-between align-items-center border-bottom py-2"
+            *ngFor="let target of selectedTargets">
+            <div>
+              <div>{{ target.name || target.ip_address || target.uuid }}</div>
+              <small class="text-muted">{{ target.ip_address || 'No IP' }} · {{ target.device_type || 'Unknown type' }}</small>
+            </div>
+            <button *ngIf="!isDynamic" class="btn btn-sm btn-outline-danger" type="button" (click)="removeTarget(target)"
+              aria-label="Remove target"><i class="fas fa-times"></i></button>
+          </div>
+        </div>
+        <div class="text-danger small mt-1" *ngIf="submitted && !isDynamic && !selectedTargets.length">
+          Select at least one target.
+        </div>
+        <div class="text-danger small mt-1" *ngIf="serverErrors.targets">{{ serverErrors.targets[0] }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-footer bg-white d-flex justify-content-center">
+    <button class="btn btn-outline-danger" type="button" (click)="goBack()">Cancel</button>
+    <button class="btn btn-success ml-3" type="button" (click)="save()">Save</button>
+  </div>
+</div>

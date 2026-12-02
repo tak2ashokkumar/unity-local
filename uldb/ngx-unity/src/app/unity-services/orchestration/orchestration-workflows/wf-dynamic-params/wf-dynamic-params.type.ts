@@ -227,6 +227,7 @@ export interface TargetSelectionUi {
   widget?: string;
   label?: string;
   target_options_api?: TargetSelectionOptionsApi;
+  group_options_api?: TargetSelectionOptionsApi;
   collector_options_api?: TargetSelectionOptionsApi;
   credential_options_api?: TargetSelectionOptionsApi;
   connection_types?: TargetSelectionConnectionType[];

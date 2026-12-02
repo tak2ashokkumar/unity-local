@@ -6,6 +6,7 @@ import { AppCoreModule } from '../app-core/app-core.module';
 import { NgxGraphModule } from '@swimlane/ngx-graph';
 import { EchartsxModule } from 'echarts-for-angular';
 import { ChartsModule } from 'ng2-charts';
+import { OrchestrationTargetGroupsModule } from '../unity-services/orchestration/orchestration-target-groups/orchestration-target-groups.module';
 import { AssetsModule } from './assets/assets.module';
 import { DatacenterModule } from './datacenter/datacenter.module';
 import { InfrastructureModule } from './infrastructure/infrastructure.module';
@@ -34,7 +35,8 @@ import { UnityconnectModule } from './unityconnect/unityconnect.module';
     EchartsxModule,
     ChartsModule,
     NgxGraphModule,
-    UnityBusinessServicesModule
+    UnityBusinessServicesModule,
+    OrchestrationTargetGroupsModule
   ],
   providers: [],
   exports: [

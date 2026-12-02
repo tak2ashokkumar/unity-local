@@ -17,8 +17,11 @@ import {
 } from './public-cloud-compute-dashboard.const';
 import {
   PublicCloudAccountOption,
+  PublicCloudAccountSubscriptionMetricSortKey,
   PublicCloudAccountSubscriptionMetricRow,
+  PublicCloudCapacityPerformanceSortKey,
   PublicCloudCapacityPerformanceRow,
+  PublicCloudStorageVolumeSortKey,
   PublicCloudStorageVolumeRow,
   PublicCloudStorageTierLegendItem,
   PublicCloudProvisioningRow,
@@ -162,6 +165,8 @@ export class PublicCloudComputeDashboardComponent implements OnInit, OnDestroy {
   accountSubscriptionProjectMetricsPageNo = 1;
   accountSubscriptionProjectMetricsPageSize = 10;
   accountSubscriptionProjectMetricsSearch = '';
+  accountSubscriptionProjectMetricsSortKey: PublicCloudAccountSubscriptionMetricSortKey = 'estimated_monthly_cost';
+  accountSubscriptionProjectMetricsSortOrder: 'asc' | 'desc' = 'desc';
   accountSubscriptionProjectMetricsView: 'table' | 'chart' = 'table';
   accountSubscriptionProjectInstanceOptions: EChartsOption = {};
   accountSubscriptionProjectCostOptions: EChartsOption = {};
@@ -172,6 +177,8 @@ export class PublicCloudComputeDashboardComponent implements OnInit, OnDestroy {
   capacityPerformancePageNo = 1;
   capacityPerformancePageSize = 10;
   capacityPerformanceSearch = '';
+  capacityPerformanceSortKey: PublicCloudCapacityPerformanceSortKey = 'cpuPct';
+  capacityPerformanceSortOrder: 'asc' | 'desc' = 'desc';
   capacityPerformanceView: 'table' | 'chart' = 'table';
   capacityFleetStatusOptions: EChartsOption = {};
   capacityCpuDistributionOptions: EChartsOption = {};
@@ -184,6 +191,8 @@ export class PublicCloudComputeDashboardComponent implements OnInit, OnDestroy {
   storageVolumesPageNo = 1;
   storageVolumesPageSize = 10;
   storageVolumesSearch = '';
+  storageVolumesSortKey: PublicCloudStorageVolumeSortKey = 'volume_name';
+  storageVolumesSortOrder: 'asc' | 'desc' = 'asc';
   storageVolumesView: 'table' | 'chart' = 'table';
   storageProvisionedByProviderOptions: EChartsOption = {};
   storageTopVolumesOptions: EChartsOption = {};
@@ -725,7 +734,7 @@ export class PublicCloudComputeDashboardComponent implements OnInit, OnDestroy {
     this.widgetLoading.accountSubscriptionProjectMetrics = true;
     // Each source rescues itself so one dead endpoint drops only its own part, not the whole widget.
     this.loadWidget(this.loaderNames.accountSubscriptionProjectMetrics, forkJoin({
-      table: this.svc.getAccountSubscriptionProjectMetrics(filterFormOutput, this.accountSubscriptionProjectMetricsSearch, this.accountSubscriptionProjectMetricsPageNo, this.accountSubscriptionProjectMetricsPageSize).pipe(catchError(() => of(null))),
+      table: this.svc.getAccountSubscriptionProjectMetrics(filterFormOutput, this.accountSubscriptionProjectMetricsSearch, this.accountSubscriptionProjectMetricsPageNo, this.accountSubscriptionProjectMetricsPageSize, this.accountSubscriptionProjectMetricsSortKey, this.accountSubscriptionProjectMetricsSortOrder).pipe(catchError(() => of(null))),
       instance: this.svc.getComputeInstanceByAccount(filterFormOutput).pipe(catchError(() => of(null))),
       cost: this.svc.getEstimatedMonthlyCostByAccount(filterFormOutput).pipe(catchError(() => of(null))),
       vcpu: this.svc.getVcpuUtilizationByAccount(filterFormOutput).pipe(catchError(() => of(null))),
@@ -752,6 +761,26 @@ export class PublicCloudComputeDashboardComponent implements OnInit, OnDestroy {
     this.getAccountSubscriptionProjectMetricsTableRows(this.appliedFilterCriteria);
   }
 
+  onAccountSubscriptionProjectMetricsSort(sortKey: PublicCloudAccountSubscriptionMetricSortKey) {
+    if (this.accountSubscriptionProjectMetricsSortKey === sortKey) {
+      this.accountSubscriptionProjectMetricsSortOrder = this.accountSubscriptionProjectMetricsSortOrder === 'asc' ? 'desc' : 'asc';
+    } else {
+      this.accountSubscriptionProjectMetricsSortKey = sortKey;
+      this.accountSubscriptionProjectMetricsSortOrder = 'asc';
+    }
+
+    this.accountSubscriptionProjectMetricsPageNo = 1;
+    this.getAccountSubscriptionProjectMetricsTableRows(this.appliedFilterCriteria);
+  }
+
+  getAccountSubscriptionProjectMetricsSortIcon(sortKey: PublicCloudAccountSubscriptionMetricSortKey): string {
+    if (this.accountSubscriptionProjectMetricsSortKey !== sortKey) {
+      return 'fa-sort text-muted';
+    }
+
+    return this.accountSubscriptionProjectMetricsSortOrder === 'asc' ? 'fa-caret-up' : 'fa-caret-down';
+  }
+
   accountSubscriptionProjectMetricsPageChange(pageNo: number) {
     if (this.accountSubscriptionProjectMetricsPageNo === pageNo) {
       return;
@@ -765,7 +794,7 @@ export class PublicCloudComputeDashboardComponent implements OnInit, OnDestroy {
   private getAccountSubscriptionProjectMetricsTableRows(filterFormOutput: PublicCloudDashboardFilterCriteria) {
     this.widgetLoading.accountSubscriptionProjectMetrics = true;
     this.loadWidget(this.loaderNames.accountSubscriptionProjectMetrics,
-      this.svc.getAccountSubscriptionProjectMetrics(filterFormOutput, this.accountSubscriptionProjectMetricsSearch, this.accountSubscriptionProjectMetricsPageNo, this.accountSubscriptionProjectMetricsPageSize),
+      this.svc.getAccountSubscriptionProjectMetrics(filterFormOutput, this.accountSubscriptionProjectMetricsSearch, this.accountSubscriptionProjectMetricsPageNo, this.accountSubscriptionProjectMetricsPageSize, this.accountSubscriptionProjectMetricsSortKey, this.accountSubscriptionProjectMetricsSortOrder),
       data => {
         this.accountSubscriptionProjectMetricRows = this.svc.convertToAccountSubscriptionMetricRows(data);
         this.accountSubscriptionProjectMetricsTotal = this.svc.getAccountSubscriptionProjectMetricsTotal(data);
@@ -789,7 +818,7 @@ export class PublicCloudComputeDashboardComponent implements OnInit, OnDestroy {
     this.widgetLoading.capacityPerformance = true;
     // Each source rescues itself so one dead endpoint drops only its own part, not the whole widget.
     this.loadWidget(this.loaderNames.capacityPerformance, forkJoin({
-      table: this.svc.getCapacityPerformanceTable(filterFormOutput, this.capacityPerformanceSearch, this.capacityPerformancePageNo, this.capacityPerformancePageSize).pipe(catchError(() => of(null))),
+      table: this.svc.getCapacityPerformanceTable(filterFormOutput, this.capacityPerformanceSearch, this.capacityPerformancePageNo, this.capacityPerformancePageSize, this.capacityPerformanceSortKey, this.capacityPerformanceSortOrder).pipe(catchError(() => of(null))),
       charts: this.svc.getCapacityPerformanceCharts(filterFormOutput).pipe(catchError(() => of(null)))
     }), data => {
       this.capacityPerformanceRows = this.svc.convertToCapacityPerformanceRows(data.table);
@@ -815,6 +844,26 @@ export class PublicCloudComputeDashboardComponent implements OnInit, OnDestroy {
     this.getCapacityPerformanceTableRows(this.appliedFilterCriteria);
   }
 
+  onCapacityPerformanceSort(sortKey: PublicCloudCapacityPerformanceSortKey) {
+    if (this.capacityPerformanceSortKey === sortKey) {
+      this.capacityPerformanceSortOrder = this.capacityPerformanceSortOrder === 'asc' ? 'desc' : 'asc';
+    } else {
+      this.capacityPerformanceSortKey = sortKey;
+      this.capacityPerformanceSortOrder = 'asc';
+    }
+
+    this.capacityPerformancePageNo = 1;
+    this.getCapacityPerformanceTableRows(this.appliedFilterCriteria);
+  }
+
+  getCapacityPerformanceSortIcon(sortKey: PublicCloudCapacityPerformanceSortKey): string {
+    if (this.capacityPerformanceSortKey !== sortKey) {
+      return 'fa-sort text-muted';
+    }
+
+    return this.capacityPerformanceSortOrder === 'asc' ? 'fa-caret-up' : 'fa-caret-down';
+  }
+
   capacityPerformancePageChange(pageNo: number) {
     if (this.capacityPerformancePageNo === pageNo) {
       return;
@@ -828,7 +877,7 @@ export class PublicCloudComputeDashboardComponent implements OnInit, OnDestroy {
   private getCapacityPerformanceTableRows(filterFormOutput: PublicCloudDashboardFilterCriteria) {
     this.widgetLoading.capacityPerformance = true;
     this.loadWidget(this.loaderNames.capacityPerformance,
-      this.svc.getCapacityPerformanceTable(filterFormOutput, this.capacityPerformanceSearch, this.capacityPerformancePageNo, this.capacityPerformancePageSize),
+      this.svc.getCapacityPerformanceTable(filterFormOutput, this.capacityPerformanceSearch, this.capacityPerformancePageNo, this.capacityPerformancePageSize, this.capacityPerformanceSortKey, this.capacityPerformanceSortOrder),
       data => {
         this.capacityPerformanceRows = this.svc.convertToCapacityPerformanceRows(data);
         this.capacityPerformanceTotal = this.svc.getCapacityPerformanceTotal(data);
@@ -854,7 +903,7 @@ export class PublicCloudComputeDashboardComponent implements OnInit, OnDestroy {
     this.widgetLoading.storageVolumesDisks = true;
     // Each source rescues itself so one dead endpoint drops only its own part, not the whole widget.
     this.loadWidget(this.loaderNames.storageVolumesDisks, forkJoin({
-      table: this.svc.getStorageVolumesTable(filterFormOutput, this.storageVolumesSearch, this.storageVolumesPageNo, this.storageVolumesPageSize).pipe(catchError(() => of(null))),
+      table: this.svc.getStorageVolumesTable(filterFormOutput, this.storageVolumesSearch, this.storageVolumesPageNo, this.storageVolumesPageSize, this.storageVolumesSortKey, this.storageVolumesSortOrder).pipe(catchError(() => of(null))),
       provisionedByProvider: this.svc.getStorageProvisionedByProvider(filterFormOutput).pipe(catchError(() => of(null))),
       topVolumes: this.svc.getStorageTopVolumesByDiskIops(filterFormOutput).pipe(catchError(() => of(null))),
       tierDistribution: this.svc.getStorageIopsTierDistribution(filterFormOutput).pipe(catchError(() => of(null)))
@@ -880,6 +929,26 @@ export class PublicCloudComputeDashboardComponent implements OnInit, OnDestroy {
     this.getStorageVolumesTableRows(this.appliedFilterCriteria);
   }
 
+  onStorageVolumesSort(sortKey: PublicCloudStorageVolumeSortKey) {
+    if (this.storageVolumesSortKey === sortKey) {
+      this.storageVolumesSortOrder = this.storageVolumesSortOrder === 'asc' ? 'desc' : 'asc';
+    } else {
+      this.storageVolumesSortKey = sortKey;
+      this.storageVolumesSortOrder = 'asc';
+    }
+
+    this.storageVolumesPageNo = 1;
+    this.getStorageVolumesTableRows(this.appliedFilterCriteria);
+  }
+
+  getStorageVolumesSortIcon(sortKey: PublicCloudStorageVolumeSortKey): string {
+    if (this.storageVolumesSortKey !== sortKey) {
+      return 'fa-sort text-muted';
+    }
+
+    return this.storageVolumesSortOrder === 'asc' ? 'fa-caret-up' : 'fa-caret-down';
+  }
+
   storageVolumesPageChange(pageNo: number) {
     if (this.storageVolumesPageNo === pageNo) {
       return;
@@ -893,7 +962,7 @@ export class PublicCloudComputeDashboardComponent implements OnInit, OnDestroy {
   private getStorageVolumesTableRows(filterFormOutput: PublicCloudDashboardFilterCriteria) {
     this.widgetLoading.storageVolumesDisks = true;
     this.loadWidget(this.loaderNames.storageVolumesDisks,
-      this.svc.getStorageVolumesTable(filterFormOutput, this.storageVolumesSearch, this.storageVolumesPageNo, this.storageVolumesPageSize),
+      this.svc.getStorageVolumesTable(filterFormOutput, this.storageVolumesSearch, this.storageVolumesPageNo, this.storageVolumesPageSize, this.storageVolumesSortKey, this.storageVolumesSortOrder),
       data => {
         this.storageVolumesRows = this.svc.convertToStorageVolumeRows(data);
         this.storageVolumesTotal = this.svc.getStorageVolumesTotal(data);

@@ -365,13 +365,13 @@
                         <table class="table table-sm database-metric-table account-metrics-table mb-0">
                             <thead>
                                 <tr>
-                                    <th class="tdw-9">Provider <i class="fas fa-sort ml-1"></i></th>
-                                    <th class="tdw-24">Account / Subscription / Project <i class="fas fa-sort ml-1"></i></th>
-                                    <th class="tdw-10 text-center">Region <i class="fas fa-sort ml-1"></i></th>
-                                    <th class="tdw-9 text-center">Instance Count <i class="fas fa-sort ml-1"></i></th>
-                                    <th class="tdw-32">vCPU Usage <i class="fas fa-info-circle inventory-info-icon"
-                                        [tooltip]="'Total vCPU provisioned vs. vCPU currently in use across the compute instances in this account.'" placement="bottom" container="body"></i> <i class="fas fa-sort ml-1"></i></th>
-                                    <th class="tdw-16 text-right">Est. Monthly Cost <i class="fas fa-sort ml-1"></i></th>
+                                    <th class="tdw-9" (click)="onAccountSubscriptionProjectMetricsSort('provider')">Provider <i class="fas ml-1" [ngClass]="getAccountSubscriptionProjectMetricsSortIcon('provider')"></i></th>
+                                    <th class="tdw-24" (click)="onAccountSubscriptionProjectMetricsSort('account')">Account / Subscription / Project <i class="fas ml-1" [ngClass]="getAccountSubscriptionProjectMetricsSortIcon('account')"></i></th>
+                                    <th class="tdw-10 text-center" (click)="onAccountSubscriptionProjectMetricsSort('region')">Region <i class="fas ml-1" [ngClass]="getAccountSubscriptionProjectMetricsSortIcon('region')"></i></th>
+                                    <th class="tdw-9 text-center" (click)="onAccountSubscriptionProjectMetricsSort('instance_count')">Instance Count <i class="fas ml-1" [ngClass]="getAccountSubscriptionProjectMetricsSortIcon('instance_count')"></i></th>
+                                    <th class="tdw-32" (click)="onAccountSubscriptionProjectMetricsSort('total_vcpu')">vCPU Usage <i class="fas fa-info-circle inventory-info-icon"
+                                        [tooltip]="'Total vCPU provisioned vs. vCPU currently in use across the compute instances in this account.'" placement="bottom" container="body"></i> <i class="fas ml-1" [ngClass]="getAccountSubscriptionProjectMetricsSortIcon('total_vcpu')"></i></th>
+                                    <th class="tdw-16 text-right" (click)="onAccountSubscriptionProjectMetricsSort('estimated_monthly_cost')">Est. Monthly Cost <i class="fas ml-1" [ngClass]="getAccountSubscriptionProjectMetricsSortIcon('estimated_monthly_cost')"></i></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -481,25 +481,25 @@
                         <table class="table table-sm database-metric-table capacity-table mb-0">
                             <thead>
                                 <tr>
-                                    <th>Instance</th>
-                                    <th>Status <i class="fas fa-info-circle inventory-info-icon"
-                                        [tooltip]="'Green = Running, Orange = Idle (powered on, low utilization), Red = Stopped.'" placement="bottom" container="body"></i></th>
-                                    <th>Provider</th>
-                                    <th>Region</th>
-                                    <th>Type</th>
-                                    <th>OS</th>
-                                    <th>CPU Usage <i class="fas fa-info-circle inventory-info-icon"
-                                        [tooltip]="'Green: below 50% (healthy) - Orange: 50-85% (elevated) - Red: above 85% (critical). Natively reported by all four providers.'" placement="bottom" container="body"></i></th>
-                                    <th>Memory Usage <i class="fas fa-info-circle inventory-info-icon"
-                                        [tooltip]="'Memory in use vs available on the instance. Green: below 50% - Orange: 50-85% - Red: above 85%.'" placement="bottom" container="body"></i></th>
-                                    <th>Disk IOPS/Throughput <i class="fas fa-info-circle inventory-info-icon"
-                                        [tooltip]="'Read/write operations and throughput, natively reported by all four providers.'" placement="bottom" container="body"></i></th>
-                                    <th>Network Throughput <i class="fas fa-info-circle inventory-info-icon"
-                                        [tooltip]="'Green: normal traffic - Orange: elevated - Red: sustained high throughput, worth investigating.'" placement="bottom" container="body"></i></th>
-                                    <th>30-Day CPU Trend <i class="fas fa-info-circle inventory-info-icon"
-                                        [tooltip]="'Sparkline of the last 6 CPU samples over the past 30 days. Line color: green = trending down, red = trending up.'" placement="bottom" container="body"></i></th>
-                                    <th>90-Day Forecast <i class="fas fa-info-circle inventory-info-icon"
-                                        [tooltip]="'Projected CPU utilization 90 days out based on the recent trend. Red = projected to increase, Green = projected to decrease.'" placement="bottom" container="body"></i></th>
+                                    <th (click)="onCapacityPerformanceSort('name')">Instance <i class="fas ml-1" [ngClass]="getCapacityPerformanceSortIcon('name')"></i></th>
+                                    <th (click)="onCapacityPerformanceSort('status')">Status <i class="fas fa-info-circle inventory-info-icon"
+                                        [tooltip]="'Green = Running, Orange = Idle (powered on, low utilization), Red = Stopped.'" placement="bottom" container="body"></i> <i class="fas ml-1" [ngClass]="getCapacityPerformanceSortIcon('status')"></i></th>
+                                    <th (click)="onCapacityPerformanceSort('provider')">Provider <i class="fas ml-1" [ngClass]="getCapacityPerformanceSortIcon('provider')"></i></th>
+                                    <th (click)="onCapacityPerformanceSort('region')">Region <i class="fas ml-1" [ngClass]="getCapacityPerformanceSortIcon('region')"></i></th>
+                                    <th (click)="onCapacityPerformanceSort('type')">Type <i class="fas ml-1" [ngClass]="getCapacityPerformanceSortIcon('type')"></i></th>
+                                    <th (click)="onCapacityPerformanceSort('os')">OS <i class="fas ml-1" [ngClass]="getCapacityPerformanceSortIcon('os')"></i></th>
+                                    <th (click)="onCapacityPerformanceSort('cpuPct')">CPU Usage <i class="fas fa-info-circle inventory-info-icon"
+                                        [tooltip]="'Green: below 50% (healthy) - Orange: 50-85% (elevated) - Red: above 85% (critical). Natively reported by all four providers.'" placement="bottom" container="body"></i> <i class="fas ml-1" [ngClass]="getCapacityPerformanceSortIcon('cpuPct')"></i></th>
+                                    <th (click)="onCapacityPerformanceSort('memPct')">Memory Usage <i class="fas fa-info-circle inventory-info-icon"
+                                        [tooltip]="'Memory in use vs available on the instance. Green: below 50% - Orange: 50-85% - Red: above 85%.'" placement="bottom" container="body"></i> <i class="fas ml-1" [ngClass]="getCapacityPerformanceSortIcon('memPct')"></i></th>
+                                    <th (click)="onCapacityPerformanceSort('diskIOPS')">Disk IOPS/Throughput <i class="fas fa-info-circle inventory-info-icon"
+                                        [tooltip]="'Read/write operations and throughput, natively reported by all four providers.'" placement="bottom" container="body"></i> <i class="fas ml-1" [ngClass]="getCapacityPerformanceSortIcon('diskIOPS')"></i></th>
+                                    <th (click)="onCapacityPerformanceSort('netThroughputMbps')">Network Throughput <i class="fas fa-info-circle inventory-info-icon"
+                                        [tooltip]="'Green: normal traffic - Orange: elevated - Red: sustained high throughput, worth investigating.'" placement="bottom" container="body"></i> <i class="fas ml-1" [ngClass]="getCapacityPerformanceSortIcon('netThroughputMbps')"></i></th>
+                                    <th (click)="onCapacityPerformanceSort('cpuTrend')">30-Day CPU Trend <i class="fas fa-info-circle inventory-info-icon"
+                                        [tooltip]="'Sparkline of the last 6 CPU samples over the past 30 days. Line color: green = trending down, red = trending up.'" placement="bottom" container="body"></i> <i class="fas ml-1" [ngClass]="getCapacityPerformanceSortIcon('cpuTrend')"></i></th>
+                                    <th (click)="onCapacityPerformanceSort('cpuForecast90d')">90-Day Forecast <i class="fas fa-info-circle inventory-info-icon"
+                                        [tooltip]="'Projected CPU utilization 90 days out based on the recent trend. Red = projected to increase, Green = projected to decrease.'" placement="bottom" container="body"></i> <i class="fas ml-1" [ngClass]="getCapacityPerformanceSortIcon('cpuForecast90d')"></i></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -663,17 +663,19 @@
                         <table class="table table-sm database-metric-table mb-0">
                             <thead>
                                 <tr>
-                                    <th>Attached Instance</th>
-                                    <th>Provider</th>
-                                    <th>Volume Type</th>
-                                    <th>Size (GB)</th>
-                                    <th>Disk IOPS/Throughput <i class="fas fa-info-circle inventory-info-icon"
-                                        [tooltip]="'Provisioned disk IOPS and throughput per volume, natively reported by each provider.'" placement="bottom" container="body"></i></th>
-                                    <th>IOPS Tier</th>
+                                    <th (click)="onStorageVolumesSort('volume_name')">Volume Name <i class="fas ml-1" [ngClass]="getStorageVolumesSortIcon('volume_name')"></i></th>
+                                    <th (click)="onStorageVolumesSort('attached_instance')">Attached Instance <i class="fas ml-1" [ngClass]="getStorageVolumesSortIcon('attached_instance')"></i></th>
+                                    <th (click)="onStorageVolumesSort('provider')">Provider <i class="fas ml-1" [ngClass]="getStorageVolumesSortIcon('provider')"></i></th>
+                                    <th (click)="onStorageVolumesSort('volume_type')">Volume Type <i class="fas ml-1" [ngClass]="getStorageVolumesSortIcon('volume_type')"></i></th>
+                                    <th (click)="onStorageVolumesSort('size_gb')">Size (GB) <i class="fas ml-1" [ngClass]="getStorageVolumesSortIcon('size_gb')"></i></th>
+                                    <th (click)="onStorageVolumesSort('iops_tier')">IOPS Tier <i class="fas ml-1" [ngClass]="getStorageVolumesSortIcon('iops_tier')"></i></th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr *ngFor="let row of storageVolumesRows; trackBy: trackByIndex" truncateText>
+                                    <td>
+                                        <div [tooltip]="row.volumeName">{{row.volumeName}}</div>
+                                    </td>
                                     <td class="tdw-26">
                                         <button type="button" class="btn btn-link p-0 table-link text-left" [tooltip]="row.attachedInstance">{{row.attachedInstance}}</button>
                                     </td>
@@ -685,10 +687,6 @@
                                     </td>
                                     <td class="tdw-11">
                                         <div [tooltip]="row.sizeLabel">{{row.sizeLabel}}</div>
-                                    </td>
-                                    <td class="tdw-20">
-                                        <div class="capacity-disk-iops">{{row.diskIops}}</div>
-                                        <div class="capacity-disk-throughput" *ngIf="row.diskThroughput">{{row.diskThroughput}}</div>
                                     </td>
                                     <td class="tdw-16">
                                         <div [tooltip]="row.iopsTier">{{row.iopsTier}}</div>

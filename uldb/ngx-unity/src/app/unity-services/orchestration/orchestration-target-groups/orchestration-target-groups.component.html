@@ -1,0 +1,109 @@
+<div class="card rounded-1 border-top-0 mx-3 mt-2">
+  <div class="card-header bg-transparent d-flex justify-content-between align-items-center py-2">
+    <div class="d-flex align-items-center font-500">
+      <span class="badge badge-secondary font-sm">{{ count }}</span>
+      <span class="ml-1 font-lg">Inventory Groups</span>
+    </div>
+    <div class="d-flex align-items-center">
+      <button class="btn btn-pill btn-sm btn-warning mx-2 px-3 font-500" type="button"
+        (click)="addTargetGroup()" accessControl moduleName="DevOps Automation"
+        accessType="Manage Workflow" elementType="actionbtn">
+        Add Inventory Group
+      </button>
+      <data-refresh-btn [page]="currentCriteria.pageNo" (refresh)="loadTargetGroups()"></data-refresh-btn>
+    </div>
+  </div>
+
+  <div class="card-body py-2">
+    <div class="row mx-0 justify-content-between align-items-center pb-2">
+      <div class="col-md-4 col-lg-3 px-0">
+        <search-box [searchValue]="currentCriteria.searchValue" (searched)="onSearched($event)"></search-box>
+      </div>
+      <table-page-size [currentPageSize]="currentCriteria.pageSize" [totalCount]="count"
+        (pageSizeChange)="pageSizeChange($event)"></table-page-size>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-sm text-left">
+        <thead>
+          <tr>
+            <th class="tdw-15">Name</th>
+            <th class="tdw-25">Description</th>
+            <th class="tdw-10">Type</th>
+            <th class="status-toggle-column text-center text-nowrap">Status</th>
+            <th class="tdw-25">Updated At</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let group of targetGroups" truncateText>
+            <td class="tdw-15"><div [tooltip]="group.name">{{ group.name }}</div></td>
+            <td class="tdw-25"><div [tooltip]="group.description">{{ group.description || 'N/A' }}</div></td>
+            <td class="tdw-10"><div [tooltip]="group.group_type === 'DYNAMIC' ? 'Dynamic' : 'Static'">
+              {{ group.group_type === 'DYNAMIC' ? 'Dynamic' : 'Static' }}
+            </div></td>
+            <td class="status-toggle-column text-center">
+              <div class="ct-status-toggle d-inline-block">
+                <ul class="d-flex px-0 mb-0">
+                  <li>
+                    <label class="pointer-link" [class.active]="group.is_active">
+                      <input type="radio" [disabled]="group.status_in_progress"
+                        (click)="toggleTargetGroup(group, true)" accessControl
+                        moduleName="DevOps Automation" accessType="Manage Workflow" elementType="actionbtn">
+                      <span class="font-sm">Enable</span>
+                    </label>
+                  </li>
+                  <li>
+                    <label class="pointer-link" [class.active]="!group.is_active">
+                      <input type="radio" [disabled]="group.status_in_progress"
+                        (click)="toggleTargetGroup(group, false)" accessControl
+                        moduleName="DevOps Automation" accessType="Manage Workflow" elementType="actionbtn">
+                      <span class="font-sm">Disable</span>
+                    </label>
+                  </li>
+                </ul>
+              </div>
+            </td>
+            <td class="tdw-25"><div [tooltip]="group.updated_at | date:'medium'">{{ group.updated_at | date:'medium' }}</div></td>
+            <td class="action-icons-column">
+              <button class="action-icons mb-0 fas fa-pencil-alt font-sm ml-1" tooltip="Edit"
+                (click)="editTargetGroup(group)" accessControl moduleName="DevOps Automation"
+                accessType="Manage Workflow" elementType="actionbtn"></button>
+              <button class="action-icons mb-0 fas fa-trash-alt font-sm ml-1" tooltip="Delete"
+                (click)="requestDelete(group)" accessControl moduleName="DevOps Automation"
+                accessType="Manage Workflow" elementType="actionbtn"></button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <table-entries [pageNo]="currentCriteria.pageNo" [pageSize]="currentCriteria.pageSize"
+      [totalCount]="count"></table-entries>
+    <table-pager *ngIf="targetGroups.length" [pageNo]="currentCriteria.pageNo"
+      [pageSize]="currentCriteria.pageSize" [totalCount]="count"
+      (pageChange)="pageChange($event)"></table-pager>
+    <div *ngIf="!targetGroups.length" class="d-flex py-5 justify-content-center align-items-center">
+      No inventory groups are available.
+    </div>
+  </div>
+</div>
+
+<ng-template #confirmDelete>
+  <div class="card mb-0">
+    <div class="card-header">
+      Confirm Delete
+      <div class="card-header-actions">
+        <a class="card-header-action btn-close" (click)="confirmDeleteModalRef.hide()">
+          <i class="fas fa-times"></i>
+        </a>
+      </div>
+    </div>
+    <div class="card-body">Delete inventory group <strong>{{ selectedTargetGroup?.name }}</strong>?</div>
+    <div class="card-footer">
+      <button class="btn btn-sm btn-success pull-right ml-1" type="button" (click)="deleteTargetGroup()">Yes</button>
+      <button class="btn btn-sm btn-danger pull-right" type="button"
+        (click)="confirmDeleteModalRef.hide()">No</button>
+    </div>
+  </div>
+</ng-template>

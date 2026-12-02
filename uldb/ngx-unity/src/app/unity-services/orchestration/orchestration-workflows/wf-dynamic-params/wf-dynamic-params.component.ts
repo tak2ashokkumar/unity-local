@@ -2120,19 +2120,29 @@ export class WfDynamicParamsComponent implements OnInit {
       selection.target,
       field.target_selection_ui?.target_options_api
     );
-    const targetSource = selection.target_source === 'DIRECT' ? 'DIRECT' : 'INVENTORY';
+    const targetSource = selection.target_source === 'DIRECT'
+      ? 'DIRECT'
+      : selection.target_source === 'INVENTORY_GROUP' || selection.target_source === 'GROUP'
+        ? 'INVENTORY_GROUP'
+        : 'INVENTORY';
     const credentialSource = targetSource === 'DIRECT'
       ? 'SELECT'
       : selection.credential_source === 'CREDENTIAL'
         ? 'SELECT'
         : selection.credential_source ?? 'AUTO';
+    const savedTarget = selection.target;
     const targetValue = targetSource === 'DIRECT'
-      ? Array.isArray(selection.target) ? selection.target.join(',') : selection.target ?? ''
+      ? Array.isArray(savedTarget) ? savedTarget.join(',') : savedTarget ?? ''
+      : targetSource === 'INVENTORY_GROUP'
+        ? this.getTargetSelectionIdentifier(
+          savedTarget,
+          field.target_selection_ui?.group_options_api
+        )
       : normalizedTarget === null || normalizedTarget === ''
         ? []
         : Array.isArray(normalizedTarget) ? normalizedTarget : [normalizedTarget];
 
-    return this.fb.group({
+    const targetSelectionGroup = this.fb.group({
       target_source: [targetSource],
       target: [targetValue],
       collector: [this.normalizeTargetSelectionValue(selection.collector, field.target_selection_ui?.collector_options_api)],
@@ -2141,6 +2151,10 @@ export class WfDynamicParamsComponent implements OnInit {
       credential_source: [credentialSource],
       credential: [this.normalizeTargetSelectionValue(selection.credential, field.target_selection_ui?.credential_options_api)]
     }, { validators });
+    this.targetSelectionModeValues.set(targetSelectionGroup, {
+      _active_source: targetSource
+    });
+    return targetSelectionGroup;
   }
 
   private normalizeTargetSelectionValue(value: any, config?: TargetSelectionOptionsApi): any {
@@ -2181,7 +2195,8 @@ export class WfDynamicParamsComponent implements OnInit {
       const credentialSource = control.get('credential_source')?.value;
       const credential = control.get('credential')?.value;
 
-      if (!targetSource || target === null || target === undefined || target === '' ||
+      if (!targetSource ||
+        target === null || target === undefined || target === '' ||
         (Array.isArray(target) && target.length === 0)) {
         return { targetSelectionRequired: true };
       }
@@ -2249,11 +2264,21 @@ export class WfDynamicParamsComponent implements OnInit {
     const fieldType = this.getDynamicFieldType(field);
     if (fieldType === 'target_selection') {
       const selection = value && typeof value === 'object' ? value : {};
-      const targetSource = selection.target_source === 'DIRECT' ? 'DIRECT' : 'INVENTORY';
+      const source = selection.target_source === 'DIRECT'
+        ? 'DIRECT'
+        : selection.target_source === 'INVENTORY_GROUP' || selection.target_source === 'GROUP'
+          ? 'INVENTORY_GROUP'
+          : 'INVENTORY';
+      const targetSource = source;
       const credentialSource = selection.credential_source === 'SELECT' ? 'SELECT' : 'AUTO';
       const normalized: any = {
         target_source: targetSource,
-        target: targetSource === 'INVENTORY'
+        target: source === 'INVENTORY_GROUP'
+          ? this.getTargetSelectionIdentifier(
+            selection.target,
+            field.target_selection_ui?.group_options_api
+          )
+          : source !== 'DIRECT'
           ? this.normalizeTargetSelectionValue(selection.target, field.target_selection_ui?.target_options_api) || []
           : Array.isArray(selection.target)
             ? selection.target.join(',')
@@ -2831,6 +2856,9 @@ export class WfDynamicParamsComponent implements OnInit {
         // Target values contain the display fields, so an existing selection can
         // render immediately without downloading the complete inventory first.
         const group = form.get(field.control_name);
+        const targetSource = group instanceof FormGroup
+          ? group.get('target_source')?.value
+          : null;
         const selectedTargets = group instanceof FormGroup ? group.get('target')?.value : null;
         const targetConfig = this.getTargetSelectionApi(field, 'target');
         const targetValues = Array.isArray(selectedTargets) ? selectedTargets : [selectedTargets];
@@ -2845,7 +2873,38 @@ export class WfDynamicParamsComponent implements OnInit {
         const optionsByKind = this.targetSelectionOptions.get(field) || {};
         if (seededTargets.length && !Object.prototype.hasOwnProperty.call(optionsByKind, 'target')) {
           optionsByKind.target = seededTargets;
-          this.targetSelectionOptions.set(field, optionsByKind);
+        }
+        const selectedGroup = targetSource === 'INVENTORY_GROUP' && group instanceof FormGroup
+          ? group.get('target')?.value
+          : null;
+        if (selectedGroup && typeof selectedGroup === 'object' && selectedGroup.name &&
+          !Object.prototype.hasOwnProperty.call(optionsByKind, 'group')) {
+          optionsByKind.group = [{
+            label: selectedGroup.name,
+            value: selectedGroup,
+            searchValue: selectedGroup.name
+          }];
+        }
+        this.targetSelectionOptions.set(field, optionsByKind);
+        // A saved group may contain only its UUID. Resolve it through the
+        // configured group options API so the dropdown can display its label.
+        if (selectedGroup && targetSource === 'INVENTORY_GROUP' &&
+          !(typeof selectedGroup === 'object' && selectedGroup.name)) {
+          this.loadTargetSelectionOptions(field, form, 'group');
+        }
+
+        // Credentials are persisted as UUIDs, so ng-select cannot render their
+        // names in edit mode until the matching remote options are available.
+        // Load them eagerly only when the saved selection is currently in use.
+        const selectedCredential = group instanceof FormGroup
+          ? group.get('credential')?.value
+          : null;
+        const credentialSource = group instanceof FormGroup
+          ? group.get('credential_source')?.value
+          : null;
+        if (selectedCredential &&
+          (targetSource === 'DIRECT' || credentialSource === 'SELECT')) {
+          this.loadTargetSelectionOptions(field, form, 'credential');
         }
       });
     });
@@ -2896,7 +2955,7 @@ export class WfDynamicParamsComponent implements OnInit {
     const group = form?.get(field.control_name);
     if (!(group instanceof FormGroup)) return;
 
-    const control = group.get(kind);
+    const control = group.get(kind === 'group' ? 'target' : kind);
     if (!control || control.value === null || control.value === undefined) return;
 
     const config = this.getTargetSelectionApi(field, kind);
@@ -2905,7 +2964,7 @@ export class WfDynamicParamsComponent implements OnInit {
       const match = (options || []).find(option =>
         String(this.getTargetSelectionIdentifier(option.value, config)) === String(savedIdentity)
       );
-      return match ? (kind === 'target' ? match.value : match) : savedValue;
+      return match ? (kind === 'target' ? match.value : kind === 'group' ? savedValue : match) : savedValue;
     };
     const value = Array.isArray(control.value)
       ? control.value.map(findOptionValue)
@@ -2946,34 +3005,41 @@ export class WfDynamicParamsComponent implements OnInit {
   onTargetSourceChange(field: DynamicField, form: FormGroup): void {
     const group = this.getDynamicFormGroup(form, field.control_name);
     const source = group?.get('target_source')?.value;
-    if (!group || (source !== 'INVENTORY' && source !== 'DIRECT')) return;
+    if (!group || !['INVENTORY', 'INVENTORY_GROUP', 'DIRECT'].includes(source)) return;
 
     const modeValues = this.targetSelectionModeValues.get(group) || {};
-    const previousSource = source === 'DIRECT' ? 'INVENTORY' : 'DIRECT';
-    modeValues[previousSource] = previousSource === 'INVENTORY'
-      ? {
-        target: group.get('target')?.value,
-        connection_type: group.get('connection_type')?.value,
-        port: group.get('port')?.value,
-        credential_source: group.get('credential_source')?.value,
-        credential: group.get('credential')?.value
-      }
-      : {
-        target: group.get('target')?.value,
-        collector: group.get('collector')?.value,
-        connection_type: group.get('connection_type')?.value,
-        port: group.get('port')?.value,
-        credential: group.get('credential')?.value
-      };
+    const previousSource = modeValues._active_source;
+    if (previousSource && previousSource !== source) {
+      modeValues[previousSource] = previousSource === 'DIRECT'
+        ? {
+          target: group.get('target')?.value,
+          collector: group.get('collector')?.value,
+          connection_type: group.get('connection_type')?.value,
+          port: group.get('port')?.value,
+          credential: group.get('credential')?.value
+        }
+        : {
+          target: group.get('target')?.value,
+          connection_type: group.get('connection_type')?.value,
+          port: group.get('port')?.value,
+          credential_source: group.get('credential_source')?.value,
+          credential: group.get('credential')?.value
+        };
+    }
 
     const restored = modeValues[source] || {};
     const defaults = field.default && typeof field.default === 'object' ? field.default : {};
+    modeValues._active_source = source;
     this.targetSelectionModeValues.set(group, modeValues);
     group.get('connection_type')?.setValue(restored.connection_type ?? defaults.connection_type ?? 'SSH');
     group.get('port')?.setValue(restored.port ?? defaults.port ?? 22);
 
     if (source === 'INVENTORY') {
       group.get('target')?.setValue(restored.target ?? []);
+      group.get('credential_source')?.setValue(restored.credential_source ?? 'AUTO');
+      group.get('credential')?.setValue(restored.credential ?? null);
+    } else if (source === 'INVENTORY_GROUP') {
+      group.get('target')?.setValue(restored.target ?? null);
       group.get('credential_source')?.setValue(restored.credential_source ?? 'AUTO');
       group.get('credential')?.setValue(restored.credential ?? null);
     } else {
@@ -2993,6 +3059,18 @@ export class WfDynamicParamsComponent implements OnInit {
       group.get('credential')?.setValue(null);
     }
     this.reloadTargetSelectionDependencies(field, form, 'credential_source');
+    this.refreshFormErrors();
+  }
+
+  onTargetGroupChange(field: DynamicField, form: FormGroup): void {
+    const group = this.getDynamicFormGroup(form, field.control_name);
+    const target = group?.get('target');
+    if (!target) return;
+
+    target.setValue(this.getTargetSelectionIdentifier(
+      target.value,
+      field.target_selection_ui?.group_options_api
+    ), { emitEvent: false });
     this.refreshFormErrors();
   }
 
@@ -3072,7 +3150,9 @@ export class WfDynamicParamsComponent implements OnInit {
           config
         );
         const group = form.get(field.control_name);
-        const selectedValue = group instanceof FormGroup ? group.get(kind)?.value : null;
+        const selectedValue = group instanceof FormGroup
+          ? group.get(kind === 'group' ? 'target' : kind)?.value
+          : null;
         const selectedValues = Array.isArray(selectedValue) ? selectedValue : [selectedValue];
         const selectedOptions = (optionsByKind[kind] || []).filter(option =>
           selectedValues.some(value =>
@@ -3126,6 +3206,7 @@ export class WfDynamicParamsComponent implements OnInit {
     const ui = field.target_selection_ui;
     switch (kind) {
       case 'target': return ui?.target_options_api;
+      case 'group': return ui?.group_options_api;
       case 'collector': return ui?.collector_options_api;
       case 'credential': return ui?.credential_options_api;
       default: return undefined;
@@ -3137,7 +3218,7 @@ export class WfDynamicParamsComponent implements OnInit {
     form: FormGroup,
     changedControlName: string
   ): void {
-    ['target', 'collector', 'credential'].forEach(kind => {
+    ['target', 'group', 'collector', 'credential'].forEach(kind => {
       const config = this.getTargetSelectionApi(field, kind);
       const dependencies = Array.isArray(config?.depends_on)
         ? config.depends_on
