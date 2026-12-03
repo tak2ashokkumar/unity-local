@@ -25,7 +25,8 @@ export class ZabbixSwitchDetailsService {
     private router: Router) { }
 
   private get deviceType(): DeviceMapping {
-    if (this.router.url.includes('/routers/')) {
+    // '/view/router/' = router opened from the Cabinet view (DCIM-1912).
+    if (this.router.url.includes('/routers/') || this.router.url.includes('/view/router/')) {
       return DeviceMapping.ROUTERS;
     }
     if (this.router.url.includes('/switches/')) {

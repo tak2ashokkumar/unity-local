@@ -259,6 +259,9 @@ require("./utils/analyticsDashboards")(app);
 // Public Cloud resources + their monitoring items, with filters (see utils/publicCloudResources.js).
 require("./utils/publicCloudResources")(app);
 
+// Curated Collection detail: in-memory GET / PATCH so the dashboard order persists (see utils/collections.js).
+require("./utils/collections")(app);
+
 app.get("/task/:id/", (req, res) => {
   res.json(getTask(req.params.id));
 });

@@ -6,7 +6,9 @@ import { Observable } from 'rxjs';
 import { AppUtilityService } from 'src/app/shared/app-utility/app-utility.service';
 import { HttpParamPlusEncoder } from 'src/app/shared/http-param-plus-encoder';
 import { ECHARTCOLORS, UnityChartConfigService, UnityChartDetails, UnityChartTypes } from 'src/app/shared/unity-chart-config.service';
-import { CUSTOM_DASHBOARD_CHART_DATA, CUSTOM_DASHBOARD_TABLE_DATA } from '../app-custom-dashboards-endpoint.const';
+import {
+  CUSTOM_DASHBOARD_CHART_DATA, CUSTOM_DASHBOARD_PUBLISHED_CHART_DATA, CUSTOM_DASHBOARD_PUBLISHED_TABLE_DATA, CUSTOM_DASHBOARD_TABLE_DATA
+} from '../app-custom-dashboards-endpoint.const';
 import {
   CUSTOM_DASHBOARD_DEFAULT_COLUMN_FORMAT, CUSTOM_DASHBOARD_DEFAULT_COLUMN_STYLE, CUSTOM_DASHBOARD_PREVIEW_POINTS,
   CUSTOM_DASHBOARD_THRESHOLD_COLORS, CUSTOM_DASHBOARD_TIMEFRAMES, CUSTOM_DASHBOARD_WIDGET_LIMIT_DEFAULT, getCustomDashboardChartStyle,
@@ -99,6 +101,45 @@ export class AppCustomDashboardPanelPreviewService {
       params = params.set('filters', JSON.stringify(filters));
     }
     return this.http.get<CustomDashboardTableData>(CUSTOM_DASHBOARD_TABLE_DATA(), { params });
+  }
+
+  // Published dashboards (data/chart): the server runs the widget as it was published (panel_id +
+  // widget_id) with the timeframe, points and Top / Bottom N. Same response as chart-data. Drafts
+  // and previews use getChartData. `filters` (same format as chart-data) keeps the dashboard
+  // filters working as the epic requires; the server is adding it (agreed 2026-12-02) and
+  // ignores it until then.
+  getPublishedChartData(dashboardUuid: string, panelId: string, widget: CustomDashboardWidget, timeframe: string,
+    filters: { [key: string]: string[] }): Observable<CustomDashboardChartData> {
+    let params: HttpParams = new HttpParams({ encoder: new HttpParamPlusEncoder() })
+      .set('panel_id', panelId)
+      .set('widget_id', widget.id)
+      .set('timeframe', timeframe)
+      .set('points', CUSTOM_DASHBOARD_PREVIEW_POINTS);
+    if (widget.sort_dir) {
+      params = params.set('sort_dir', widget.sort_dir).set('limit', `${widget.limit || CUSTOM_DASHBOARD_WIDGET_LIMIT_DEFAULT}`);
+    }
+    if (filters && Object.keys(filters).length) {
+      params = params.set('filters', JSON.stringify(filters));
+    }
+    return this.http.get<CustomDashboardChartData>(CUSTOM_DASHBOARD_PUBLISHED_CHART_DATA(dashboardUuid), { params });
+  }
+
+  // Published dashboards (data/table): the server builds the panel's table as it was published.
+  // Same response as table-data. Drafts and previews use getTableData. `filters`, `sort` and
+  // `order` (same format as table-data) keep the filters and header sorting working as the epic
+  // requires; the server is adding them (agreed 2026-12-02) and ignores them until then.
+  getPublishedTableData(dashboardUuid: string, panelId: string, timeframe: string, filters: { [key: string]: string[] },
+    sort: string = 'clock', order: string = 'desc'): Observable<CustomDashboardTableData> {
+    let params: HttpParams = new HttpParams({ encoder: new HttpParamPlusEncoder() })
+      .set('panel_id', panelId)
+      .set('timeframe', timeframe)
+      .set('points', CUSTOM_DASHBOARD_PREVIEW_POINTS)
+      .set('sort', sort || 'clock')
+      .set('order', order || 'desc');
+    if (filters && Object.keys(filters).length) {
+      params = params.set('filters', JSON.stringify(filters));
+    }
+    return this.http.get<CustomDashboardTableData>(CUSTOM_DASHBOARD_PUBLISHED_TABLE_DATA(dashboardUuid), { params });
   }
 
   // Legend / KPI labels come from the panel's table column headers (the builder fills them

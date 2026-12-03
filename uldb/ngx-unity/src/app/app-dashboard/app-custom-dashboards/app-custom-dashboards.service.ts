@@ -8,7 +8,7 @@ import { SearchCriteria } from 'src/app/shared/table-functionality/search-criter
 import { TableApiServiceService } from 'src/app/shared/table-functionality/table-api-service.service';
 import { UnityModules } from 'src/app/shared/unity-rbac-permissions/unity-modules';
 import { PermissionService } from 'src/app/shared/unity-rbac-permissions/unity-rbac-permission.service';
-import { CUSTOM_DASHBOARDS, CUSTOM_DASHBOARD_BY_ID, CUSTOM_DASHBOARD_PUBLISH } from './app-custom-dashboards-endpoint.const';
+import { CUSTOM_DASHBOARDS, CUSTOM_DASHBOARD_BY_ID, CUSTOM_DASHBOARD_DRAFT, CUSTOM_DASHBOARD_PUBLISH } from './app-custom-dashboards-endpoint.const';
 import {
   CUSTOM_DASHBOARD_CATEGORIES, getCustomDashboardErrorMessage, getCustomDashboardPermissionNames, getCustomDashboardRefreshLabel
 } from './app-custom-dashboards.const';
@@ -36,23 +36,26 @@ export class AppCustomDashboardsService {
     return this.http.post<CustomDashboard>(CUSTOM_DASHBOARD_PUBLISH(uuid), { expected_version: version });
   }
 
-  // The story asks for a Published -> Draft switch, but the server has no way to do it yet: it
-  // rejects `status` from the client and has no unpublish endpoint. This PATCH of `status` is
-  // the UI side; until the server accepts it (or adds an endpoint, then only this call
-  // changes) the server's reason is shown. The caller checks the returned status, so a server
-  // that ignores the field is reported instead of shown as a success.
+  // Published -> Draft switch: the server answers with the full dashboard (status draft, version
+  // + 1). 503 = the published data could not be cleaned up, the dashboard stays published and the
+  // user can try again. The caller still checks the returned status.
   moveToDraft(uuid: string, version: number): Observable<CustomDashboard> {
-    return this.http.patch<CustomDashboard>(CUSTOM_DASHBOARD_BY_ID(uuid), { expected_version: version, status: 'draft' });
+    return this.http.post<CustomDashboard>(CUSTOM_DASHBOARD_DRAFT(uuid), { expected_version: version });
   }
 
   // Publish answers 400 with { errors: [{ field, panel_id, widget_id, message }] } when the
-  // dashboard is not ready, and 503 when publishing is unavailable (the draft is kept). Any
-  // other failure shows the server's reason (see getCustomDashboardErrorMessage).
+  // dashboard is not ready, and 503 when publishing is unavailable (the draft is kept). Move to
+  // Draft answers 503 when the published data could not be cleaned up (it stays published and can
+  // be retried). Any other failure shows the server's reason (see getCustomDashboardErrorMessage).
   getStatusChangeErrorMessage(err: HttpErrorResponse, publish: boolean): string {
     const action = publish ? 'publish' : 'move to draft';
     const reason = getCustomDashboardErrorMessage(err.error);
     if (publish && err.status === 503) {
       return reason ? `Unable to publish: ${reason} The dashboard is kept as draft.` : 'Publishing is unavailable right now. The dashboard is kept as draft.';
+    }
+    if (!publish && err.status === 503) {
+      return reason ? `Unable to move to draft: ${reason} Please try again.`
+        : 'Unable to move to draft right now. The dashboard is still published; please try again.';
     }
     const publishErrors: CustomDashboardPublishError[] = err.error && Array.isArray(err.error.errors) ? err.error.errors : [];
     if (publishErrors.length) {

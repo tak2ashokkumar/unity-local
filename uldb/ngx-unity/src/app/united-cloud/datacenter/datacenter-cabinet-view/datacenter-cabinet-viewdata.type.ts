@@ -334,7 +334,8 @@ export enum DatacenterCabinetDeviceIconClass {
   PANELDEVICES = '',
   STORAGE = 'fas fa-hdd',
   DATABASE = 'fa fa-database',
-  MAC_MINI = 'fab fa-apple fa-lg'
+  MAC_MINI = 'fab fa-apple fa-lg',
+  ROUTER = 'fas fa-network-wired'
 }
 
 export enum DatacenterCabinetDeviceName {
@@ -346,7 +347,8 @@ export enum DatacenterCabinetDeviceName {
   OTHERDEVICES = 'custom_devices',
   PANELDEVICES = 'panel_devices',
   STORAGE = 'storage_devices',
-  MAC_MINI = 'mac_devices'
+  MAC_MINI = 'mac_devices',
+  ROUTERS = 'routers'
 }
 
 export enum DatacenterCabinetViewPDUPositionType {
@@ -410,6 +412,8 @@ export enum DatacenterCabinetFrontViewImagePaths {
   BLANK_PANEL = 'cabinets/device-front-view/blank_panel.png',
   CABLE_ORGANISER = 'cabinets/device-front-view/cable_organiser.jpg',
   PATCH_PANEL = 'cabinets/device-front-view/patch_panel.png',
+  // DCIM-1912: placeholder (switch image) until the router image is supplied.
+  ROUTER = 'cabinets/device-front-view/switch.jpg',
 }
 
 export enum DatacenterCabinetRearViewImagePaths {
@@ -423,4 +427,6 @@ export enum DatacenterCabinetRearViewImagePaths {
   BLANK_PANEL = 'cabinets/device-rear-view/blank_panel.png',
   CABLE_ORGANISER = 'cabinets/device-rear-view/cable_organiser.jpg',
   PATCH_PANEL = 'cabinets/device-rear-view/patch_panel.png',
+  // DCIM-1912: placeholder (switch image) until the router image is supplied.
+  ROUTER = 'cabinets/device-rear-view/switch.jpg',
 }

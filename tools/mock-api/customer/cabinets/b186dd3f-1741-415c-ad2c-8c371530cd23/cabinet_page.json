@@ -313,6 +313,44 @@
       "size": 2
     }
   ],
+  "routers": [
+    {
+      "status": "1",
+      "is_shared": false,
+      "monitoring": {
+        "configured": true,
+        "observium": false,
+        "enabled": true,
+        "zabbix": true
+      },
+      "name": "UL-SV1-P26-2-R08-UNITY-LAB-RTR-01.unitylab.local",
+      "uuid": "9c41f3d2-6b7e-4a1c-8f25-3e7d0a5b6c11",
+      "management_ip": "10.192.17.10",
+      "position": 30,
+      "model": "ISR 4331",
+      "manufacturer": "CISCO",
+      "id": 9101,
+      "size": 1
+    },
+    {
+      "status": "1",
+      "is_shared": false,
+      "monitoring": {
+        "configured": false,
+        "observium": false,
+        "enabled": false,
+        "zabbix": true
+      },
+      "name": "UL-SV1-P26-2-R08-UNITY-LAB-RTR-02.unitylab.local",
+      "uuid": "4e8a2b71-0d3c-4f96-b5a8-7c1e9d2f3a40",
+      "management_ip": "10.192.17.11",
+      "position": 0,
+      "model": "ASR 1001-X",
+      "manufacturer": "CISCO",
+      "id": 9102,
+      "size": 1
+    }
+  ],
   "available_size": 19,
   "model": "Standard",
   "type": "COLO DEDICATED",

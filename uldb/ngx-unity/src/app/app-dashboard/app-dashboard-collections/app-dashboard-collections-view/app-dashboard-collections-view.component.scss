@@ -20,6 +20,10 @@
     &.has-image {
         border-style: solid;
     }
+
+    &.read-only {
+        cursor: default;
+    }
 }
 
 .collection-banner-upload-btn {
@@ -49,26 +53,70 @@
     margin-left: -8px;
 }
 
+// Each column is a one-card drop list. min-height keeps the slot (and the grid) in place while
+// its card is being dragged away, so the other cards never shift mid-drag.
 .collection-dashboard-col {
+    min-height: 160px;
     padding-right: 8px;
     padding-left: 8px;
     margin-bottom: 16px;
 
-    &.cdk-drag-placeholder {
-        opacity: 0.35;
+    // Slot the dragged card came from.
+    &.drag-source::before {
+        content: '';
+        display: block;
+        height: 160px;
+        border: 2px dashed #c8d2dc;
+        border-radius: 8px;
+        background: #f5f7f9;
     }
 
-    &.cdk-drag-animating {
-        transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+    // Drop location: the card under the pointer.
+    &.cdk-drop-list-dragging:not(.drag-source) .collection-dashboard-card:not(.cdk-drag-placeholder) {
+        outline: 2px dashed #2e86de;
+        outline-offset: 3px;
+        opacity: 0.75;
+    }
+}
+
+// The dragged card's placeholder is hidden: it would otherwise stack under the target card.
+.collection-dashboard-card.cdk-drag-placeholder {
+    display: none;
+}
+
+.collection-dashboard-card.cdk-drag-preview {
+    box-sizing: border-box;
+    cursor: grabbing;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+    transform: rotate(1deg);
+}
+
+.collection-dashboard-card.cdk-drag-animating {
+    transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.collection-dashboard-drag-handle {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    color: #73818f;
+    background: #fff;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.22);
+    cursor: grab;
+
+    &:hover {
+        color: #2e86de;
     }
 
-    &.cdk-drag-preview {
-        box-sizing: border-box;
-
-        .collection-dashboard-card {
-            cursor: grabbing;
-            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
-        }
+    &:active {
+        cursor: grabbing;
     }
 }
 
@@ -88,17 +136,7 @@
         repeating-linear-gradient(90deg, #eef3f7 0 48px, #dfe7ee 48px 50px);
     background-position: top center;
     background-size: cover;
-    cursor: grab;
-
-    &:active {
-        cursor: grabbing;
-    }
-}
-
-.collection-dashboard-grid.cdk-drop-list-dragging {
-    .collection-dashboard-col:not(.cdk-drag-placeholder) {
-        transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
-    }
+    cursor: pointer;
 }
 
 .collection-dashboard-card-overlay {

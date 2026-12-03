@@ -35,7 +35,8 @@
       ],
       "global_filters": [
         { "key": "timerange", "enabled": true, "multi": false, "scope_mode": "all", "default_values": ["last_7_days"] }
-      ]
+      ],
+      "_superset": { "datasets": { "hist": { "id": 1 }, "trend": { "id": 2 } } }
     }
   },
   {

@@ -135,6 +135,13 @@ export class AppCustomDashboardCrudComponent implements OnInit, OnDestroy {
   getDashboard(): void {
     this.svc.getDashboard(this.dashboardId).pipe(takeUntil(this.ngUnsubscribe), finalize(() => this.spinnerSvc.stop('main')))
       .subscribe((res: CustomDashboard) => {
+        // Published dashboards are not edited (no wizard): back to the list, where they can be
+        // moved to Draft (e.g. when the edit URL is opened directly).
+        if (res.status === 'published') {
+          this.notificationSvc.warning(new Notification('Published dashboards can\'t be edited. Move it to Draft first.'));
+          this.goBack();
+          return;
+        }
         this.dashboard = res;
         this.buildBasicsForm();
         if (this.currentStep === STEP_REVIEW) {

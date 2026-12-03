@@ -18,7 +18,7 @@ export class AppBreadcrumbService {
 
     this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe((event) => {
       const breadcrumbs = [];
-      let currentRoute = this.route.root;
+      let currentRoute = this.router.routerState.root;
       let urls: string[] = [];
       do {
         const childrenRoutes = currentRoute.children;

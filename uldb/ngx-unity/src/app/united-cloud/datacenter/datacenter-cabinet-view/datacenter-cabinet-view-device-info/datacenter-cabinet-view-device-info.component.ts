@@ -166,6 +166,10 @@ export class DatacenterCabinetViewDeviceInfoComponent implements OnInit, OnChang
         return SWITCH_TICKET_METADATA(this.deviceInfo.displayType, this.deviceInfo.name,
           this.deviceInfo.status.status, this.deviceInfo.model, this.deviceInfo.type, this.deviceInfo.managementIP,
         )
+      case DatacenterCabinetDeviceName.ROUTERS:
+        return SWITCH_TICKET_METADATA(this.deviceInfo.displayType, this.deviceInfo.name,
+          this.deviceInfo.status.status, this.deviceInfo.model, this.deviceInfo.type, this.deviceInfo.managementIP,
+        )
       case DatacenterCabinetDeviceName.SERVERS:
         if (this.deviceInfo.displayType == DeviceMapping.HYPERVISOR) {
           return HYPERVISOR_TICKET_METADATA(this.deviceInfo.displayType, this.deviceInfo.name, this.deviceInfo.virtualizationType, this.deviceInfo.os, this.deviceInfo.managementIP)
@@ -276,6 +280,10 @@ export class DatacenterCabinetViewDeviceInfoComponent implements OnInit, OnChang
       case DeviceMapping.LOAD_BALANCER:
         this.storageService.put('device', { name: this.deviceInfo.name, deviceType: DeviceMapping.LOAD_BALANCER, configured: this.deviceInfo.monitoring.configured }, StorageType.SESSIONSTORAGE);
         this.navigate('loadbalancer');
+        break;
+      case DeviceMapping.ROUTERS:
+        this.storageService.put('device', { name: this.deviceInfo.name, deviceType: DeviceMapping.ROUTERS, configured: this.deviceInfo.monitoring.configured }, StorageType.SESSIONSTORAGE);
+        this.navigate('router');
         break;
       case DeviceMapping.HYPERVISOR:
         this.storageService.put('device', { name: this.deviceInfo.name, deviceType: DeviceMapping.HYPERVISOR, configured: this.deviceInfo.monitoring.configured }, StorageType.SESSIONSTORAGE);

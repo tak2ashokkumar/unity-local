@@ -108,8 +108,9 @@ export class AppCustomDashboardsComponent implements OnInit, OnDestroy {
     this.router.navigate([view.uuid, 'view'], { relativeTo: this.route });
   }
 
+  // Published dashboards can be viewed but not edited until they are moved back to Draft.
   goToEdit(view: CustomDashboardViewData): void {
-    if (!view.canManage) {
+    if (!view.canManage || view.isPublished) {
       return;
     }
     this.router.navigate([view.uuid, 'edit'], { relativeTo: this.route });

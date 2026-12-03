@@ -15,6 +15,8 @@ export interface CabinetDetailsResponse {
     custom_devices: CabinetCustomDevices[];
     panel_devices: CabinetPanelDeviceEntity[];
     mac_devices: CabinetMACDevices[];
+    // DCIM-1912: not sent by the server yet; same fields as switches once it is.
+    routers?: CabinetRouters[];
 }
 
 export interface CabinetFirewalls {
@@ -32,6 +34,20 @@ export interface CabinetFirewalls {
 }
 
 export interface CabinetSwitches {
+    id: number;
+    uuid: string;
+    name: string;
+    model: string;
+    manufacturer: string;
+    management_ip: string;
+    position: number;
+    size: number;
+    monitoring: CabinetDeviceMonitoring;
+    is_shared: boolean;
+    status: string;
+}
+
+export interface CabinetRouters {
     id: number;
     uuid: string;
     name: string;

@@ -22,6 +22,7 @@ export class AppDashboardCollectionsViewComponent implements OnInit, OnDestroy {
 
   collectionId: string;
   collection: CollectionDetailResponse;
+  canManageCollection = false;
 
   defaultDashboards: DashboardItem[] = [];
   myDashboards: DashboardItem[] = [];
@@ -37,6 +38,7 @@ export class AppDashboardCollectionsViewComponent implements OnInit, OnDestroy {
   selectedDashboard: DashboardItem | null = null;
   selectedDashboardImage: File | null = null;
   dashboardOrderSaving = false;
+  dragSourceIndex: number | null = null;
   private dashboardDragActive = false;
   private dashboardDragClickBlocked = false;
   private dashboardDragClickTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -126,6 +128,7 @@ export class AppDashboardCollectionsViewComponent implements OnInit, OnDestroy {
         return;
       }
       this.collection = collection;
+      this.canManageCollection = this.svc.canManageCollection(collection);
       this.defaultDashboards = defaults;
       this.myDashboards = myDash;
       this.selectedDashboards = this.svc.getSelectedDashboards(collection, [...defaults, ...myDash]);
@@ -137,6 +140,9 @@ export class AppDashboardCollectionsViewComponent implements OnInit, OnDestroy {
   }
 
   openDashboardModal() {
+    if (!this.canManageCollection) {
+      return;
+    }
     this.defaultSearch = '';
     this.mySearch = '';
     this.selectedSearch = '';
@@ -179,6 +185,9 @@ export class AppDashboardCollectionsViewComponent implements OnInit, OnDestroy {
   }
 
   openCollectionImageSelector() {
+    if (!this.canManageCollection) {
+      return;
+    }
     this.collectionImageInput.nativeElement.click();
   }
 
@@ -208,6 +217,9 @@ export class AppDashboardCollectionsViewComponent implements OnInit, OnDestroy {
   }
 
   openDashboardImageModal(dashboard: DashboardItem) {
+    if (!this.canManageCollection) {
+      return;
+    }
     this.selectedDashboard = dashboard;
     this.dashboardName = dashboard.name;
     this.dashboardImageName = '';
@@ -268,12 +280,14 @@ export class AppDashboardCollectionsViewComponent implements OnInit, OnDestroy {
     return dashboard?.uuid || dashboard?.id || index;
   }
 
-  onDashboardDragStarted() {
+  onDashboardDragStarted(index: number) {
     this.dashboardDragActive = true;
+    this.dragSourceIndex = index;
   }
 
   onDashboardDragEnded() {
     this.dashboardDragActive = false;
+    this.dragSourceIndex = null;
     this.dashboardDragClickBlocked = true;
     if (this.dashboardDragClickTimeout) {
       clearTimeout(this.dashboardDragClickTimeout);
@@ -284,13 +298,18 @@ export class AppDashboardCollectionsViewComponent implements OnInit, OnDestroy {
     }, 150);
   }
 
-  dropDashboard(event: CdkDragDrop<DashboardItem[]>) {
-    if (event.previousIndex === event.currentIndex || this.dashboardOrderSaving) {
+  // Each card sits in its own one-item drop list (all joined by cdkDropListGroup), because the
+  // CDK 12 sorter works on a single axis and the cards wrap onto several rows. Each list's data
+  // is its card index, so a drop moves the dragged card to the index of the card it was dropped on.
+  dropDashboard(event: CdkDragDrop<number>) {
+    const previousIndex = event.previousContainer.data;
+    const currentIndex = event.container.data;
+    if (previousIndex === currentIndex || this.dashboardOrderSaving || !this.canManageCollection) {
       return;
     }
 
     const previousDashboards = this.cloneDashboards(this.selectedDashboards);
-    moveItemInArray(this.selectedDashboards, event.previousIndex, event.currentIndex);
+    moveItemInArray(this.selectedDashboards, previousIndex, currentIndex);
 
     this.dashboardOrderSaving = true;
     this.svc.updateCollectionDashboards(this.collectionId, this.selectedDashboards)
@@ -298,7 +317,9 @@ export class AppDashboardCollectionsViewComponent implements OnInit, OnDestroy {
         takeUntil(this.ngUnsubscribe),
         finalize(() => this.dashboardOrderSaving = false)
       )
-      .subscribe(() => { }, () => {
+      .subscribe(() => {
+        this.notification.success(new Notification('Dashboard order updated successfully.'));
+      }, () => {
         this.selectedDashboards = previousDashboards;
         this.notification.error(new Notification('Failed to update Dashboard order. Try again later.'));
       });

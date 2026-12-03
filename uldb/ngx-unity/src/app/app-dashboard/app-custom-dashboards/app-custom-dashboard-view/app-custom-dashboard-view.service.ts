@@ -2,12 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { Observable } from 'rxjs';
-import { UnityModules } from 'src/app/shared/unity-rbac-permissions/unity-modules';
-import { PermissionService } from 'src/app/shared/unity-rbac-permissions/unity-rbac-permission.service';
 import { CUSTOM_DASHBOARD_BY_ID } from '../app-custom-dashboards-endpoint.const';
-import {
-  CUSTOM_DASHBOARD_GLOBAL_FILTERS, getCustomDashboardPanelColumnClass, getCustomDashboardPermissionNames, getCustomDashboardRefreshLabel
-} from '../app-custom-dashboards.const';
+import { CUSTOM_DASHBOARD_GLOBAL_FILTERS, getCustomDashboardPanelColumnClass, getCustomDashboardRefreshLabel } from '../app-custom-dashboards.const';
 import {
   CustomDashboard, CustomDashboardFilterOptionGroup, CustomDashboardFilterScopeSummary, CustomDashboardGlobalFilter, CustomDashboardPanel,
   CustomDashboardViewFilter
@@ -17,18 +13,10 @@ import {
 export class AppCustomDashboardViewService {
 
   constructor(private http: HttpClient,
-    private builder: FormBuilder,
-    private permissionSvc: PermissionService) { }
+    private builder: FormBuilder) { }
 
   getDashboard(uuid: string): Observable<CustomDashboard> {
     return this.http.get<CustomDashboard>(CUSTOM_DASHBOARD_BY_ID(uuid));
-  }
-
-  // Same permissions the Edit button's accessControl uses (the dashboard's own, else the user's).
-  canManageDashboard(dashboard: CustomDashboard): boolean {
-    const permissions: string[] = getCustomDashboardPermissionNames(dashboard.applicable_module_permissions,
-      this.permissionSvc.getModulePermissions(UnityModules.DASHBOARD));
-    return permissions.includes(this.permissionSvc.getManagePermissionName(UnityModules.DASHBOARD));
   }
 
   // ---------- Filters ----------

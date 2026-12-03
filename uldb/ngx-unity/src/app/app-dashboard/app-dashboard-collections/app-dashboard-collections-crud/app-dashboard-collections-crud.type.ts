@@ -1,3 +1,5 @@
+import { UnityUserApplicableModulePermission } from 'src/app/shared/SharedEntityTypes/loggedin-user.type';
+
 export type CollectionResourceId = string | number;
 
 export interface GroupOption {
@@ -58,4 +60,5 @@ export interface CollectionDetailResponse {
   user_roles?: any[];
   user_groups?: any[];
   image_url?: string;
+  applicable_module_permissions?: UnityUserApplicableModulePermission[];
 }

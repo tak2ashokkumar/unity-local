@@ -88,8 +88,11 @@
                                             accessControl moduleName="Dashboard" accessType="View Dashboard"
                                             elementType="actionbtn"
                                             [modulePermissions]="view.applicableModulePermissions"></button>
+                                        <!-- Published dashboards can be viewed but not edited until moved to Draft. -->
                                         <button class="action-icons mb-0 fas fa-pencil-alt font-sm ml-1"
-                                            aria-label="Edit dashboard" tooltip="Edit" (click)="goToEdit(view)"
+                                            aria-label="Edit dashboard" (click)="goToEdit(view)"
+                                            [tooltip]="view.isPublished ? 'Published dashboards can\'t be edited. Move it to Draft first.' : 'Edit'"
+                                            [ngClass]="{'action-icons-disabled': view.isPublished}"
                                             accessControl moduleName="Dashboard" accessType="Manage Dashboard"
                                             elementType="actionbtn"
                                             [modulePermissions]="view.applicableModulePermissions"></button>

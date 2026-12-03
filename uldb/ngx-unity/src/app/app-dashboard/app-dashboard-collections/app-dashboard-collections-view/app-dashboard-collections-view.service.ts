@@ -2,6 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { UnityModules } from 'src/app/shared/unity-rbac-permissions/unity-modules';
+import { PermissionService } from 'src/app/shared/unity-rbac-permissions/unity-rbac-permission.service';
+import { getCustomDashboardPermissionNames } from '../../app-custom-dashboards/app-custom-dashboards.const';
 import { CollectionDashboardPayload, CollectionDetailResponse, DashboardItem } from '../app-dashboard-collections-crud/app-dashboard-collections-crud.type';
 
 @Injectable()
@@ -9,7 +12,17 @@ export class AppDashboardCollectionsViewService {
   private readonly collectionEndpoint = '/customer/collections/';
   private readonly defaultDashboardImageBasePath = 'static/assets/images/default_dashboard_full_Images/';
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient,
+    private permissionSvc: PermissionService) { }
+
+  // Same rule as the accessControl directive on the Collections list (Manage Dashboard): the
+  // collection's own applicable_module_permissions when it sends any, else the user's Dashboard
+  // permissions. Without it the page is read-only (no reorder, no add / upload controls).
+  canManageCollection(collection: CollectionDetailResponse): boolean {
+    const permissions: string[] = getCustomDashboardPermissionNames(collection?.applicable_module_permissions,
+      this.permissionSvc.getModulePermissions(UnityModules.DASHBOARD));
+    return permissions.includes(this.permissionSvc.getManagePermissionName(UnityModules.DASHBOARD));
+  }
 
   getCollection(uuid: string): Observable<CollectionDetailResponse | null> {
     return this.http.get<CollectionDetailResponse>(`${this.collectionEndpoint}${uuid}/`);

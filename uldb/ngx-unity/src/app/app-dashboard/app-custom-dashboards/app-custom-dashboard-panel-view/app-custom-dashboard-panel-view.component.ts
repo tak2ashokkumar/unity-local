@@ -17,6 +17,7 @@ import { CustomDashboardChartData, CustomDashboardPanel, CustomDashboardTableDat
 // - Lazy loading: nothing is fetched until the panel scrolls into view.
 // - A panel showing both views loads only the one on screen; the other loads when it is opened.
 // - New filters / timeframe, or a new `refresh` count (Auto Refresh), reload the side on screen.
+// - A published dashboard loads through the published data APIs; a draft through the metadata ones.
 @Component({
   selector: 'app-custom-dashboard-panel-view',
   templateUrl: './app-custom-dashboard-panel-view.component.html',
@@ -34,6 +35,10 @@ export class AppCustomDashboardPanelViewComponent implements OnInit, OnChanges, 
   @Input() timeframe: string;
   // Bumped by the page to reload with the same filters (Auto Refresh).
   @Input() refresh: number = 0;
+  // A published dashboard (View page) loads through the published data APIs (data/chart,
+  // data/table); drafts and the Review & Publish step keep the metadata chart-data / table-data.
+  @Input() dashboardUuid: string = '';
+  @Input() published: boolean = false;
   private readonly ngUnsubscribe = new Subject<void>();
   // `reload` cancels every request of the panel still in flight; `tableReload` only the table's.
   private readonly reload = new Subject<void>();
@@ -195,7 +200,10 @@ export class AppCustomDashboardPanelViewComponent implements OnInit, OnChanges, 
       }
       // A widget with its own Time Range loads that range instead of the panel's.
       const request = this.previewSvc.getWidgetRequest(widget, this.timeframe, this.filters);
-      this.loadWidget(view.loader, this.previewSvc.getChartData(widget, request.timeframe, request.filters), this.reload,
+      const data$: Observable<CustomDashboardChartData> = this.published
+        ? this.previewSvc.getPublishedChartData(this.dashboardUuid, this.panel.id, widget, request.timeframe, request.filters)
+        : this.previewSvc.getChartData(widget, request.timeframe, request.filters);
+      this.loadWidget(view.loader, data$, this.reload,
         (data: CustomDashboardChartData) => {
           const chartView = this.previewSvc.convertToWidgetViewData(data, labels, widget);
           view.chartKey = chartView.chartKey;
@@ -223,8 +231,10 @@ export class AppCustomDashboardPanelViewComponent implements OnInit, OnChanges, 
       this.tableMessage = 'No data available';
       return;
     }
-    this.loadWidget(this.tableLoader, this.previewSvc.getTableData(columns, this.timeframe, this.filters, this.tableSort, this.tableOrder),
-      merge(this.reload, this.tableReload),
+    const data$: Observable<CustomDashboardTableData> = this.published
+      ? this.previewSvc.getPublishedTableData(this.dashboardUuid, this.panel.id, this.timeframe, this.filters, this.tableSort, this.tableOrder)
+      : this.previewSvc.getTableData(columns, this.timeframe, this.filters, this.tableSort, this.tableOrder);
+    this.loadWidget(this.tableLoader, data$, merge(this.reload, this.tableReload),
       (data: CustomDashboardTableData) => {
         this.table = this.previewSvc.convertToTableViewData(data, columns);
         this.tableRows = this.previewSvc.filterTableRows(this.table, this.tableSearch);

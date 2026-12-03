@@ -34,7 +34,6 @@ export class AppCustomDashboardViewComponent implements OnInit, OnDestroy {
 
   dashboard: CustomDashboard;
   dashboardUnavailable = false;
-  canManage = false;
   refreshedText = '';
   refreshLabel = '';
   refreshCountdown = 0;
@@ -125,7 +124,6 @@ export class AppCustomDashboardViewComponent implements OnInit, OnDestroy {
       .subscribe(([dashboard, options, accounts]) => {
         const groups = this.filtersSvc.addPublicCloudOptions((options && options.results) || [], accounts ? accounts.results : null);
         this.dashboard = dashboard;
-        this.canManage = this.svc.canManageDashboard(dashboard);
         this.refreshLabel = this.svc.getRefreshLabel(dashboard);
         this.topFilters = this.svc.getTopFilters(dashboard, groups);
         this.inlineFilters = this.topFilters.length <= CUSTOM_DASHBOARD_VIEW_INLINE_FILTERS;
@@ -166,15 +164,6 @@ export class AppCustomDashboardViewComponent implements OnInit, OnDestroy {
 
   getCountdownLabel(): string {
     return this.svc.getCountdownLabel(this.refreshCountdown);
-  }
-
-  // Refused when the dashboard's permissions do not include Manage Dashboard (the button is
-  // hidden by accessControl in that case).
-  goToEdit(): void {
-    if (!this.canManage) {
-      return;
-    }
-    this.router.navigate(['../edit'], { relativeTo: this.route });
   }
 
   goBack(): void {

@@ -287,6 +287,162 @@ const CHART_TYPES = {
   }
 };
 
+// Chart data for a widget's metrics, shared by metadata/chart-data and the published data/chart.
+// Response shape as the real server sends it (checked on Alpha 2026-11-25): item details nested
+// in `item`; line / area / bar values in `points`; no `filters` echo.
+function buildChartData(metrics, chartType, variant, timeline, sortDir, limit) {
+  const isValueChart = ["pie", "treemap", "single"].includes(chartType);
+  const body = {
+    chart_type: chartType,
+    variant: variant || null,
+    timeframe: timeline.timeframe,
+    points: timeline.points
+  };
+  if (!isValueChart) {
+    body.bucket_seconds = timeline.bucketSeconds;
+  }
+  const described = metrics.map(m => {
+    const item = findItem(m) || { name: `Item ${m.item_id}`, key: "", unit: "", value_type: 0 };
+    return {
+      metric: m,
+      item: {
+        value_type: item.value_type === undefined ? 0 : Number(item.value_type),
+        name: item.name,
+        key: item.key,
+        item_id: m.item_id,
+        monitoring: m.monitoring || null,
+        device_type: m.device_type,
+        aggregation: m.aggregation,
+        unit: item.unit || "",
+        device_id: m.device_id
+      }
+    };
+  });
+  // Only numeric items (value_type 0 float / 3 unsigned) have values; Alpha sends log / text
+  // items with empty points (and a null value).
+  const isNumeric = item => [0, 3].includes(item.value_type);
+  // Top N / Bottom N: sorted by value (series: their latest value), empty values last, then cut
+  // to `limit`.
+  const rank = (list, valueOf) => {
+    if (!sortDir && !limit) {
+      return list;
+    }
+    const direction = (sortDir || "desc") === "desc" ? -1 : 1;
+    const sorted = [...list].sort((a, b) => {
+      const va = valueOf(a);
+      const vb = valueOf(b);
+      if (va === null || va === undefined) {
+        return 1;
+      }
+      if (vb === null || vb === undefined) {
+        return -1;
+      }
+      return (va - vb) * direction;
+    });
+    return limit ? sorted.slice(0, limit) : sorted;
+  };
+  if (isValueChart) {
+    body.data = rank(described.map(({ metric, item }) => ({
+      item,
+      unit: item.unit,
+      name: item.name,
+      value: isNumeric(item) ? aggregate(generateValues(metric, item.unit, timeline.points), metric.aggregation) : null,
+      aggregation: metric.aggregation
+    })), d => d.value);
+  } else {
+    body.series = rank(described.map(({ metric, item }) => {
+      const values = generateValues(metric, item.unit, timeline.points);
+      return {
+        item,
+        points: isNumeric(item) ? timeline.clocks.map((clock, i) => ({ value: values[i], clock })) : [],
+        name: item.name
+      };
+    }), s => (s.points.length ? s.points[s.points.length - 1].value : null));
+  }
+  return body;
+}
+
+// Table data for a panel's columns, shared by metadata/table-data and the published data/table.
+// Rows are [clock, value of column 1, ...], newest first unless sort / order say otherwise.
+function buildTableData(columns, timeline, sort, order) {
+  const described = columns.map(c => {
+    const item = findItem(c.metric) || { name: `Item ${c.metric.item_id}`, key: "", unit: "" };
+    return {
+      // Column fields as the real server sends them (checked on Alpha 2026-11-25).
+      column: {
+        display_style: "text",
+        searchable: true,
+        format: "num_auto",
+        aggregation: c.metric.aggregation,
+        numeric: true,
+        header: c.header,
+        device_type: c.metric.device_type,
+        exportable: true,
+        id: c.id,
+        unit: item.unit,
+        device_id: c.metric.device_id,
+        sortable: !!c.sortable,
+        item_name: item.name,
+        item_key: item.key,
+        hidden: !!c.hidden
+      },
+      values: generateValues(c.metric, item.unit, timeline.points)
+    };
+  });
+  let rows = timeline.clocks.map((clock, i) => [clock, ...described.map(d => d.values[i])]);
+  const sortIndex = sort && sort !== "clock" ? 1 + described.findIndex(d => d.column.id === sort) : 0;
+  const direction = order === "asc" ? 1 : -1;
+  rows = rows.sort((a, b) => ((a[sortIndex] || 0) - (b[sortIndex] || 0)) * direction);
+  return {
+    timeframe: timeline.timeframe,
+    points: timeline.points,
+    bucket_seconds: timeline.bucketSeconds,
+    columns: described.map(d => d.column),
+    rows
+  };
+}
+
+// Published dashboard data (data/chart, data/table) as agreed with the server developer on
+// 2026-12-02: the widget / table as it was published, same responses as metadata chart-data /
+// table-data. Errors as on the server: 404 unknown dashboard; 400 (a list) for missing / unknown
+// ids, an unsupported timeframe or a dashboard that is not published; 503 with a `code` when the
+// published data is missing.
+function getPublishedTarget(req, res, needsWidget) {
+  const dashboard = findDashboard(req.params.uuid);
+  if (!dashboard) {
+    res.status(404).json({ detail: "Not found." });
+    return null;
+  }
+  if (!req.query.panel_id || (needsWidget && !req.query.widget_id)) {
+    res.status(400).json([needsWidget ? "panel_id and widget_id are required." : "panel_id is required."]);
+    return null;
+  }
+  if (dashboard.status !== "published") {
+    res.status(400).json(["Only published dashboards execute through Superset."]);
+    return null;
+  }
+  const panel = getPanels(dashboard).find(p => p.id === req.query.panel_id);
+  if (!panel) {
+    res.status(400).json(["Unknown panel_id."]);
+    return null;
+  }
+  const widget = needsWidget ? (panel.widgets || []).find(w => w.id === req.query.widget_id) : null;
+  if (needsWidget && !widget) {
+    res.status(400).json(["Unknown widget_id."]);
+    return null;
+  }
+  if (req.query.timeframe && !TIMEFRAME_SECONDS[req.query.timeframe]) {
+    res.status(400).json(["Unsupported timeframe."]);
+    return null;
+  }
+  const sync = dashboard.definition && dashboard.definition._superset;
+  if (!sync || !sync.datasets) {
+    res.status(503).json({ detail: "Dashboard content is not synchronized to Superset.", code: "not_synchronized" });
+    return null;
+  }
+  return { dashboard, panel, widget };
+}
+
 module.exports = (app) => {
 
   app.get(`${BASE_URL}/metadata/scopes`, (req, res) => {
@@ -378,77 +534,7 @@ module.exports = (app) => {
     if (limit !== null && (!Number.isInteger(limit) || limit < 1 || limit > 50)) {
       return res.status(400).json(["limit must be an integer between 1 and 50."]);
     }
-    // Response shape as the real server sends it (checked on Alpha 2026-11-25): item details
-    // nested in `item`; line / area / bar values in `points`; no `filters` echo.
-    const timeline = getTimeline(req);
-    const isValueChart = ["pie", "treemap", "single"].includes(chartType);
-    const body = {
-      chart_type: chartType,
-      variant: req.query.variant || null,
-      timeframe: timeline.timeframe,
-      points: timeline.points
-    };
-    if (!isValueChart) {
-      body.bucket_seconds = timeline.bucketSeconds;
-    }
-    const described = metrics.map(m => {
-      const item = findItem(m) || { name: `Item ${m.item_id}`, key: "", unit: "", value_type: 0 };
-      return {
-        metric: m,
-        item: {
-          value_type: item.value_type === undefined ? 0 : Number(item.value_type),
-          name: item.name,
-          key: item.key,
-          item_id: m.item_id,
-          monitoring: m.monitoring || null,
-          device_type: m.device_type,
-          aggregation: m.aggregation,
-          unit: item.unit || "",
-          device_id: m.device_id
-        }
-      };
-    });
-    // Only numeric items (value_type 0 float / 3 unsigned) have values; Alpha sends log / text
-    // items with empty points (and a null value).
-    const isNumeric = item => [0, 3].includes(item.value_type);
-    // Sorted by value (series: their latest value), empty values last, then cut to `limit`.
-    const rank = (list, valueOf) => {
-      if (!sortDir && !limit) {
-        return list;
-      }
-      const direction = (sortDir || "desc") === "desc" ? -1 : 1;
-      const sorted = [...list].sort((a, b) => {
-        const va = valueOf(a);
-        const vb = valueOf(b);
-        if (va === null || va === undefined) {
-          return 1;
-        }
-        if (vb === null || vb === undefined) {
-          return -1;
-        }
-        return (va - vb) * direction;
-      });
-      return limit ? sorted.slice(0, limit) : sorted;
-    };
-    if (isValueChart) {
-      body.data = rank(described.map(({ metric, item }) => ({
-        item,
-        unit: item.unit,
-        name: item.name,
-        value: isNumeric(item) ? aggregate(generateValues(metric, item.unit, timeline.points), metric.aggregation) : null,
-        aggregation: metric.aggregation
-      })), d => d.value);
-    } else {
-      body.series = rank(described.map(({ metric, item }) => {
-        const values = generateValues(metric, item.unit, timeline.points);
-        return {
-          item,
-          points: isNumeric(item) ? timeline.clocks.map((clock, i) => ({ value: values[i], clock })) : [],
-          name: item.name
-        };
-      }), s => (s.points.length ? s.points[s.points.length - 1].value : null));
-    }
-    res.json(body);
+    res.json(buildChartData(metrics, chartType, req.query.variant || null, getTimeline(req), sortDir, limit));
   });
 
   app.get(`${BASE_URL}/metadata/chart-types`, (req, res) => {
@@ -497,42 +583,7 @@ module.exports = (app) => {
     if (req.query.sort && req.query.sort !== "clock" && !columns.some(c => c.id === req.query.sort)) {
       return res.status(400).json(["sort must reference a column identifier or clock."]);
     }
-    const timeline = getTimeline(req);
-    const described = columns.map(c => {
-      const item = findItem(c.metric) || { name: `Item ${c.metric.item_id}`, key: "", unit: "" };
-      return {
-        // Column fields as the real server sends them (checked on Alpha 2026-11-25).
-        column: {
-          display_style: "text",
-          searchable: true,
-          format: "num_auto",
-          aggregation: c.metric.aggregation,
-          numeric: true,
-          header: c.header,
-          device_type: c.metric.device_type,
-          exportable: true,
-          id: c.id,
-          unit: item.unit,
-          device_id: c.metric.device_id,
-          sortable: !!c.sortable,
-          item_name: item.name,
-          item_key: item.key,
-          hidden: !!c.hidden
-        },
-        values: generateValues(c.metric, item.unit, timeline.points)
-      };
-    });
-    let rows = timeline.clocks.map((clock, i) => [clock, ...described.map(d => d.values[i])]);
-    const sortIndex = req.query.sort && req.query.sort !== "clock" ? 1 + described.findIndex(d => d.column.id === req.query.sort) : 0;
-    const direction = req.query.order === "asc" ? 1 : -1;
-    rows = rows.sort((a, b) => ((a[sortIndex] || 0) - (b[sortIndex] || 0)) * direction);
-    res.json({
-      timeframe: timeline.timeframe,
-      points: timeline.points,
-      bucket_seconds: timeline.bucketSeconds,
-      columns: described.map(d => d.column),
-      rows
-    });
+    res.json(buildTableData(columns, getTimeline(req), req.query.sort, req.query.order));
   });
 
   app.get(`${BASE_URL}/metadata/filter-options`, (req, res) => {
@@ -619,12 +670,8 @@ module.exports = (app) => {
     if (!dashboard) {
       return res.status(404).json({ detail: "Not found." });
     }
+    // As on the server, status is server-owned: publish/ and draft/ change it, PATCH does not.
     Object.assign(dashboard, pickEditable(req.body));
-    // ASSUMPTION (not in the contract yet): the UI moves a published dashboard back to
-    // draft with PATCH { status: "draft" }. Publishing only happens through publish/.
-    if (req.body && req.body.status === "draft") {
-      dashboard.status = "draft";
-    }
     touch(dashboard);
     res.json(clone(dashboard));
   };
@@ -655,8 +702,64 @@ module.exports = (app) => {
       });
     }
     dashboard.status = "published";
+    // As on the server, publishing records the synchronized datasets in definition._superset; the
+    // published data routes answer 503 not_synchronized without it, and draft/ removes it.
+    getPanels(dashboard);
+    dashboard.definition._superset = { datasets: { hist: { id: 1 }, trend: { id: 2 } } };
     touch(dashboard);
     res.json(clone(dashboard));
+  });
+
+  // As on the server (views.py draft / publish.py move_to_draft): only a published dashboard
+  // moves back to draft; the published data (definition._superset) is removed and the version
+  // goes up. 503 when that cleanup fails - the dashboard stays published and can be retried.
+  // Mock rule: a dashboard whose name contains "sync-fail" fails the cleanup, so the 503 path
+  // can be exercised locally.
+  app.post(`${BASE_URL}/${UUID_PARAM}/draft`, (req, res) => {
+    const dashboard = findDashboard(req.params.uuid);
+    if (!dashboard) {
+      return res.status(404).json({ detail: "Not found." });
+    }
+    if (dashboard.status !== "published") {
+      return res.status(400).json(["Only published dashboards may move to draft."]);
+    }
+    if (String(dashboard.name || "").includes("sync-fail")) {
+      return res.status(503).json({ detail: "Superset dataset cleanup failed; the dashboard remains published." });
+    }
+    if (dashboard.definition && typeof dashboard.definition === "object") {
+      delete dashboard.definition._superset;
+    }
+    dashboard.status = "draft";
+    touch(dashboard);
+    res.json(clone(dashboard));
+  });
+
+  app.get(`${BASE_URL}/${UUID_PARAM}/data/chart`, (req, res) => {
+    const target = getPublishedTarget(req, res, true);
+    if (!target) {
+      return;
+    }
+    const metrics = (target.widget.metrics || []).filter(m => m && typeof m === "object");
+    if (!metrics.length) {
+      return res.status(400).json(["No monitoring metrics configured."]);
+    }
+    const timeframe = req.query.timeframe || target.dashboard.timeframe || "last_24_hours";
+    const limit = req.query.limit !== undefined && req.query.limit !== "" ? Number(req.query.limit) : null;
+    res.json(buildChartData(metrics, target.widget.chart_type, target.widget.variant,
+      getTimeline({ query: { timeframe, points: req.query.points } }), req.query.sort_dir || null, limit));
+  });
+
+  app.get(`${BASE_URL}/${UUID_PARAM}/data/table`, (req, res) => {
+    const target = getPublishedTarget(req, res, false);
+    if (!target) {
+      return;
+    }
+    const columns = (target.panel.table_columns || []).filter(c => c && c.metric);
+    if (!columns.length) {
+      return res.status(400).json(["No monitoring metrics configured."]);
+    }
+    const timeframe = req.query.timeframe || target.dashboard.timeframe || "last_24_hours";
+    res.json(buildTableData(columns, getTimeline({ query: { timeframe, points: req.query.points } }), req.query.sort, req.query.order));
   });
 
   app.get(`${BASE_URL}/${UUID_PARAM}/panels`, (req, res) => {

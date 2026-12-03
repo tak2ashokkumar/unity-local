@@ -1,20 +1,18 @@
+// DCIM-1971: tenant logos can be any size. Fit them inside the fixed brand box (225 x 55px)
+// keeping their proportions; -webkit-fill-available did not limit the height in Chrome.
 img {
-  width: auto;
-  height: auto;
-  max-width: -webkit-fill-available;
-  max-height: -webkit-fill-available;
-}
-@-moz-document url-prefix()  {
-  img {
-    max-width: -moz-available;
-    max-height: -moz-available;
-  }
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
 }
 .app-header.navbar {
   z-index: 2150;
 }
 .app-header .navbar-brand {
   width: 225px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  overflow: hidden;
 }
 
 // ── Theme Popin ──────────────────────────────────────────────────────────────

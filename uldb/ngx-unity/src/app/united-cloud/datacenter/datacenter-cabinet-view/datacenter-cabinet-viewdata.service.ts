@@ -8,7 +8,7 @@ import { DeviceMapping, HPDU_SOCKETS_PER_UNIT, PDUTypes } from 'src/app/shared/a
 import { UserInfoService } from 'src/app/shared/user-info.service';
 import { environment } from 'src/environments/environment';
 import { BMServerPowerStatus, DeviceSensorData, DeviceSensorOutputItem, DeviceStatusData } from '../entities/cab-view-other-entities.type';
-import { CabinetCustomDevices, CabinetDetailsResponse, CabinetFirewalls, CabinetLoadBalancers, CabinetMACDevices, CabinetPanelDeviceEntity, CabinetPdus, CabinetServersEntity, CabinetStorageDevices, CabinetSwitches } from '../entities/cabinet-view-device.type';
+import { CabinetCustomDevices, CabinetDetailsResponse, CabinetFirewalls, CabinetLoadBalancers, CabinetMACDevices, CabinetPanelDeviceEntity, CabinetPdus, CabinetRouters, CabinetServersEntity, CabinetStorageDevices, CabinetSwitches } from '../entities/cabinet-view-device.type';
 import { CabinetViewActionProperties, DatacenterCabinetDeviceIconClass, DatacenterCabinetDeviceName, DatacenterCabinetFrontViewImagePaths, DatacenterCabinetRearViewImagePaths, DatacenterCabinetUnitDevice, DatacenterCabinetUnitDeviceStatus, DatacenterCabinetViewCommonImages, DatacenterCabinetViewData, DatacenterCabinetViewDevices } from './datacenter-cabinet-viewdata.type';
 
 @Injectable()
@@ -148,6 +148,42 @@ export class DatacenterCabinetViewdataService {
       cabinetFirewalls.push(d);
     });
     return cabinetFirewalls;
+  }
+
+  addRouters(routers: CabinetRouters[]): DatacenterCabinetUnitDevice[] {
+    let cabinetRouters: DatacenterCabinetUnitDevice[] = [];
+    routers.map((router: CabinetRouters) => {
+      let d: DatacenterCabinetUnitDevice = new DatacenterCabinetUnitDevice();
+      d.id = router.id;
+      d.uuid = router.uuid;
+      d.name = router.name;
+      d.type = DatacenterCabinetDeviceName.ROUTERS;
+      d.displayType = DeviceMapping.ROUTERS;
+      d.model = router.model;
+      d.manufacturer = router.manufacturer;
+      d.managementIP = router.management_ip;
+      d.position = router.position;
+      d.size = router.size;
+      d.isShared = router.is_shared;
+
+      d.unitOccupied = (router.position != 0) ? true : false;
+      d.unitOccupiedClass = `unit_${router.size}`;
+      d.faIconClass = DatacenterCabinetDeviceIconClass.ROUTER;
+      d.frontView = `${this.assetsUrl.concat(DatacenterCabinetFrontViewImagePaths.ROUTER)}`;
+      d.rearView = `${this.assetsUrl.concat(DatacenterCabinetRearViewImagePaths.ROUTER)}`;
+
+      d.createTicket = this.setCreateTicket();
+      d.sshSameTab = this.setSSHSameTab(router.management_ip, router.is_shared);
+      d.sshNewTab = this.setSSHNewTab(router.management_ip, router.is_shared);
+      d.monitoring = router.monitoring;
+      if (router.status) {
+        let ds = new DatacenterCabinetUnitDeviceStatus();
+        ds.status = router.status;
+        d.status = ds;
+      }
+      cabinetRouters.push(d);
+    })
+    return cabinetRouters;
   }
 
   addLoadBalansers(lbs: CabinetLoadBalancers[]): DatacenterCabinetUnitDevice[] {
@@ -440,6 +476,8 @@ export class DatacenterCabinetViewdataService {
     devicesInCabinet = devicesInCabinet.concat(this.addOtherDevices(cabinet[DatacenterCabinetDeviceName.OTHERDEVICES]));
     devicesInCabinet = devicesInCabinet.concat(this.addPanelDevices(cabinet[DatacenterCabinetDeviceName.PANELDEVICES]));
     devicesInCabinet = devicesInCabinet.concat(this.addMACDevices(cabinet[DatacenterCabinetDeviceName.MAC_MINI]));
+    // DCIM-1912: '|| []' until the server sends routers in cabinet_page.
+    devicesInCabinet = devicesInCabinet.concat(this.addRouters(cabinet[DatacenterCabinetDeviceName.ROUTERS] || []));
     return devicesInCabinet;
   }
 

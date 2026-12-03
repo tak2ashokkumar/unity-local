@@ -49,14 +49,6 @@
                     container="body">
                     <i class="fas fa-sync-alt"></i>
                 </button>
-                <!-- Rendered once the dashboard is loaded, so accessControl sees its permissions. -->
-                <button *ngIf="dashboard && !dashboardUnavailable"
-                    class="round-action-btn d-inline-flex align-items-center justify-content-center" type="button"
-                    (click)="goToEdit()" [tooltip]="'Edit Dashboard'" container="body" accessControl
-                    moduleName="Dashboard" accessType="Manage Dashboard" elementType="btn"
-                    [modulePermissions]="dashboard.applicable_module_permissions">
-                    <i class="fas fa-pencil-alt"></i>
-                </button>
                 <button class="round-action-btn d-inline-flex align-items-center justify-content-center" type="button"
                     (click)="goBack()" [tooltip]="'Go Back'" container="body">
                     <i class="fa fa-arrow-left"></i>
@@ -114,7 +106,8 @@
                 [ngClass]="view.columnClass">
                 <app-custom-dashboard-panel-view [panel]="view.panel" [title]="view.title"
                     [loaderKey]="'customDashboardView_' + i" [filters]="view.values" [timeframe]="view.timeframe"
-                    [refresh]="refreshCount">
+                    [refresh]="refreshCount" [dashboardUuid]="dashboard?.uuid || ''"
+                    [published]="dashboard?.status === 'published'">
                     <!-- The panel's own filters: label beside the dropdown so the header stays one line. -->
                     <form class="panel-filters d-flex align-items-center" *ngIf="view.filters.length"
                         [formGroup]="view.filterForm">

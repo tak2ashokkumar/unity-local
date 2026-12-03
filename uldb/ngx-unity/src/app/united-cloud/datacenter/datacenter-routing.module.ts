@@ -279,6 +279,29 @@ const routes: Routes = [
     },
     children: ZABBIX_SWITCH_ROUTES
   },
+  // DCIM-1912: routers reuse the switch monitoring pages (same as ROUTER_ROUTES).
+  {
+    path: 'datacenter/:dcId/cabinets/:cabinetId/view/router/:deviceid/obs',
+    component: DeviceTabComponent,
+    data: {
+      breadcrumb: {
+        title: 'Routers',
+        stepbackCount: 1
+      }
+    },
+    children: OBSERVIUM_SWITCH_ROUTES
+  },
+  {
+    path: 'datacenter/:dcId/cabinets/:cabinetId/view/router/:deviceid/zbx',
+    component: SwitchesZabbixComponent,
+    data: {
+      breadcrumb: {
+        title: 'Routers',
+        stepbackCount: 1
+      }
+    },
+    children: ZABBIX_SWITCH_ROUTES
+  },
   {
     path: 'datacenter/:dcId/cabinets/:cabinetId/view/firewall/:deviceid/obs',
     component: DeviceTabComponent,

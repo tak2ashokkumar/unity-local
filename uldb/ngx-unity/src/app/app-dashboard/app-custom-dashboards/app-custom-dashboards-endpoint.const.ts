@@ -9,9 +9,15 @@ export const CUSTOM_DASHBOARD_BY_ID = (uuid: string) => `/customer/persona/analy
 // Smart Panels
 export const CUSTOM_DASHBOARD_PANELS = (uuid: string) => `/customer/persona/analytics-dashboards/${uuid}/panels/`;
 
-// Review and Publish
+// Review, Publish and Move to Draft
 export const CUSTOM_DASHBOARD_REVIEW = (uuid: string) => `/customer/persona/analytics-dashboards/${uuid}/review/`;
 export const CUSTOM_DASHBOARD_PUBLISH = (uuid: string) => `/customer/persona/analytics-dashboards/${uuid}/publish/`;
+export const CUSTOM_DASHBOARD_DRAFT = (uuid: string) => `/customer/persona/analytics-dashboards/${uuid}/draft/`;
+
+// Published dashboard data (server paths data/chart and data/table). Published dashboards only;
+// drafts, the wizard preview and Step 4 use the metadata chart-data / table-data below.
+export const CUSTOM_DASHBOARD_PUBLISHED_CHART_DATA = (uuid: string) => `/customer/persona/analytics-dashboards/${uuid}/data/chart/`;
+export const CUSTOM_DASHBOARD_PUBLISHED_TABLE_DATA = (uuid: string) => `/customer/persona/analytics-dashboards/${uuid}/data/table/`;
 
 // Metadata (Data Scope, Table / Chart data, Global Filters)
 export const CUSTOM_DASHBOARD_SCOPES = () => `/customer/persona/analytics-dashboards/metadata/scopes/`;
