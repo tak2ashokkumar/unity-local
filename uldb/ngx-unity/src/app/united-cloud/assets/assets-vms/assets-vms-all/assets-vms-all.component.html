@@ -1,4 +1,6 @@
 <div class="card rounded-0 border-top-0">
+  <!-- DCIM-1904: card-scoped loader so the device / VM tabs stay usable while loading -->
+  <app-spinner [name]="'allVmsLoader'"></app-spinner>
   <div class="card-header bg-transparent d-flex justify-content-between align-items-center py-2">
     <div class="d-flex justify-content-center align-items-center font-500">
       <span class="badge badge-secondary font-sm">{{count}}</span>

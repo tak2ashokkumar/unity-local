@@ -237,6 +237,8 @@ export class AdvancedDiscoveryScanOpComponent implements OnInit, OnDestroy {
   showIpAddresses(discovery: string, uuid: string) {
     this.interfaceUuid = uuid;
     this.discoveryId = discovery;
+    // Clear the previous host's list so its rows / count do not show while this one loads (DCIM-1113).
+    this.viewDataIpAddresses = null;
     setTimeout(()=>{
       this.getScanOpIPAddresses(this.discoveryId, this.interfaceUuid);
     },0)

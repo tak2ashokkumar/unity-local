@@ -295,6 +295,10 @@ export class DevicesMonitoringConfigComponent implements OnInit, OnDestroy {
 
   buildForm() {
     this.selectedTemplates = [];
+    // DCIM-2040: also runs on Reset - clear old ticks and the search so the picker starts clean.
+    this.templates.forEach(tmpl => tmpl.isSelected = false);
+    this.searchValue = '';
+    this.filteredTemplates = this.templates;
     this.nonFieldErr = '';
     this.showSNMPTrap = this.device.deviceType == DeviceMapping.STORAGE_DEVICES &&
       this.monitoringDetails?.is_snmptrap_enabled != null;
@@ -311,7 +315,7 @@ export class DevicesMonitoringConfigComponent implements OnInit, OnDestroy {
       let templates = <number[]>this.form.get('mtp_templates')?.value || [];
       if (templates.length) {
         templates.forEach(tId => {
-          let template = this.filteredTemplates.find(tmpl => tmpl.template_id == tId);
+          let template = this.templates.find(tmpl => tmpl.template_id == tId);
           if (template) {
             template.isSelected = true;
             this.selectedTemplates.push(template);
@@ -341,7 +345,7 @@ export class DevicesMonitoringConfigComponent implements OnInit, OnDestroy {
       let templates = <number[]>this.form.get('mtp_templates').value;
       if (templates.length) {
         templates.map(tId => {
-          let template = this.filteredTemplates.find(tmpl => tmpl.template_id == tId);
+          let template = this.templates.find(tmpl => tmpl.template_id == tId);
           if (template) {
             template.isSelected = true;
             this.selectedTemplates.push(template);
@@ -597,15 +601,19 @@ export class DevicesMonitoringConfigComponent implements OnInit, OnDestroy {
     }
   }
 
+  // DCIM-2040: the selection comes from the full list, never from the search-filtered one,
+  // and the search is cleared so the next open starts with an empty box and every template.
   updateSelectedTemplates() {
-    this.selectedTemplates = this.filteredTemplates.filter(tmpl => tmpl.isSelected);
+    this.selectedTemplates = this.templates.filter(tmpl => tmpl.isSelected);
     this.form.get('mtp_templates').setValue(this.selectedTemplates.map(t => t.template_id));
+    this.searchValue = '';
+    this.filteredTemplates = this.templates;
   }
 
   unSelectTemplate(i: number) {
-    let tmplIndex = this.filteredTemplates.findIndex(tmpl => tmpl.template_id == this.selectedTemplates[i].template_id);
+    let tmplIndex = this.templates.findIndex(tmpl => tmpl.template_id == this.selectedTemplates[i].template_id);
     if (tmplIndex != -1) {
-      this.filteredTemplates[tmplIndex].isSelected = false;
+      this.templates[tmplIndex].isSelected = false;
     }
     this.selectedTemplates.splice(i, 1);
     this.form.get('mtp_templates').setValue(this.selectedTemplates.map(t => t.template_id));

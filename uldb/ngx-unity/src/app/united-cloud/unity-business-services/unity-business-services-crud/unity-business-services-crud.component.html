@@ -110,7 +110,7 @@
                                                 *ngFor="let app of lcc.get('application')['controls']; let appIndex = index;let appLast=last; let appFirst=first;"
                                                 [formGroupName]="appIndex">
                                                 <!-- Application Array border -->
-                                                <div class="border round-edge p-4 position-relative mx-0 ">
+                                                <div class="border round-edge p-4 position-relative mx-0 flex-grow-1">
                                                     <div class="pb-2 mb-3 bg-white position-absolute section-name">
                                                         <span>Application {{ appIndex + 1 }}</span>
                                                     </div>

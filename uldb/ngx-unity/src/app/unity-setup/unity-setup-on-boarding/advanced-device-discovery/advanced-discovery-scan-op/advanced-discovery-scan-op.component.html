@@ -312,6 +312,7 @@
     <app-spinner [name]="'ip-addresses'"></app-spinner>
     <div class="card-header">
       <!-- <span class="font-weight-bold">{{viewData[selectedIndex].hostname}}</span> -->
+      <span class="badge badge-secondary font-sm" *ngIf="viewDataIpAddresses">{{viewDataIpAddresses.length}}</span>
       <span class="ml-2">IP Addresses</span>
       <div class="card-header-actions">
         <a class="card-header-action btn-close" (click)="ipAddressesInfoModalRef.hide()">
@@ -338,11 +339,14 @@
           </tbody>
         </table>
       </div>
-      <div *ngIf="!viewDataIpAddresses.length" class="text-center text-muted py-5">No IP Addresses
+      <div *ngIf="viewDataIpAddresses && !viewDataIpAddresses.length" class="text-center text-muted py-5">No IP Addresses
         available for this host.
       </div>
     </div>
     <div class="card-footer">
+      <span class="align-middle" *ngIf="viewDataIpAddresses?.length">Total IP Addresses discovered:
+        <span class="font-weight-bold">{{viewDataIpAddresses.length}}</span>
+      </span>
       <button class="btn btn-sm btn-danger pull-right" (click)="ipAddressesInfoModalRef.hide()"
         type="button">Close</button>
     </div>

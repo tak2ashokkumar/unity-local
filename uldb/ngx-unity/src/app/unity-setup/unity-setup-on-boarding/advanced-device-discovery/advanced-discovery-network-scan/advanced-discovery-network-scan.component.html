@@ -525,7 +525,8 @@
                                 <span>{{view.discoverIps}}</span>
                                 <span *ngIf="view.usersBadgeCountIp"
                                     class="badge bg-secondary users-count rounded-3 w-auto ml-1"
-                                    [popover]="popTemplateIp" container="body" (click)="showUsersDiscoveryIp(view)"
+                                    [popover]="popTemplateIp" container="body" placement="bottom"
+                                    (click)="showUsersDiscoveryIp(view)"
                                     [outsideClick]="true">+{{view.usersBadgeCountIp}}</span>
                             </td>
                             <td>{{view.lastRun}}</td>
@@ -595,7 +596,10 @@
 </ng-template>
 
 <ng-template #popTemplateIp>
-    <div *ngFor="let name of popOverListIp">{{name}}</div>
+    <!-- A discovery can carry hundreds of IPs; keep the popover a fixed height and scroll inside it. -->
+    <div class="discovery-ip-popover-list">
+        <div *ngFor="let name of popOverListIp">{{name}}</div>
+    </div>
 </ng-template>
 
 <ng-template #confirmToggleTemplate>

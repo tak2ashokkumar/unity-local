@@ -33,13 +33,15 @@ export class AssetsVmsAllComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.spinnerService.start('main');
-    this.getAllVms();
-    this.syncAllVms();
+    // DCIM-1904: the card spinner registers after this hook, so load on the next tick (same as other card spinners).
+    setTimeout(() => {
+      this.getAllVms();
+      this.syncAllVms();
+    }, 0);
   }
 
   ngOnDestroy() {
-    this.spinnerService.stop('main');
+    this.spinnerService.stop('allVmsLoader');
     this.ngUnsubscribe.next();
     this.ngUnsubscribe.complete();
   }
@@ -56,43 +58,40 @@ export class AssetsVmsAllComponent implements OnInit, OnDestroy {
   }
 
   pageChange(pageNo: number) {
-    this.spinnerService.start('main');
     this.currentCriteria.pageNo = pageNo;
     this.getAllVms();
   }
 
   refreshData(pageNo: number) {
-    this.spinnerService.start('main');
     this.currentCriteria.pageNo = pageNo;
     this.getAllVms();
     this.syncAllVms();
   }
 
   pageSizeChange(pageSize: number) {
-    this.spinnerService.start('main');
     this.currentCriteria.pageSize = pageSize;
     this.currentCriteria.pageNo = 1;
     this.getAllVms();
   }
 
+  // getAllVms owns the card loader: one start per call, one stop on success or error.
   getAllVms() {
+    this.spinnerService.start('allVmsLoader');
     this.vmsService.getAllVms(this.currentCriteria).pipe(takeUntil(this.ngUnsubscribe)).subscribe(res => {
       this.count = res.count;
       this.viewData = this.vmsService.convertToViewData(res.results);
       this.getDeviceData();
-      this.spinnerService.stop('main');
+      this.spinnerService.stop('allVmsLoader');
     }, err => {
-      this.spinnerService.stop('main');
+      this.spinnerService.stop('allVmsLoader');
       this.notification.error(new Notification('Error while fetching virtual machines'));
     });
   }
 
   syncAllVms() {
     this.vmsService.syncAllVms().pipe(takeUntil(this.ngUnsubscribe)).subscribe(status => {
-      this.spinnerService.stop('main');
       this.getAllVms();
     }, (err: HttpErrorResponse) => {
-      this.spinnerService.stop('main');
       this.notification.error(new Notification(err.error));
     });
   }

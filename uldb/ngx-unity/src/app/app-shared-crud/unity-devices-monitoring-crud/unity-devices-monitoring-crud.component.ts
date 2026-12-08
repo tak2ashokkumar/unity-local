@@ -8,6 +8,7 @@ import { MonitoringTemplate } from '../../shared/SharedEntityTypes/monitoring-te
 import { AppSpinnerService } from '../../shared/app-spinner/app-spinner.service';
 import { UserInfoService } from '../../shared/user-info.service';
 import { AUTH_ALGOS, CRYPTO_ALGOS } from 'src/app/app-constants';
+import { ClientSideSearchPipe } from '../../app-filters/client-side-search.pipe';
 
 @Component({
   selector: 'unity-devices-monitoring-crud',
@@ -36,7 +37,8 @@ export class UnityDevicesMonitoringCrudComponent implements OnInit, OnDestroy {
   constructor(private mcSvc: UnityDevicesMonitoringCrudService,
     private spinner: AppSpinnerService,
     private utilService: AppUtilityService,
-    private userInfo: UserInfoService,) {
+    private userInfo: UserInfoService,
+    private clientSideSearchPipe: ClientSideSearchPipe) {
     this.mcSvc.submitAnnounced$.pipe(takeUntil(this.ngUnsubscribe)).subscribe(res => {
       this.submit();
     });
@@ -62,6 +64,12 @@ export class UnityDevicesMonitoringCrudComponent implements OnInit, OnDestroy {
     this.monitoringEnabled = this.mcSvc.monitoringFormCheck();
   }
 
+  // DCIM-2040: the template popup's search box was bound to this handler but it did not exist.
+  onSearched(event: string) {
+    this.searchValue = event;
+    this.filteredTemplates = this.clientSideSearchPipe.transform(this.templates, event, this.fieldsToFilterOn);
+  }
+
   getTemplates() {
     // this.spinner.start('main');
     this.mcSvc.getTemplates().pipe(takeUntil(this.ngUnsubscribe)).subscribe(res => {
@@ -85,7 +93,7 @@ export class UnityDevicesMonitoringCrudComponent implements OnInit, OnDestroy {
     let templates = <number[]>this.form.get('mtp_templates')?.value;
     if (templates?.length) {
       templates.map(tId => {
-        let template = this.filteredTemplates.find(tmpl => tmpl.template_id == tId);
+        let template = this.templates.find(tmpl => tmpl.template_id == tId);
         if (template) {
           template.isSelected = true;
           this.selectedTemplates.push(template);
@@ -129,15 +137,19 @@ export class UnityDevicesMonitoringCrudComponent implements OnInit, OnDestroy {
     }
   }
 
+  // DCIM-2040: the selection comes from the full list, never from the search-filtered one,
+  // and the search is cleared so the next open starts with an empty box and every template.
   updateSelectedTemplates() {
-    this.selectedTemplates = this.filteredTemplates.filter(tmpl => tmpl.isSelected);
+    this.selectedTemplates = this.templates.filter(tmpl => tmpl.isSelected);
     this.form.get('mtp_templates').setValue(this.selectedTemplates.map(t => t.template_id));
+    this.searchValue = '';
+    this.filteredTemplates = this.templates;
   }
 
   unSelectTemplate(i: number) {
-    let tmplIndex = this.filteredTemplates.findIndex(tmpl => tmpl.template_id == this.selectedTemplates[i].template_id);
+    let tmplIndex = this.templates.findIndex(tmpl => tmpl.template_id == this.selectedTemplates[i].template_id);
     if (tmplIndex != -1) {
-      this.filteredTemplates[tmplIndex].isSelected = false;
+      this.templates[tmplIndex].isSelected = false;
     }
     this.selectedTemplates.splice(i, 1);
     this.form.get('mtp_templates').setValue(this.selectedTemplates.map(t => t.template_id));

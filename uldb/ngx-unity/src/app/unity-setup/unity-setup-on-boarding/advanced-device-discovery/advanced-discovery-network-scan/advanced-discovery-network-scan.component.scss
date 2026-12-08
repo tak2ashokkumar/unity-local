@@ -70,3 +70,10 @@ ul li:last-child {
 .discovery-type{
     padding: 3px 0px 1px 3px;
 }
+
+// IP list in the "+N" popover: cap the height so a long list scrolls inside the popover
+// instead of stretching the page.
+.discovery-ip-popover-list {
+    max-height: 300px;
+    overflow-y: auto;
+}
