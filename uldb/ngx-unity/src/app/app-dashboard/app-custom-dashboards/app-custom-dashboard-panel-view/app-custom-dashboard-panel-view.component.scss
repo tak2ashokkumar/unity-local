@@ -149,6 +149,26 @@
   line-height: 16px;
 }
 
+// Narrow widgets (CUSTOM_DASHBOARD_COMPACT_WIDGET_WIDTH): KPI tiles shrink to fit the widget
+// instead of spilling into the next one.
+.panel-widget--compact {
+  .kpi-tile {
+    min-width: 0;
+    max-width: calc(100% - 8px);
+    margin: 4px;
+    padding: 8px;
+  }
+
+  .kpi-value {
+    font-size: 16px;
+    line-height: 20px;
+  }
+
+  .kpi-label {
+    overflow-wrap: break-word;
+  }
+}
+
 .widget-no-data {
   min-height: 166px;
   color: #6c757d;

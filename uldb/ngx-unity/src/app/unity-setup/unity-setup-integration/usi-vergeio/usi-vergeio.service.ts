@@ -50,13 +50,11 @@ export class UsiVergeioService {
       let a = new VergeIODiscoveryViewData();
       a.status = h.status ? h.status : 'NA';
       a.statusClass = this.getDiscoveryStatusClass(h.status);
+      a.startedAt = h.started_at ? this.utilSvc.toUnityOneDateFormat(h.started_at) : 'NA';
       a.completedAt = h.completed_at ? this.utilSvc.toUnityOneDateFormat(h.completed_at) : 'NA';
+      a.duration = h.duration ? h.duration : 'NA';
+      a.executedBy = h.executed_by ? h.executed_by : 'NA';
       a.error = h.error ? h.error : '';
-      a.vm = h.summary && h.summary.vm != null ? h.summary.vm : 0;
-      a.cluster = h.summary && h.summary.cluster != null ? h.summary.cluster : 0;
-      a.host = h.summary && h.summary.host != null ? h.summary.host : 0;
-      a.network = h.summary && h.summary.network != null ? h.summary.network : 0;
-      a.datastore = h.summary && h.summary.datastore != null ? h.summary.datastore : 0;
       viewData.push(a);
     });
     return viewData;
@@ -121,11 +119,9 @@ export class VergeIOAccountViewData {
 export class VergeIODiscoveryViewData {
   status: string;
   statusClass: string;
+  startedAt: string;
   completedAt: string;
+  duration: string;
+  executedBy: string;
   error: string;
-  vm: number;
-  cluster: number;
-  host: number;
-  network: number;
-  datastore: number;
 }

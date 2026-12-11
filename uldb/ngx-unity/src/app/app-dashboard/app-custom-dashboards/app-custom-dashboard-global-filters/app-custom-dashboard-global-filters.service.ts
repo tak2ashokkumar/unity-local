@@ -1,12 +1,16 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ValidationErrors } from '@angular/forms';
-import { Observable } from 'rxjs';
-import { CUSTOM_DASHBOARD_BY_ID, CUSTOM_DASHBOARD_FILTER_OPTIONS } from '../app-custom-dashboards-endpoint.const';
+import { forkJoin, Observable, of } from 'rxjs';
+import { catchError, map, switchMap } from 'rxjs/operators';
+import {
+  CUSTOM_DASHBOARD_APM_APPLICATIONS, CUSTOM_DASHBOARD_APM_SERVICES, CUSTOM_DASHBOARD_BY_ID, CUSTOM_DASHBOARD_FILTER_OPTIONS
+} from '../app-custom-dashboards-endpoint.const';
 import { CUSTOM_DASHBOARD_GLOBAL_FILTERS, CUSTOM_DASHBOARD_SOURCE_KINDS, CUSTOM_DASHBOARD_TIMEFRAMES } from '../app-custom-dashboards.const';
 import {
-  CustomDashboard, CustomDashboardDefinition, CustomDashboardFilterOption, CustomDashboardFilterOptionGroup,
-  CustomDashboardFilterOptionsResponse, CustomDashboardGlobalFilter, CustomDashboardPanel, CustomDashboardScope
+  CustomDashboard, CustomDashboardApmApplication, CustomDashboardApmOptions, CustomDashboardApmService, CustomDashboardDefinition,
+  CustomDashboardFilterOption, CustomDashboardFilterOptionGroup, CustomDashboardFilterOptionsResponse, CustomDashboardGlobalFilter,
+  CustomDashboardListResponse, CustomDashboardPanel, CustomDashboardScope
 } from '../app-custom-dashboards.type';
 
 // An enabled filter applies to the whole dashboard, to specific panels, or both; with
@@ -60,10 +64,51 @@ export class AppCustomDashboardGlobalFiltersService {
       { key: 'cloudtype', available: true, reason: null, options: CUSTOM_DASHBOARD_SOURCE_KINDS.map(k => ({ id: k.value, name: k.label })) },
       { key: 'timerange', available: true, reason: null, options: CUSTOM_DASHBOARD_TIMEFRAMES.map(t => ({ id: t.value, name: t.label })) }
     ];
-    return [
-      ...groups.map(group => uiGroups.find(u => u.key === group.key) || group),
-      ...uiGroups.filter(u => !groups.some(g => g.key === u.key))
+    return this.mergeOptionGroups(groups, uiGroups);
+  }
+
+  // Application and Service values from the existing APM APIs: every application, then the
+  // services of each application (app_id). page_size=0 asks for the whole list; a paginated
+  // answer ({ results }) is read too. A failed services call leaves that application's services
+  // out; services is null when every services call failed.
+  getApmOptions(): Observable<CustomDashboardApmOptions> {
+    const params: HttpParams = new HttpParams().set('page_size', 0);
+    return this.http.get<CustomDashboardApmApplication[] | CustomDashboardListResponse<CustomDashboardApmApplication>>(
+      CUSTOM_DASHBOARD_APM_APPLICATIONS(), { params }).pipe(switchMap(res => {
+        const applications = this.toList(res);
+        if (!applications.length) {
+          const empty: CustomDashboardApmOptions = { applications, services: [] };
+          return of(empty);
+        }
+        const requests = applications.map(app => this.http.get<CustomDashboardApmService[] | CustomDashboardListResponse<CustomDashboardApmService>>(
+          CUSTOM_DASHBOARD_APM_SERVICES(), { params: params.set('app_id', app.id) }).pipe(
+            map(list => this.toList(list)),
+            catchError(() => of(null))));
+        return forkJoin(requests).pipe(map((lists: CustomDashboardApmService[][]): CustomDashboardApmOptions => {
+          const loaded = lists.filter(list => list);
+          return { applications, services: loaded.length ? loaded.reduce((all, list) => all.concat(list), [] as CustomDashboardApmService[]) : null };
+        }));
+      }));
+  }
+
+  // Application / Service options the UI builds from the APM APIs (whatever the filter-options
+  // API sends for them today). Values: the application id and the service uuid. A service is
+  // shown with its application, e.g. "cart (astronomy-shop)", because the same service name can
+  // appear in more than one application. apm null = the applications could not be loaded.
+  addApmOptions(groups: CustomDashboardFilterOptionGroup[], apm: CustomDashboardApmOptions): CustomDashboardFilterOptionGroup[] {
+    const applications = apm ? apm.applications : [];
+    const applicationOptions: CustomDashboardFilterOption[] = applications.map(a => ({ id: `${a.id}`, name: a.name }));
+    const serviceOptions: CustomDashboardFilterOption[] = (apm && apm.services ? apm.services : []).map(s => {
+      const application = applications.find(a => a.id === s.parent_app);
+      return { id: s.uuid || `${s.id}`, name: application ? `${s.name} (${application.name})` : s.name };
+    });
+    const applicationReason = apm ? 'No applications found.' : 'Failed to fetch applications.';
+    const serviceReason = apm && apm.services ? 'No services found.' : 'Failed to fetch services.';
+    const uiGroups: CustomDashboardFilterOptionGroup[] = [
+      { key: 'application', available: applicationOptions.length > 0, reason: applicationOptions.length ? null : applicationReason, options: applicationOptions },
+      { key: 'service', available: serviceOptions.length > 0, reason: serviceOptions.length ? null : serviceReason, options: serviceOptions }
     ];
+    return this.mergeOptionGroups(groups, uiGroups);
   }
 
   // Global filters are part of the definition and saved with PATCH. The complete definition is
@@ -154,5 +199,18 @@ export class AppCustomDashboardGlobalFiltersService {
   private getDefaultValues(filter: any): string[] {
     const values: string[] = filter.default_values || [];
     return filter.multi ? values : values.slice(0, 1);
+  }
+
+  // The UI-built groups replace the filter-options ones with the same key; the rest follow.
+  private mergeOptionGroups(groups: CustomDashboardFilterOptionGroup[], uiGroups: CustomDashboardFilterOptionGroup[]): CustomDashboardFilterOptionGroup[] {
+    return [
+      ...groups.map(group => uiGroups.find(u => u.key === group.key) || group),
+      ...uiGroups.filter(u => !groups.some(g => g.key === u.key))
+    ];
+  }
+
+  // A plain list, or the results of a paginated answer.
+  private toList<T>(res: T[] | CustomDashboardListResponse<T>): T[] {
+    return Array.isArray(res) ? res : (res && res.results) || [];
   }
 }

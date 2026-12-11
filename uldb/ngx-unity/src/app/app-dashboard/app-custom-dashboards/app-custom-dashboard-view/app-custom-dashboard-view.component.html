@@ -108,8 +108,9 @@
                     [loaderKey]="'customDashboardView_' + i" [filters]="view.values" [timeframe]="view.timeframe"
                     [refresh]="refreshCount" [dashboardUuid]="dashboard?.uuid || ''"
                     [published]="dashboard?.status === 'published'">
-                    <!-- The panel's own filters: label beside the dropdown so the header stays one line. -->
-                    <form class="panel-filters d-flex align-items-center" *ngIf="view.filters.length"
+                    <!-- The panel's own filters: a strip under the panel header, label beside each
+                         dropdown. In a narrow panel the filters wrap onto more lines. -->
+                    <form class="panel-filters d-flex flex-wrap align-items-center" *ngIf="view.filters.length"
                         [formGroup]="view.filterForm">
                         <div class="panel-filter-control d-flex align-items-center"
                             *ngFor="let filter of view.filters; trackBy: trackByFilter">

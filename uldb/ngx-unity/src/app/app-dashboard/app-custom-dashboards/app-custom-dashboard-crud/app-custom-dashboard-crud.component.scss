@@ -51,6 +51,12 @@
     color: #20a65b;
 }
 
+// A later step that can't be opened yet (the hover tooltip says why).
+.wizard-step.blocked {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
 .wizard-step-label {
     font-size: 13px;
     font-weight: 600;

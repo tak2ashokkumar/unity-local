@@ -10,9 +10,9 @@ import {
 } from '../app-custom-dashboard-panel-preview/app-custom-dashboard-panel-preview.service';
 import { CustomDashboardChartData, CustomDashboardPanel, CustomDashboardTableData, CustomDashboardWidget } from '../app-custom-dashboards.type';
 
-// One panel of a dashboard as it is shown on the View page: the section header (title, an optional
-// slot for the panel's own filters, the Table / Chart toggle) and the card with the widgets or the
-// table. Used by the View page and by the wizard's Review & Publish step, so the review shows
+// One panel of a dashboard as it is shown on the View page: the section header (title, the Table /
+// Chart toggle), an optional slot under it for the panel's own filters, and the card with the
+// widgets or the table. Used by the View page and by the wizard's Review & Publish step, so the review shows
 // exactly what the dashboard will look like. The panel loads its own data:
 // - Lazy loading: nothing is fetched until the panel scrolls into view.
 // - A panel showing both views loads only the one on screen; the other loads when it is opened.
@@ -145,14 +145,15 @@ export class AppCustomDashboardPanelViewComponent implements OnInit, OnChanges, 
 
   // ---------- private helpers ----------
 
-  // Widget headers (title, tooltip, badge, width, own Time Range) and the view the panel opens on.
+  // Widget headers (title, tooltip, badge, width, own Time Range, compact) and the view the panel
+  // opens on.
   private buildPanel(): void {
     this.viewMode = this.panel.view_mode || 'both';
     this.activeView = this.viewMode === 'table' ? 'table' : 'chart';
     this.widgetConfigs = (this.panel.widgets || []).filter(w => w.chart_type);
     this.widgets = this.widgetConfigs.map((widget, index) => {
       const view: CustomDashboardWidgetViewData = new CustomDashboardWidgetViewData();
-      this.previewSvc.applyWidgetSettings(view, widget, index, this.widgetConfigs.length);
+      this.previewSvc.applyWidgetSettings(view, widget, index, this.widgetConfigs.length, this.panel.width);
       view.loader = `${this.loaderKey}_widget_${index}`;
       return view;
     });
@@ -207,7 +208,8 @@ export class AppCustomDashboardPanelViewComponent implements OnInit, OnChanges, 
         (data: CustomDashboardChartData) => {
           const chartView = this.previewSvc.convertToWidgetViewData(data, labels, widget);
           view.chartKey = chartView.chartKey;
-          view.chartData = chartView.chartData;
+          // A narrow widget gets the compact chart: no legend, small labels, no line labels.
+          view.chartData = view.compact ? this.previewSvc.toCompactChart(chartView.chartData, true) : chartView.chartData;
           view.kpiValues = chartView.kpiValues;
           view.message = view.chartData || view.kpiValues.length ? ''
             : (data.empty_reason === 'no_matching_metrics'

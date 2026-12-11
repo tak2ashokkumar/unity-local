@@ -1,7 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
+import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { Subject } from 'rxjs';
 import { finalize, takeUntil } from 'rxjs/operators';
 import { AppNotificationService } from 'src/app/shared/app-notification/app-notification.service';
@@ -11,13 +12,14 @@ import { AppUtilityService } from 'src/app/shared/app-utility/app-utility.servic
 import { IMultiSelectSettings, IMultiSelectTexts } from 'src/app/shared/multiselect-dropdown/types';
 import { RoleType } from 'src/app/shared/SharedEntityTypes/user-mgmt.type';
 import { UnitySetupUser } from 'src/app/shared/SharedEntityTypes/user.type';
+import { CONFIRM_MODAL_CONFIG } from 'src/app/shared/shared.const';
 import { AppCustomDashboardGlobalFiltersComponent } from '../app-custom-dashboard-global-filters/app-custom-dashboard-global-filters.component';
 import { AppCustomDashboardPanelsComponent } from '../app-custom-dashboard-panels/app-custom-dashboard-panels.component';
 import {
   CustomDashboardCategoryOption, CUSTOM_DASHBOARD_CATEGORIES, CUSTOM_DASHBOARD_REFRESH_INTERVALS, CUSTOM_DASHBOARD_STEPS,
   getCustomDashboardErrorMessage
 } from '../app-custom-dashboards.const';
-import { CustomDashboard, CustomDashboardBasics, CustomDashboardPanel, CustomDashboardPublishError, CustomDashboardReview } from '../app-custom-dashboards.type';
+import { CustomDashboard, CustomDashboardBasics, CustomDashboardPanel, CustomDashboardPublishError } from '../app-custom-dashboards.type';
 import { AppCustomDashboardCrudService } from './app-custom-dashboard-crud.service';
 
 const STEP_BASICS = 1;
@@ -39,6 +41,9 @@ export class AppCustomDashboardCrudComponent implements OnInit, OnDestroy {
 
   steps: string[] = CUSTOM_DASHBOARD_STEPS;
   currentStep: number = STEP_BASICS;
+  // Step that Back (or a click on an earlier step) goes to once unsaved changes are discarded;
+  // below Step 1 means the list.
+  private backTarget: number;
   dashboard: CustomDashboard;
 
   basicsForm: FormGroup;
@@ -76,7 +81,6 @@ export class AppCustomDashboardCrudComponent implements OnInit, OnDestroy {
   roleTexts: IMultiSelectTexts = { defaultTitle: 'Select roles...' };
   userTexts: IMultiSelectTexts = { defaultTitle: 'Select users...' };
 
-  review: CustomDashboardReview;
   reviewPanels: CustomDashboardPanel[] = [];
   panelFilters: { [panelId: string]: { [key: string]: string[] } } = {};
   publishErrors: CustomDashboardPublishError[] = [];
@@ -84,12 +88,16 @@ export class AppCustomDashboardCrudComponent implements OnInit, OnDestroy {
   @ViewChild(AppCustomDashboardPanelsComponent) panelsStep: AppCustomDashboardPanelsComponent;
   @ViewChild(AppCustomDashboardGlobalFiltersComponent) filtersStep: AppCustomDashboardGlobalFiltersComponent;
 
+  @ViewChild('confirmDiscard') confirmDiscard: TemplateRef<void>;
+  confirmDiscardModalRef: BsModalRef;
+
   constructor(private svc: AppCustomDashboardCrudService,
     private router: Router,
     private route: ActivatedRoute,
     private utilSvc: AppUtilityService,
     private spinnerSvc: AppSpinnerService,
-    private notificationSvc: AppNotificationService) { }
+    private notificationSvc: AppNotificationService,
+    private modalSvc: BsModalService) { }
 
   ngOnInit(): void {
     this.route.paramMap.pipe(takeUntil(this.ngUnsubscribe)).subscribe((params: ParamMap) => {
@@ -104,6 +112,7 @@ export class AppCustomDashboardCrudComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.confirmDiscardModalRef?.hide();
     this.spinnerSvc.stop('main');
     this.ngUnsubscribe.next();
     this.ngUnsubscribe.complete();
@@ -145,7 +154,7 @@ export class AppCustomDashboardCrudComponent implements OnInit, OnDestroy {
         this.dashboard = res;
         this.buildBasicsForm();
         if (this.currentStep === STEP_REVIEW) {
-          this.getReview();
+          this.setReviewPanels();
         }
       }, (err: HttpErrorResponse) => {
         // e.g. "Analytics dashboard access denied." or "Not found." from the server.
@@ -167,19 +176,55 @@ export class AppCustomDashboardCrudComponent implements OnInit, OnDestroy {
     return step < this.currentStep;
   }
 
+  // Why Continue can't be used yet ('' when it can). The footer disables the button and shows
+  // this on hover. Publish Dashboard is always enabled: the server checks the publish request
+  // and any error it returns is shown.
+  getContinueBlockReason(): string {
+    if (this.currentStep === STEP_REVIEW) {
+      return '';
+    }
+    return this.getStepBlockReason(this.currentStep + 1);
+  }
+
+  // Why a later step can't be opened yet ('' when it can). The stepper and Continue use it. Field
+  // checks (Steps 1 and 3) don't block here: they run on the move and highlight the fields.
+  getStepBlockReason(step: number): string {
+    if (step <= this.currentStep) {
+      return '';
+    }
+    if (this.currentStep === STEP_PANELS && this.panelsStep && this.panelsStep.hasUnsavedChanges()) {
+      return 'Save or discard the panel changes (Save Panel) before you continue.';
+    }
+    // Global Filters and Review & Publish need something to filter and review.
+    if (step > STEP_PANELS && !this.getSavedPanelCount()) {
+      return 'Add and save at least one Smart Panel before you continue.';
+    }
+    return '';
+  }
+
+  // A click on an earlier step is a step back (nothing is saved, see onBack); a later step saves
+  // the step being left first.
   goToStep(step: number): void {
-    if (step === this.currentStep) {
+    if (step === this.currentStep || this.getStepBlockReason(step)) {
+      return;
+    }
+    if (step < this.currentStep) {
+      this.stepBack(step);
       return;
     }
     this.moveTo(step);
   }
 
+  // Back (Cancel on Step 1, which leaves the wizard) never saves. When the step has unsaved
+  // changes, a confirmation asks first: Cancel stays on the step, Yes discards them and goes back.
   onBack(): void {
-    if (this.currentStep === STEP_BASICS) {
-      this.goBack();
-      return;
-    }
-    this.moveTo(this.currentStep - 1);
+    this.stepBack(this.currentStep - 1);
+  }
+
+  // Yes in the discard confirmation.
+  discardChanges(): void {
+    this.confirmDiscardModalRef.hide();
+    this.leaveStep(this.backTarget);
   }
 
   onSaveAsDraft(): void {
@@ -187,6 +232,9 @@ export class AppCustomDashboardCrudComponent implements OnInit, OnDestroy {
   }
 
   onNext(): void {
+    if (this.getContinueBlockReason()) {
+      return;
+    }
     if (this.currentStep === STEP_REVIEW) {
       this.publishDashboard();
       return;
@@ -236,12 +284,6 @@ export class AppCustomDashboardCrudComponent implements OnInit, OnDestroy {
 
   // ---------- Step 4 ----------
 
-  // Publish waits for a review that says the dashboard is ready and publishing is on. If the
-  // review could not be loaded the server still validates the publish request.
-  canPublish(): boolean {
-    return !this.review || (this.review.ready && this.review.publishing && this.review.publishing.available);
-  }
-
   getPanelColumnClass(panel: CustomDashboardPanel): string {
     return this.svc.getPanelColumnClass(panel.width);
   }
@@ -256,7 +298,43 @@ export class AppCustomDashboardCrudComponent implements OnInit, OnDestroy {
 
   // ---------- private helpers ----------
 
-  // Every move (Continue, Back, stepper click, Save as Draft) first saves the step being left.
+  // Going back: straight away when the step has no unsaved changes, else after the discard
+  // confirmation (discardChanges).
+  private stepBack(target: number): void {
+    this.backTarget = target;
+    if (this.hasUnsavedChanges()) {
+      this.confirmDiscardModalRef = this.modalSvc.show(this.confirmDiscard, CONFIRM_MODAL_CONFIG);
+      return;
+    }
+    this.leaveStep(target);
+  }
+
+  // Changes on the current step that are not saved yet. Each step is drawn only while it is open,
+  // so leaving it drops them.
+  private hasUnsavedChanges(): boolean {
+    switch (this.currentStep) {
+      case STEP_BASICS:
+        return !!this.basicsForm && this.basicsForm.dirty;
+      case STEP_PANELS:
+        return !!this.panelsStep && this.panelsStep.hasUnsavedChanges();
+      case STEP_FILTERS:
+        return !!this.filtersStep && this.filtersStep.hasUnsavedChanges();
+      default:
+        return false;
+    }
+  }
+
+  // Leaves the step without saving: to an earlier step, or to the list from Step 1.
+  private leaveStep(target: number): void {
+    if (target < STEP_BASICS) {
+      this.goBack();
+      return;
+    }
+    this.finishMove(target);
+  }
+
+  // Continue, a click on a later step and Save as Draft first save the step being left (Back
+  // never saves, see stepBack).
   private moveTo(target: number | 'list'): void {
     switch (this.currentStep) {
       case STEP_BASICS:
@@ -291,7 +369,7 @@ export class AppCustomDashboardCrudComponent implements OnInit, OnDestroy {
     this.publishErrors = [];
     this.router.navigate([], { relativeTo: this.route, queryParams: { step: target }, replaceUrl: true });
     if (target === STEP_REVIEW) {
-      this.getReview();
+      this.setReviewPanels();
     }
   }
 
@@ -339,7 +417,6 @@ export class AppCustomDashboardCrudComponent implements OnInit, OnDestroy {
   private getSavedPanelCount(): number {
     return this.dashboard && this.dashboard.definition && this.dashboard.definition.panels ? this.dashboard.definition.panels.length : 0;
   }
-
   private saveGlobalFilters(target: number | 'list'): void {
     if (!this.filtersStep || !this.filtersStep.isDirty()) {
       this.finishMove(target);
@@ -367,19 +444,12 @@ export class AppCustomDashboardCrudComponent implements OnInit, OnDestroy {
       });
   }
 
-  private getReview(): void {
-    this.review = null;
+  // Step 4 previews every saved panel with the global filter defaults that apply to it. No
+  // review call: the publish request itself is checked by the server and its errors are shown.
+  private setReviewPanels(): void {
     this.reviewPanels = this.dashboard.definition && this.dashboard.definition.panels ? this.dashboard.definition.panels : [];
     this.panelFilters = {};
     this.reviewPanels.forEach(p => this.panelFilters[p.id] = this.svc.getPanelFilters(this.dashboard, p.id));
-    this.spinnerSvc.start('main');
-    this.svc.getReview(this.dashboard.uuid).pipe(takeUntil(this.ngUnsubscribe), finalize(() => this.spinnerSvc.stop('main')))
-      .subscribe((res: CustomDashboardReview) => {
-        this.review = res;
-      }, (err: HttpErrorResponse) => {
-        const reason = getCustomDashboardErrorMessage(err.error);
-        this.notificationSvc.error(new Notification(reason ? `Failed to review the dashboard: ${reason}` : 'Failed to review the dashboard.'));
-      });
   }
 
   private publishDashboard(): void {

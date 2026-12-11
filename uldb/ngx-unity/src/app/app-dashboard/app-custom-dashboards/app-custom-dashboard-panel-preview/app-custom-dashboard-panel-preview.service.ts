@@ -10,7 +10,7 @@ import {
   CUSTOM_DASHBOARD_CHART_DATA, CUSTOM_DASHBOARD_PUBLISHED_CHART_DATA, CUSTOM_DASHBOARD_PUBLISHED_TABLE_DATA, CUSTOM_DASHBOARD_TABLE_DATA
 } from '../app-custom-dashboards-endpoint.const';
 import {
-  CUSTOM_DASHBOARD_DEFAULT_COLUMN_FORMAT, CUSTOM_DASHBOARD_DEFAULT_COLUMN_STYLE, CUSTOM_DASHBOARD_PREVIEW_POINTS,
+  CUSTOM_DASHBOARD_COMPACT_WIDGET_WIDTH, CUSTOM_DASHBOARD_DEFAULT_COLUMN_FORMAT, CUSTOM_DASHBOARD_DEFAULT_COLUMN_STYLE, CUSTOM_DASHBOARD_PREVIEW_POINTS,
   CUSTOM_DASHBOARD_THRESHOLD_COLORS, CUSTOM_DASHBOARD_TIMEFRAMES, CUSTOM_DASHBOARD_WIDGET_LIMIT_DEFAULT, getCustomDashboardChartStyle,
   getCustomDashboardMetricKey, getCustomDashboardPanelColumnClass
 } from '../app-custom-dashboards.const';
@@ -20,6 +20,12 @@ import {
 } from '../app-custom-dashboards.type';
 
 const AXIS_DATE_FORMAT = 'MMM DD, HH:mm';
+// Short time-axis labels, picked from the chart-data timeframe: the time for ranges up to a day,
+// the date for longer ones. Any other timeframe keeps AXIS_DATE_FORMAT.
+const AXIS_TIME_FORMAT = 'HH:mm';
+const AXIS_DAY_FORMAT = 'MMM DD';
+const AXIS_TIME_TIMEFRAMES = ['last_1_hour', 'last_6_hours', 'last_24_hours'];
+const AXIS_DAY_TIMEFRAMES = ['last_7_days', 'last_30_days', 'last_90_days'];
 // Colours of the design's chart thumbnails (blue, green, amber, red, grey track).
 const STYLE_BLUE = '#2f80d8';
 const STYLE_GREEN = '#00b050';
@@ -176,14 +182,17 @@ export class AppCustomDashboardPanelPreviewService {
 
   // Header settings of a widget: Widget Title ("Widget N" when empty), Tooltip Description, Badge,
   // Widget Width (widgets saved without one keep the old layout: half width when several) and
-  // its own Time Range.
-  applyWidgetSettings(view: CustomDashboardWidgetViewData, widget: CustomDashboardWidget, index: number, count: number): void {
+  // its own Time Range. With the Panel Width it also decides whether the widget is drawn compact
+  // (see CUSTOM_DASHBOARD_COMPACT_WIDGET_WIDTH); panels saved without a width are full width.
+  applyWidgetSettings(view: CustomDashboardWidgetViewData, widget: CustomDashboardWidget, index: number, count: number, panelWidth: number = 100): void {
     view.id = widget.id;
     view.config = widget;
     view.title = (widget.title || '').trim() || `Widget ${index + 1}`;
     view.tooltip = widget.tooltip || '';
     view.badge = widget.badge || '';
-    view.columnClass = getCustomDashboardPanelColumnClass(widget.width || (count > 1 ? 50 : 100));
+    const width = widget.width || (count > 1 ? 50 : 100);
+    view.columnClass = getCustomDashboardPanelColumnClass(width);
+    view.compact = (panelWidth || 100) * width / 100 <= CUSTOM_DASHBOARD_COMPACT_WIDGET_WIDTH;
     view.chartTypeLabel = this.getChartTypeLabel(widget.chart_type, widget.variant);
     const chart = getCustomDashboardChartStyle(widget.chart_type, widget.variant);
     view.styleLabel = chart ? chart.style.label : view.chartTypeLabel;
@@ -201,9 +210,11 @@ export class AppCustomDashboardPanelPreviewService {
 
   // The configuration-time preview draws each widget small (design: about 75px tall): no legend,
   // a tight grid, small axis labels (time labels are left off), no slice / gauge titles and no
-  // threshold line labels. The options are copied, so the full-size chart is unchanged.
-  // echarts options and series are an accepted `any` boundary.
-  toCompactChart(chart: UnityChartDetails): UnityChartDetails {
+  // threshold line labels. Category labels (metric names, time buckets) show only as many as fit,
+  // and metric names are cut shorter. The View page uses it for narrow widgets with the time
+  // labels kept (showTimeLabels), as those charts are full height. The options are copied, so the
+  // full-size chart is unchanged. echarts options and series are an accepted `any` boundary.
+  toCompactChart(chart: UnityChartDetails, showTimeLabels: boolean = false): UnityChartDetails {
     if (!chart) {
       return null;
     }
@@ -215,7 +226,14 @@ export class AppCustomDashboardPanelPreviewService {
     ['xAxis', 'yAxis'].forEach(key => {
       const axis = options[key];
       if (axis && !Array.isArray(axis)) {
-        options[key] = { ...axis, axisLabel: { ...(axis.axisLabel || {}), fontSize: 9, show: axis.type !== 'time' } };
+        const axisLabel: any = { ...(axis.axisLabel || {}), fontSize: 9, show: showTimeLabels || axis.type !== 'time' };
+        if (axis.type === 'category') {
+          axisLabel.interval = 'auto';
+          if (axisLabel.width) {
+            axisLabel.width = 60;
+          }
+        }
+        options[key] = { ...axis, axisLabel };
       }
     });
     const series: any[] = Array.isArray(options.series) ? options.series : (options.series ? [options.series] : []);
@@ -384,9 +402,12 @@ export class AppCustomDashboardPanelPreviewService {
     const hasLegend = series.length > 1;
     options.tooltip = { trigger: 'axis', axisPointer: { type: 'line' } };
     options.grid = { left: '3%', right: '4%', top: '6%', bottom: hasLegend ? 40 : '3%', containLabel: true };
+    // Short labels ("11:10" / "Dec 07") and hideOverlap keep the time labels from running into
+    // each other on narrow panels; the tooltip still shows the full date and time.
+    const labelFormat = this.getAxisLabelFormat(data.timeframe);
     options.xAxis = {
       type: 'time',
-      axisLabel: { formatter: (value: number) => this.utilSvc.toUnityOneDateFormat(value, AXIS_DATE_FORMAT) }
+      axisLabel: { formatter: (value: number) => this.utilSvc.toUnityOneDateFormat(value, labelFormat), hideOverlap: true }
     };
     options.yAxis = this.getValueAxis(series.map(s => s.unit));
     if (hasLegend) {
@@ -394,7 +415,7 @@ export class AppCustomDashboardPanelPreviewService {
     }
     const stacked = style === 'Stacked Line' || style === 'Stacked Area Chart';
     const average = style === 'Line Chart + Markline'
-      ? [{ type: 'average', name: 'Average', lineStyle: { color: STYLE_MUTED, type: 'dashed' }, label: { color: STYLE_MUTED, formatter: 'Avg {c}' } }]
+      ? [{ type: 'average', name: 'Average', lineStyle: { color: STYLE_MUTED, type: 'dashed' }, label: { color: STYLE_MUTED, position: 'insideEndTop', formatter: 'Avg {c}' } }]
       : [];
     // echarts series tuples are an accepted `any` boundary.
     const chartSeries: any[] = series.map((s, index) => {
@@ -436,6 +457,15 @@ export class AppCustomDashboardPanelPreviewService {
       };
     }
     return { opacity: style === 'Stacked Area Chart' ? 0.45 : 0.35 };
+  }
+
+  // Time-axis label format for the chart-data timeframe: "11:10" up to a day, "Dec 07" for longer
+  // ranges, and the full date and time for any other timeframe.
+  private getAxisLabelFormat(timeframe: string): string {
+    if (AXIS_TIME_TIMEFRAMES.includes(timeframe)) {
+      return AXIS_TIME_FORMAT;
+    }
+    return AXIS_DAY_TIMEFRAMES.includes(timeframe) ? AXIS_DAY_FORMAT : AXIS_DATE_FORMAT;
   }
 
   // Top / Bottom styles rank the metrics by their latest value: one bar per metric, highest first
@@ -553,6 +583,10 @@ export class AppCustomDashboardPanelPreviewService {
       { name: 'Increase', type: 'bar', stack: 'total', itemStyle: { color: STYLE_GREEN }, data: rise },
       { name: 'Decrease', type: 'bar', stack: 'total', itemStyle: { color: STYLE_RED }, data: fall }
     ];
+    // The categories keep the full date and time (the tooltip shows them). Ranges up to a day
+    // label the axis with the time only; longer ranges keep the date and time, because several
+    // bars fall on the same day and a date-only label would repeat.
+    const timeOnlyLabels = AXIS_TIME_TIMEFRAMES.includes(data.timeframe);
     chart.options = {
       tooltip: {
         trigger: 'axis',
@@ -565,7 +599,14 @@ export class AppCustomDashboardPanelPreviewService {
         }
       },
       grid: { left: '3%', right: '4%', top: '6%', bottom: '3%', containLabel: true },
-      xAxis: { type: 'category', data: points.map(p => this.utilSvc.toUnityOneDateFormat(p.clock * 1000, AXIS_DATE_FORMAT)) },
+      xAxis: {
+        type: 'category',
+        data: points.map(p => this.utilSvc.toUnityOneDateFormat(p.clock * 1000, AXIS_DATE_FORMAT)),
+        axisLabel: {
+          formatter: (value: string, index: number) => timeOnlyLabels
+            ? this.utilSvc.toUnityOneDateFormat(points[index].clock * 1000, AXIS_TIME_FORMAT) : value
+        }
+      },
       yAxis: this.getValueAxis([unit]),
       series
     };
@@ -656,12 +697,14 @@ export class AppCustomDashboardPanelPreviewService {
   }
 
   // One dashed line per Color Threshold rule on the value axis ('xAxis' on horizontal charts),
-  // plus any extra lines (e.g. the average). Undefined when there is none.
-  // echarts markLine objects are an accepted `any` boundary.
+  // plus any extra lines (e.g. the average). Undefined when there is none. A horizontal line's
+  // label sits just above its right end inside the chart; at the default end position it is
+  // drawn past the plot area and cut off. echarts markLine objects are an accepted `any` boundary.
   private getThresholdMarkLine(rules: CustomDashboardThreshold[], axis: 'xAxis' | 'yAxis', extra: any[] = []): any {
+    const position = axis === 'yAxis' ? 'insideEndTop' : undefined;
     const lines: any[] = rules.map(r => {
       const color = this.getThresholdHex(r.color);
-      return { [axis]: r.value, lineStyle: { color, type: 'dashed' }, label: { color, formatter: `${r.operator} ${r.value}` } };
+      return { [axis]: r.value, lineStyle: { color, type: 'dashed' }, label: { color, position, formatter: `${r.operator} ${r.value}` } };
     }).concat(extra);
     return lines.length ? { silent: true, symbol: 'none', data: lines } : undefined;
   }
@@ -863,6 +906,8 @@ export class CustomDashboardWidgetViewData {
   badge: string = '';
   // Bootstrap column from the Widget Width.
   columnClass: string = 'col-12';
+  // Narrow widget (Panel Width x Widget Width): the View page draws it compact.
+  compact: boolean = false;
   // Label of the widget's own Time Range ('' = the dashboard's).
   timeRangeLabel: string = '';
   chartTypeLabel: string;

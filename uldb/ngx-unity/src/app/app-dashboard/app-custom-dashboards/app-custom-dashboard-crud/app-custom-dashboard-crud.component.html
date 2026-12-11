@@ -4,12 +4,14 @@
 </div>
 
 <div class="container-fluid px-3">
-    <!-- Stepper -->
+    <!-- Stepper: a later step that can't be opened yet is blocked and shows why on hover. -->
     <div class="d-flex justify-content-center mt-3 mb-2">
         <div class="wizard-stepper d-flex">
             <div *ngFor="let label of steps; let i = index; trackBy: trackByIndex"
                 class="wizard-step d-flex flex-column align-items-center text-center pointer-link"
-                [class.active]="currentStep === i + 1" [class.done]="isStepDone(i + 1)" (click)="goToStep(i + 1)">
+                [class.active]="currentStep === i + 1" [class.done]="isStepDone(i + 1)"
+                [class.blocked]="!!getStepBlockReason(i + 1)" [tooltip]="getStepBlockReason(i + 1)"
+                container="body" (click)="goToStep(i + 1)">
                 <div class="wizard-step-num d-flex align-items-center justify-content-center">
                     <i *ngIf="isStepDone(i + 1)" class="fas fa-check wizard-step-check"></i>{{i + 1}}
                 </div>
@@ -130,27 +132,14 @@
 
     <!-- Step 4: Review & Publish -->
     <ng-container *ngIf="currentStep === 4 && dashboard">
-        <div class="d-flex justify-content-between align-items-start mb-3">
-            <div>
-                <h4 class="wizard-step-heading mb-1"><i class="fas fa-eye text-primary mr-2"></i>Live Panel Previews
-                    ({{reviewPanels.length}} {{reviewPanels.length === 1 ? 'Panel' : 'Panels'}})</h4>
-                <p class="wizard-hint mb-0">Below is the live presentation of all your configured Smart Panels, using
-                    the timeframe and global filter defaults.</p>
-            </div>
-            <span *ngIf="review?.ready" class="badge badge-pill badge-success px-3 py-2">
-                <i class="fas fa-check-circle mr-1"></i>Ready to publish</span>
+        <div class="mb-3">
+            <h4 class="wizard-step-heading mb-1"><i class="fas fa-eye text-primary mr-2"></i>Live Panel Previews
+                ({{reviewPanels.length}} {{reviewPanels.length === 1 ? 'Panel' : 'Panels'}})</h4>
+            <p class="wizard-hint mb-0">Below is the live presentation of all your configured Smart Panels, using
+                the timeframe and global filter defaults.</p>
         </div>
 
-        <div *ngIf="review && !review.publishing?.available" class="alert alert-warning py-2">
-            <i class="fas fa-exclamation-triangle mr-1"></i>Publishing is not available:
-            {{review.publishing?.reason || 'please try again later.'}}
-        </div>
-        <div *ngIf="review && !review.ready && review.errors?.length" class="alert alert-warning py-2">
-            <div class="font-weight-bold mb-1">Resolve these before publishing:</div>
-            <ul class="mb-0 pl-3">
-                <li *ngFor="let e of review.errors; trackBy: trackByIndex">{{e.message}}</li>
-            </ul>
-        </div>
+        <!-- Errors returned by the publish request itself. -->
         <div *ngIf="publishErrors.length" class="alert alert-danger py-2">
             <div class="font-weight-bold mb-1">The dashboard could not be published:</div>
             <ul class="mb-0 pl-3">
@@ -178,8 +167,35 @@
             {{currentStep === 1 ? 'Cancel' : 'Back'}}</button>
         <button class="btn btn-md btn-outline-danger px-4 ml-2" type="button" (click)="onSaveAsDraft()">Save as
             Draft</button>
-        <button class="btn btn-md btn-primary px-4 ml-2" type="button" (click)="onNext()"
-            [disabled]="currentStep === 4 && !canPublish()">
-            {{currentStep === 4 ? 'Publish Dashboard' : 'Continue'}}</button>
+        <!-- Disabled until the step is ready; the wrapper shows why on hover, because a disabled
+             button shows no tooltip (same as the chart type tiles). -->
+        <span class="d-inline-block ml-2" [tooltip]="getContinueBlockReason()" container="body">
+            <button class="btn btn-md btn-primary px-4" type="button" (click)="onNext()"
+                [disabled]="!!getContinueBlockReason()">
+                {{currentStep === 4 ? 'Publish Dashboard' : 'Continue'}}</button>
+        </span>
     </div>
 </div>
+
+<!-- Back (or Cancel on Step 1) with unsaved changes on the step: Cancel stays, Yes goes back
+     without saving. -->
+<ng-template #confirmDiscard>
+    <div class="card mb-0">
+        <div class="card-header">
+            Unsaved Changes
+            <div class="card-header-actions">
+                <a class="card-header-action btn-close" (click)="confirmDiscardModalRef.hide()">
+                    <i class="fas fa-times"></i>
+                </a>
+            </div>
+        </div>
+        <div class="card-body">
+            There are unsaved changes in the form. Are you sure you want to discard them?
+        </div>
+        <div class="card-footer">
+            <button class="btn btn-sm btn-success pull-right ml-1" type="button" (click)="discardChanges()">Yes</button>
+            <button class="btn btn-sm btn-danger pull-right" type="button"
+                (click)="confirmDiscardModalRef.hide()">Cancel</button>
+        </div>
+    </div>
+</ng-template>

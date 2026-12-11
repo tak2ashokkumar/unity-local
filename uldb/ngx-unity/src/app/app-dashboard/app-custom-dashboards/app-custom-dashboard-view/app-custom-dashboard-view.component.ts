@@ -106,9 +106,10 @@ export class AppCustomDashboardViewComponent implements OnInit, OnDestroy {
     this.ngUnsubscribe.complete();
   }
 
-  // Dashboard, filter options and Public Cloud accounts (Public Cloud / Account / Cloud Type /
-  // Time Range options are built by the UI) load first; then each panel (app-custom-dashboard-panel-view)
-  // loads when it scrolls into view, with the values set here.
+  // Dashboard, filter options, Public Cloud accounts and APM applications / services (Public
+  // Cloud / Account / Cloud Type / Time Range / Application / Service options are built by the UI)
+  // load first; then each panel (app-custom-dashboard-panel-view) loads when it scrolls into view,
+  // with the values set here.
   loadFilterOptionsAndDashboard(): void {
     this.stopAutoRefresh.next();
     this.dashboardUnavailable = false;
@@ -119,10 +120,12 @@ export class AppCustomDashboardViewComponent implements OnInit, OnDestroy {
     forkJoin([
       this.svc.getDashboard(this.dashboardId),
       this.filtersSvc.getFilterOptions().pipe(catchError(() => of(null))),
-      this.dataScopeSvc.getPublicCloudScopes().pipe(catchError(() => of(null)))
+      this.dataScopeSvc.getPublicCloudScopes().pipe(catchError(() => of(null))),
+      this.filtersSvc.getApmOptions().pipe(catchError(() => of(null)))
     ]).pipe(takeUntil(this.ngUnsubscribe), finalize(() => this.stopLoader(this.loaderNames.filters)))
-      .subscribe(([dashboard, options, accounts]) => {
-        const groups = this.filtersSvc.addPublicCloudOptions((options && options.results) || [], accounts ? accounts.results : null);
+      .subscribe(([dashboard, options, accounts, apm]) => {
+        const groups = this.filtersSvc.addApmOptions(
+          this.filtersSvc.addPublicCloudOptions((options && options.results) || [], accounts ? accounts.results : null), apm);
         this.dashboard = dashboard;
         this.refreshLabel = this.svc.getRefreshLabel(dashboard);
         this.topFilters = this.svc.getTopFilters(dashboard, groups);

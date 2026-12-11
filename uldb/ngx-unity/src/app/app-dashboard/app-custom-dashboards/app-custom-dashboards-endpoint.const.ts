@@ -9,8 +9,7 @@ export const CUSTOM_DASHBOARD_BY_ID = (uuid: string) => `/customer/persona/analy
 // Smart Panels
 export const CUSTOM_DASHBOARD_PANELS = (uuid: string) => `/customer/persona/analytics-dashboards/${uuid}/panels/`;
 
-// Review, Publish and Move to Draft
-export const CUSTOM_DASHBOARD_REVIEW = (uuid: string) => `/customer/persona/analytics-dashboards/${uuid}/review/`;
+// Publish and Move to Draft
 export const CUSTOM_DASHBOARD_PUBLISH = (uuid: string) => `/customer/persona/analytics-dashboards/${uuid}/publish/`;
 export const CUSTOM_DASHBOARD_DRAFT = (uuid: string) => `/customer/persona/analytics-dashboards/${uuid}/draft/`;
 
@@ -36,3 +35,9 @@ export const CUSTOM_DASHBOARD_PUBLIC_CLOUD_ACCOUNTS = (provider: string) => `/cu
 export const CUSTOM_DASHBOARD_PUBLIC_CLOUD_RESOURCE_TYPES = (provider: string) => `/customer/managed/${provider}/accounts/resource_count_by_type/`;
 export const CUSTOM_DASHBOARD_PUBLIC_CLOUD_RESOURCES = (provider: string) => `/customer/managed/${provider}/resources/`;
 export const CUSTOM_DASHBOARD_PUBLIC_CLOUD_RESOURCE_ITEMS = (provider: string, uuid: string) => `/customer/managed/${provider}/resources/${uuid}/monitoring/items/`;
+
+// Application / Service (Global Filters). The analytics filter-options API does not list them
+// yet, so these are the existing APM APIs: the applications, and the services of one application
+// (app_id).
+export const CUSTOM_DASHBOARD_APM_APPLICATIONS = () => `/apm/monitoring/parent_app_list/`;
+export const CUSTOM_DASHBOARD_APM_SERVICES = () => `/apm/monitoring/applist/`;

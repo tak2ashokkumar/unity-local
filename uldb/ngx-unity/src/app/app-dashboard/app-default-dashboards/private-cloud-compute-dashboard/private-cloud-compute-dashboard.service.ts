@@ -2758,7 +2758,8 @@ export class PrivateCloudComputeDashboardService {
     return {
       VMware: '#ff8317',
       Nutanix: '#58bd45',
-      'Microsoft Hyper-V': '#087bd3'
+      'Microsoft Hyper-V': '#087bd3',
+      VergeIO: '#13b5a6'
     };
   }
 
@@ -3232,6 +3233,9 @@ export class PrivateCloudComputeDashboardService {
     }
     if (normalizedPlatform.indexOf('hyper') > -1) {
       return '#087bd3';
+    }
+    if (normalizedPlatform.indexOf('verge') > -1) {
+      return '#13b5a6';
     }
     return '#6f5df6';
   }

@@ -1,23 +1,22 @@
 <!-- Lazy loading: the panel loads the first time it scrolls into view. -->
 <div appWidgetLazyLoader (lazyLoad)="onInView()">
+    <!-- Header: the title and the Table / Chart toggle only, so both always fit the panel. -->
     <div class="d-flex align-items-center justify-content-between section-title">
         <span class="panel-title" [tooltip]="title" container="body">{{title}}</span>
-        <div class="d-flex align-items-center">
-            <!-- Slot for the panel's own filters (View page). -->
-            <ng-content></ng-content>
-            <div class="public-cloud-view-toggle d-inline-flex align-items-center ml-3" *ngIf="viewMode === 'both'"
-                role="group" aria-label="Switch panel view">
-                <button type="button" class="public-cloud-view-toggle-btn"
-                    [class.public-cloud-view-toggle-btn--active]="activeView === 'table'" (click)="setView('table')">
-                    Table View
-                </button>
-                <button type="button" class="public-cloud-view-toggle-btn"
-                    [class.public-cloud-view-toggle-btn--active]="activeView === 'chart'" (click)="setView('chart')">
-                    Chart View
-                </button>
-            </div>
+        <div class="public-cloud-view-toggle d-inline-flex align-items-center flex-shrink-0 ml-3" *ngIf="viewMode === 'both'"
+            role="group" aria-label="Switch panel view">
+            <button type="button" class="public-cloud-view-toggle-btn"
+                [class.public-cloud-view-toggle-btn--active]="activeView === 'table'" (click)="setView('table')">
+                Table View
+            </button>
+            <button type="button" class="public-cloud-view-toggle-btn"
+                [class.public-cloud-view-toggle-btn--active]="activeView === 'chart'" (click)="setView('chart')">
+                Chart View
+            </button>
         </div>
     </div>
+    <!-- Slot for the panel's own filters (View page): a strip under the header. -->
+    <ng-content></ng-content>
     <div class="dashboard-card panel-card">
         <ng-container *ngIf="activeView === 'chart'">
             <div class="widget-no-data d-flex align-items-center justify-content-center" *ngIf="!widgets.length">No data
@@ -25,14 +24,15 @@
             <!-- Widgets fill the card edge to edge; thin lines divide them when there are several. -->
             <div class="row no-gutters panel-widget-row" *ngIf="widgets.length">
                 <div *ngFor="let widget of widgets; trackBy: trackByWidget" [ngClass]="widget.columnClass">
-                    <div class="panel-widget">
-                        <!-- Widget Title, Tooltip Description (info icon), Badge, own Time Range. -->
+                    <div class="panel-widget" [class.panel-widget--compact]="widget.compact">
+                        <!-- Widget Title, Tooltip Description (info icon), Badge, own Time Range. The
+                             subtitle is cut short too, so it stays inside a narrow widget. -->
                         <div class="capacity-chart-title d-flex align-items-center">
                             <span class="text-truncate">{{widget.title}}</span>
                             <i *ngIf="widget.tooltip" class="fas fa-info-circle text-muted ml-1" [tooltip]="widget.tooltip"
                                 container="body"></i>
                             <span *ngIf="widget.badge" class="badge badge-pill badge-primary ml-2">{{widget.badge}}</span>
-                            <span class="capacity-chart-subtitle text-nowrap">{{widget.chartTypeLabel}}<ng-container
+                            <span class="capacity-chart-subtitle text-truncate">{{widget.chartTypeLabel}}<ng-container
                                     *ngIf="widget.timeRangeLabel"> | {{widget.timeRangeLabel}}</ng-container></span>
                         </div>
                         <div class="panel-chart-body">

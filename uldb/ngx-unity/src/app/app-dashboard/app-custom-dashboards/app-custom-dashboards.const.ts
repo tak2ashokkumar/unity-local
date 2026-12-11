@@ -12,6 +12,11 @@ export function getCustomDashboardPanelColumnClass(width: number): string {
   }
 }
 
+// A widget's share of the dashboard width is Panel Width x Widget Width (the Widget Width is a
+// share of its panel). At or below this share (%) the widget is drawn compact on the View page and
+// the Review & Publish step: e.g. 100% x 25%, 75% x 50%, 50% x 50%, 25% x 100% and narrower.
+export const CUSTOM_DASHBOARD_COMPACT_WIDGET_WIDTH = 37.5;
+
 // Dashboard view: up to this many global filters sit in the title bar (as in the default
 // dashboards); more get their own filter bar under it.
 export const CUSTOM_DASHBOARD_VIEW_INLINE_FILTERS = 3;
@@ -129,9 +134,6 @@ export interface CustomDashboardGlobalFilterDef {
   key: string;
   label: string;
   description: string;
-  // Descriptive only: the server accepts values but does not filter metrics on them
-  // (the metadata report lists them under `filters.informational`).
-  informational?: boolean;
 }
 
 export interface CustomDashboardColumnFormatGroup {
@@ -594,14 +596,14 @@ export const CUSTOM_DASHBOARD_METADATA_MAX_PAGES = 20;
 export const CUSTOM_DASHBOARD_GLOBAL_FILTERS: CustomDashboardGlobalFilterDef[] = [
   { key: 'timerange', label: 'Time Range', description: 'The default reporting window for every widget with a time axis.' },
   { key: 'datacenter', label: 'Datacenter', description: 'Filters devices and metrics by physical datacenter location.' },
-  { key: 'environment', label: 'Environment', description: 'Prod / Stage / Dev tagging, where available.', informational: true },
+  { key: 'environment', label: 'Environment', description: 'Prod / Stage / Dev tagging, where available.' },
   { key: 'cloudtype', label: 'Cloud Type', description: 'Public, private, or hybrid cloud classification.' },
   { key: 'privatecloud', label: 'Private Cloud', description: 'Filters by on-prem hypervisor platform (VMware, Nutanix, etc.).' },
-  { key: 'publiccloud', label: 'Public Cloud', description: 'Filters by public cloud provider (AWS, Azure, GCP, Oracle).', informational: true },
+  { key: 'publiccloud', label: 'Public Cloud', description: 'Filters by public cloud provider (AWS, Azure, GCP, Oracle).' },
   { key: 'region', label: 'Region', description: 'Broad geographic grouping across datacenters and cloud regions.' },
   { key: 'account', label: 'Account / Subscription', description: 'The billing/account boundary for the selected cloud provider.' },
-  { key: 'businessunit', label: 'Business Unit', description: 'Groups resources and spend by internal business unit.', informational: true },
-  { key: 'costcenter', label: 'Cost Center', description: 'Groups resources and spend by finance cost center code.', informational: true },
-  { key: 'application', label: 'Application', description: 'Filters by the owning application or service group.', informational: true },
-  { key: 'service', label: 'Service', description: 'Filters by individual microservice or service name.', informational: true },
+  { key: 'businessunit', label: 'Business Unit', description: 'Groups resources and spend by internal business unit.' },
+  { key: 'costcenter', label: 'Cost Center', description: 'Groups resources and spend by finance cost center code.' },
+  { key: 'application', label: 'Application', description: 'Filters by the owning application or service group.' },
+  { key: 'service', label: 'Service', description: 'Filters by individual microservice or service name.' },
 ];

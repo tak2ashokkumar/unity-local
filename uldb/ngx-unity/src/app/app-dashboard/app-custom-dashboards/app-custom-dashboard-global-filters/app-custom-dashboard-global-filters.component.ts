@@ -60,20 +60,22 @@ export class AppCustomDashboardGlobalFiltersComponent implements OnInit, OnDestr
     private notificationSvc: AppNotificationService) { }
 
   // Filter options come from the filter-options API; Public Cloud, Account / Subscription,
-  // Cloud Type and Time Range are built by the UI (see addPublicCloudOptions). Either call may
-  // fail on its own.
+  // Cloud Type and Time Range are built by the UI (see addPublicCloudOptions), and Application /
+  // Service from the APM APIs (see addApmOptions). Each call may fail on its own.
   ngOnInit(): void {
     this.panelOptions = this.getPanels().map(p => ({ id: p.id, title: p.title }));
     this.spinnerSvc.start('main');
     forkJoin([
       this.svc.getFilterOptions().pipe(catchError(() => of(null))),
-      this.dataScopeSvc.getPublicCloudScopes().pipe(catchError(() => of(null)))
+      this.dataScopeSvc.getPublicCloudScopes().pipe(catchError(() => of(null))),
+      this.svc.getApmOptions().pipe(catchError(() => of(null)))
     ]).pipe(takeUntil(this.ngUnsubscribe), finalize(() => this.spinnerSvc.stop('main')))
-      .subscribe(([options, accounts]) => {
+      .subscribe(([options, accounts, apm]) => {
         if (!options) {
           this.notificationSvc.error(new Notification('Failed to fetch filter options.'));
         }
-        this.optionGroups = this.svc.addPublicCloudOptions((options && options.results) || [], accounts ? accounts.results : null);
+        const groups = this.svc.addPublicCloudOptions((options && options.results) || [], accounts ? accounts.results : null);
+        this.optionGroups = this.svc.addApmOptions(groups, apm);
         this.buildFiltersForm();
       });
   }
@@ -92,6 +94,11 @@ export class AppCustomDashboardGlobalFiltersComponent implements OnInit, OnDestr
   // saved count as a change, so Continue / Save as Draft store them.
   isDirty(): boolean {
     return !!this.filtersForm && (this.filtersForm.dirty || !this.hasSavedFilters());
+  }
+
+  // Called by the wizard on Back: only changes the user made count (defaults never saved do not).
+  hasUnsavedChanges(): boolean {
+    return !!this.filtersForm && this.filtersForm.dirty;
   }
 
   // The wizard subscribes; null when there is nothing to save.

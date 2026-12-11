@@ -7,9 +7,9 @@ import { GET_ROLES_LIST, LIST_USER } from 'src/app/shared/api-endpoint.const';
 import { NoWhitespaceValidator } from 'src/app/shared/app-utility/app-utility.service';
 import { RoleType } from 'src/app/shared/SharedEntityTypes/user-mgmt.type';
 import { UnitySetupUser } from 'src/app/shared/SharedEntityTypes/user.type';
-import { CUSTOM_DASHBOARDS, CUSTOM_DASHBOARD_BY_ID, CUSTOM_DASHBOARD_PUBLISH, CUSTOM_DASHBOARD_REVIEW } from '../app-custom-dashboards-endpoint.const';
+import { CUSTOM_DASHBOARDS, CUSTOM_DASHBOARD_BY_ID, CUSTOM_DASHBOARD_PUBLISH } from '../app-custom-dashboards-endpoint.const';
 import { getCustomDashboardPanelColumnClass } from '../app-custom-dashboards.const';
-import { CustomDashboard, CustomDashboardBasics, CustomDashboardBasicsUpdate, CustomDashboardPublishError, CustomDashboardReview } from '../app-custom-dashboards.type';
+import { CustomDashboard, CustomDashboardBasics, CustomDashboardBasicsUpdate, CustomDashboardPublishError } from '../app-custom-dashboards.type';
 
 const DEFAULT_TIMEFRAME = 'last_24_hours';
 const DEFAULT_REFRESH_INTERVAL_IN_SEC = 600;
@@ -90,10 +90,6 @@ export class AppCustomDashboardCrudService {
   }
 
   // ---------- Step 4: Review & Publish ----------
-
-  getReview(uuid: string): Observable<CustomDashboardReview> {
-    return this.http.get<CustomDashboardReview>(CUSTOM_DASHBOARD_REVIEW(uuid));
-  }
 
   publishDashboard(uuid: string, version: number): Observable<CustomDashboard> {
     return this.http.post<CustomDashboard>(CUSTOM_DASHBOARD_PUBLISH(uuid), { expected_version: version });

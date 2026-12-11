@@ -1103,6 +1103,9 @@ export class PrivateCloudComputeDashboardComponent implements OnInit, OnDestroy 
     if (normalizedPlatform.indexOf('hyper') > -1) {
       return 'badge-primary';
     }
+    if (normalizedPlatform.indexOf('verge') > -1) {
+      return 'badge-info';
+    }
 
     return 'badge-secondary';
   }

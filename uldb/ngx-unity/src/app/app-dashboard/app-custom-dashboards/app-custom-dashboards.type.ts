@@ -187,6 +187,40 @@ export interface CustomDashboardFilterOptionsResponse {
   results: CustomDashboardFilterOptionGroup[];
 }
 
+// One application of GET /apm/monitoring/parent_app_list/ (Application filter values).
+export interface CustomDashboardApmApplication {
+  id: number;
+  name: string;
+  customer: number;
+  throughput: string;
+  latency: string;
+  status_code: string;
+}
+
+// One service of GET /apm/monitoring/applist/?app_id= (Service filter values).
+export interface CustomDashboardApmService {
+  id: number;
+  name: string;
+  uuid: string;
+  hostname: string;
+  latency: string;
+  throughput: string;
+  device_id: number;
+  content_type: number;
+  parent_app: number;
+  customer: number;
+  type_of_app: string;
+  parent_app_availability: string;
+  parent_app_status_code: string;
+}
+
+// The APM applications with the services of each. services is null when no services call
+// succeeded.
+export interface CustomDashboardApmOptions {
+  applications: CustomDashboardApmApplication[];
+  services: CustomDashboardApmService[];
+}
+
 // ---------- Dashboard view ----------
 
 // One filter dropdown of the dashboard view: at the top (Whole dashboard) or on a panel
@@ -202,18 +236,6 @@ export interface CustomDashboardViewFilter {
 export interface CustomDashboardFilterScopeSummary {
   primaryLabel: string;
   remainingLabels: string[];
-}
-
-// ---------- Review & Publish ----------
-
-export interface CustomDashboardReview {
-  dashboard: { uuid: string, name: string, status: string, version: number };
-  panels: CustomDashboardPanel[];
-  global_filters: CustomDashboardGlobalFilter[];
-  ready: boolean;
-  // The contract shows an empty list only; assumed to match the publish error entries.
-  errors: CustomDashboardPublishError[];
-  publishing: { available: boolean, reason: string };
 }
 
 // ---------- Metadata: Data Scope ----------

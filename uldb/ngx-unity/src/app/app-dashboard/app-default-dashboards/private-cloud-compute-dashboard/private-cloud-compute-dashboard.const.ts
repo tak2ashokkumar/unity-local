@@ -97,6 +97,10 @@ export const PLATFORM_OPTIONS: labelAndValueType[] = [
   {
     value: '/unitycloud/devices/cloudcontrollers',
     label: 'OpenStack'
+  },
+  {
+    value: '/setup/integration/vergeio',
+    label: 'VergeIO'
   }
 ];
 

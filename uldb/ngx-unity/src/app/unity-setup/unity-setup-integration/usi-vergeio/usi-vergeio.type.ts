@@ -31,15 +31,9 @@ export interface VergeIOConnectionCheck {
 export interface VergeIODiscoveryHistory {
     uuid: string;
     status: string;
-    summary: VergeIODiscoverySummary;
     error: string;
+    started_at: string;
     completed_at: string;
-}
-
-export interface VergeIODiscoverySummary {
-    vm: number;
-    cluster: number;
-    host: number;
-    network: number;
-    datastore: number;
+    duration: string;
+    executed_by: string;
 }

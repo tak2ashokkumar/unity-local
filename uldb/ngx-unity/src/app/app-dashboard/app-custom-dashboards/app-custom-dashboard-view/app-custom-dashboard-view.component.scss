@@ -198,11 +198,11 @@
   background: #f4f3ef;
 }
 
-// A panel's own filters, shown in its header (the panel itself is app-custom-dashboard-panel-view).
+// A panel's own filters, in a strip under its header (the panel itself is
+// app-custom-dashboard-panel-view). The row gap spaces the lines when the filters wrap.
 .panel-filters {
-  gap: 10px;
-  margin: 0;
-  font-weight: 400;
+  gap: 6px 10px;
+  margin: 0 0 0.3rem;
 }
 
 .panel-filter-select {

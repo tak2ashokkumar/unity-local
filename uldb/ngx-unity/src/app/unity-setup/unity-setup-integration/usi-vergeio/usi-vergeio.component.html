@@ -170,28 +170,24 @@
             <table class="table text-left">
                 <thead>
                     <tr>
-                        <th>Completed At</th>
+                        <th>Start Time</th>
+                        <th>End Time</th>
+                        <th>Duration</th>
                         <th>Status</th>
-                        <th class="text-center">VMs</th>
-                        <th class="text-center">Clusters</th>
-                        <th class="text-center">Hosts</th>
-                        <th class="text-center">Networks</th>
-                        <th class="text-center">Datastores</th>
+                        <th>Executed By</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr *ngFor="let view of discoveryHistoryData">
+                        <td>{{view.startedAt}}</td>
                         <td>{{view.completedAt}}</td>
+                        <td>{{view.duration}}</td>
                         <td class="{{view.statusClass}}">
                             {{view.status}}
                             <i class="fas fa-info-circle ml-1" *ngIf="view.error" [tooltip]="view.error"
                                 container="body"></i>
                         </td>
-                        <td class="text-center">{{view.vm}}</td>
-                        <td class="text-center">{{view.cluster}}</td>
-                        <td class="text-center">{{view.host}}</td>
-                        <td class="text-center">{{view.network}}</td>
-                        <td class="text-center">{{view.datastore}}</td>
+                        <td>{{view.executedBy}}</td>
                     </tr>
                 </tbody>
             </table>
