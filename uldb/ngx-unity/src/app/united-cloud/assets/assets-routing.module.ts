@@ -523,6 +523,17 @@ const tempRoutes: Routes = [
         }
       },
       {
+        path: 'nutanix/:deviceid/zbx',
+        component: VmsZabbixComponent,
+        data: {
+          breadcrumb: {
+            title: 'Nutanix VMs',
+            stepbackCount: 1
+          }
+        },
+        children: ZABBIX_VMS_ROUTES
+      },
+      {
         path: 'nutanix/:vmId/details',
         component: NutanixVmsDetailsComponent,
         data: {

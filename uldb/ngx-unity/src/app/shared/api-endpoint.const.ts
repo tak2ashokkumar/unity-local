@@ -2176,6 +2176,7 @@ export const MONITORING_CONFIGURATION_BY_DEVICE_TYPE = (deviceType: DeviceMappin
         case DeviceMapping.VERGEIO_NETWORK: return `customer/vergeio/networks/${deviceId}/monitoring/`;
         case DeviceMapping.VCLOUD: return `customer/vclouds/virtual_machines/${deviceId}/monitoring/`;
         case DeviceMapping.HYPER_V: return `customer/hyperv/vms/${deviceId}/monitoring/`;
+        case DeviceMapping.NUTANIX_VIRTUAL_MACHINE: return `customer/nutanix-devices/virtual_machines/${deviceId}/monitoring/`;
         case DeviceMapping.ESXI: return `rest/vmware/esxi_vms/${deviceId}/monitoring/`;
         case DeviceMapping.OPENSTACK_VIRTUAL_MACHINE: return `rest/openstack/migration/${deviceId}/monitoring/`;
         case DeviceMapping.MAC_MINI: return `/customer/macdevices/${deviceId}/monitoring/`;
@@ -2224,6 +2225,7 @@ export const TOGGLE_MONITORING_BY_DEVICE_TYPE = (deviceType: DeviceMapping, devi
         case DeviceMapping.VERGEIO_NETWORK: return `customer/vergeio/networks/${deviceId}/monitoring/${action}/`;
         case DeviceMapping.VCLOUD: return `customer/vclouds/virtual_machines/${deviceId}/monitoring/${action}/`;
         case DeviceMapping.HYPER_V: return `customer/hyperv/vms/${deviceId}/monitoring/${action}/`;
+        case DeviceMapping.NUTANIX_VIRTUAL_MACHINE: return `customer/nutanix-devices/virtual_machines/${deviceId}/monitoring/${action}/`;
         case DeviceMapping.ESXI: return `rest/vmware/esxi_vms/${deviceId}/monitoring/${action}/`;
         case DeviceMapping.OPENSTACK_VIRTUAL_MACHINE: return `rest/openstack/migration/${deviceId}/monitoring/${action}/`;
         case DeviceMapping.MAC_MINI: return `/customer/macdevices/${deviceId}/monitoring/${action}/`;
@@ -2294,6 +2296,7 @@ export const GET_DEVICE_MONITORING_BY_DEVICE_TYPE = (deviceType: DeviceMapping, 
         case DeviceMapping.VERGEIO_NETWORK: return `customer/vergeio/networks/${deviceId}/`;
         case DeviceMapping.VCLOUD: return `customer/vclouds/virtual_machines/${deviceId}/`;
         case DeviceMapping.HYPER_V: return `customer/hyperv/vms/${deviceId}/`;
+        case DeviceMapping.NUTANIX_VIRTUAL_MACHINE: return `customer/nutanix-devices/virtual_machines/${deviceId}/`;
         case DeviceMapping.ESXI: return `rest/vmware/esxi_vms/${deviceId}/`;
         case DeviceMapping.OPENSTACK_VIRTUAL_MACHINE: return `rest/openstack/migration/${deviceId}/`;
         case DeviceMapping.MAC_MINI: return MAC_UPDATE(deviceId);
@@ -2338,6 +2341,7 @@ export const ZABBIX_DEVICE_DATA_BY_DEVICE_TYPE = (deviceType: DeviceMapping, dev
         case DeviceMapping.VERGEIO_NETWORK: return `customer/vergeio/networks/${deviceId}/monitoring/device_data/`;
         case DeviceMapping.VCLOUD: return `customer/vclouds/virtual_machines/${deviceId}/monitoring/device_data/`;
         case DeviceMapping.HYPER_V: return `customer/hyperv/vms/${deviceId}/monitoring/device_data/`;
+        case DeviceMapping.NUTANIX_VIRTUAL_MACHINE: return `customer/nutanix-devices/virtual_machines/${deviceId}/monitoring/device_data/`;
         case DeviceMapping.ESXI: return `rest/vmware/esxi_vms/${deviceId}/monitoring/device_data/`;
         case DeviceMapping.OPENSTACK_VIRTUAL_MACHINE: return `rest/openstack/migration/${deviceId}/monitoring/device_data/`;
         case DeviceMapping.CUSTOM_VIRTUAL_MACHINE: return `rest/customer/virtual_machines/${deviceId}/monitoring/device_data/`;
@@ -2379,6 +2383,7 @@ export const ZABBIX_DEVICE_ALERTS_BY_DEVICE_TYPE_AND_DEVICE_ID = (deviceType: De
         case DeviceMapping.VERGEIO_NETWORK: return `customer/vergeio/networks/${deviceId}/monitoring/alerts/`;
         case DeviceMapping.VCLOUD: return `customer/vclouds/virtual_machines/${deviceId}/monitoring/alerts/`;
         case DeviceMapping.HYPER_V: return `customer/hyperv/vms/${deviceId}/monitoring/alerts/`;
+        case DeviceMapping.NUTANIX_VIRTUAL_MACHINE: return `customer/nutanix-devices/virtual_machines/${deviceId}/monitoring/alerts/`;
         case DeviceMapping.ESXI: return `rest/vmware/esxi_vms/${deviceId}/monitoring/alerts/`;
         case DeviceMapping.OPENSTACK_VIRTUAL_MACHINE: return `rest/openstack/migration/${deviceId}/monitoring/alerts/`;
         case DeviceMapping.MAC_MINI: return `customer/macdevices/${deviceId}/monitoring/alerts/`;
@@ -2421,6 +2426,7 @@ export const ZABBIX_DEVICE_GRAPHS = (deviceType: DeviceMapping, deviceId: string
         case DeviceMapping.VERGEIO_NETWORK: return `customer/vergeio/networks/${deviceId}/monitoring/graphs/`;
         case DeviceMapping.VCLOUD: return `customer/vclouds/virtual_machines/${deviceId}/monitoring/graphs/`;
         case DeviceMapping.HYPER_V: return `customer/hyperv/vms/${deviceId}/monitoring/graphs/`;
+        case DeviceMapping.NUTANIX_VIRTUAL_MACHINE: return `customer/nutanix-devices/virtual_machines/${deviceId}/monitoring/graphs/`;
         case DeviceMapping.ESXI: return `rest/vmware/esxi_vms/${deviceId}/monitoring/graphs/`;
         case DeviceMapping.OPENSTACK_VIRTUAL_MACHINE: return `rest/openstack/migration/${deviceId}/monitoring/graphs/`;
         case DeviceMapping.MAC_MINI: return `customer/macdevices/${deviceId}/monitoring/graphs/`;
@@ -2477,6 +2483,7 @@ export const MANAGE_ZABBIX_DEVICE_GRAPH = (deviceType: DeviceMapping, deviceId: 
         case DeviceMapping.VERGEIO_NETWORK: return `customer/vergeio/networks/${deviceId}/monitoring/graphs/${graphId}/`;
         case DeviceMapping.VCLOUD: return `customer/vclouds/virtual_machines/${deviceId}/monitoring/graphs/${graphId}/`;
         case DeviceMapping.HYPER_V: return `customer/hyperv/vms/${deviceId}/monitoring/graphs/${graphId}/`;
+        case DeviceMapping.NUTANIX_VIRTUAL_MACHINE: return `customer/nutanix-devices/virtual_machines/${deviceId}/monitoring/graphs/${graphId}/`;
         case DeviceMapping.ESXI: return `rest/vmware/esxi_vms/${deviceId}/monitoring/graphs/${graphId}/`;
         case DeviceMapping.OPENSTACK_VIRTUAL_MACHINE: return `rest/openstack/migration/${deviceId}/monitoring/graphs/${graphId}/`;
         case DeviceMapping.MAC_MINI: return `customer/macdevices/${deviceId}/monitoring/graphs/${graphId}/`;
@@ -2530,6 +2537,7 @@ export const ZABBIX_DEVICE_GRAPH_IMAGE = (deviceType: DeviceMapping, deviceId: s
         case DeviceMapping.VERGEIO_NETWORK: return `customer/vergeio/networks/${deviceId}/monitoring/graph_image/${graphId}/`;
         case DeviceMapping.VCLOUD: return `customer/vclouds/virtual_machines/${deviceId}/monitoring/graph_image/${graphId}/`;
         case DeviceMapping.HYPER_V: return `customer/hyperv/vms/${deviceId}/monitoring/graph_image/${graphId}/`;
+        case DeviceMapping.NUTANIX_VIRTUAL_MACHINE: return `customer/nutanix-devices/virtual_machines/${deviceId}/monitoring/graph_image/${graphId}/`;
         case DeviceMapping.ESXI: return `rest/vmware/esxi_vms/${deviceId}/monitoring/graph_image/${graphId}/`;
         case DeviceMapping.OPENSTACK_VIRTUAL_MACHINE: return `rest/openstack/migration/${deviceId}/monitoring/graph_image/${graphId}/`;
         case DeviceMapping.MAC_MINI: return `customer/macdevices/${deviceId}/monitoring/graph_image/${graphId}/`;
@@ -2585,6 +2593,7 @@ export const ZABBIX_DEVICE_GRAPH_ITEMS = (deviceType: DeviceMapping, deviceId: s
         case DeviceMapping.VERGEIO_NETWORK: return `customer/vergeio/networks/${deviceId}/monitoring/items/`;
         case DeviceMapping.VCLOUD: return `customer/vclouds/virtual_machines/${deviceId}/monitoring/items/`;
         case DeviceMapping.HYPER_V: return `customer/hyperv/vms/${deviceId}/monitoring/items/`;
+        case DeviceMapping.NUTANIX_VIRTUAL_MACHINE: return `customer/nutanix-devices/virtual_machines/${deviceId}/monitoring/items/`;
         case DeviceMapping.ESXI: return `rest/vmware/esxi_vms/${deviceId}/monitoring/items/`;
         case DeviceMapping.OPENSTACK_VIRTUAL_MACHINE: return `rest/openstack/migration/${deviceId}/monitoring/items/`;
         case DeviceMapping.MAC_MINI: return `customer/macdevices/${deviceId}/monitoring/items/`;
@@ -2640,6 +2649,7 @@ export const ZABBIX_DEVICE_GRAPH_NUMBERIC_ITEMS = (deviceType: DeviceMapping, de
         case DeviceMapping.VERGEIO_NETWORK: return `customer/vergeio/networks/${deviceId}/monitoring/numeric_items/`;
         case DeviceMapping.VCLOUD: return `customer/vclouds/virtual_machines/${deviceId}/monitoring/numeric_items/`;
         case DeviceMapping.HYPER_V: return `customer/hyperv/vms/${deviceId}/monitoring/numeric_items/`;
+        case DeviceMapping.NUTANIX_VIRTUAL_MACHINE: return `customer/nutanix-devices/virtual_machines/${deviceId}/monitoring/numeric_items/`;
         case DeviceMapping.ESXI: return `rest/vmware/esxi_vms/${deviceId}/monitoring/numeric_items/`;
         case DeviceMapping.OPENSTACK_VIRTUAL_MACHINE: return `rest/openstack/migration/${deviceId}/monitoring/numeric_items/`;
         case DeviceMapping.MAC_MINI: return `customer/macdevices/${deviceId}/monitoring/numeric_items/`;
@@ -2693,6 +2703,7 @@ export const ZABBIX_SENSOR_DATA_BY_DEVICE_TYPE = (deviceType: DeviceMapping, dev
         case DeviceMapping.VERGEIO_NETWORK: return `customer/vergeio/networks/${deviceId}/monitoring/sensor_data/`;
         case DeviceMapping.VCLOUD: return `customer/vclouds/virtual_machines/${deviceId}/monitoring/sensor_data/`;
         case DeviceMapping.HYPER_V: return `customer/hyperv/vms/${deviceId}/monitoring/sensor_data/`;
+        case DeviceMapping.NUTANIX_VIRTUAL_MACHINE: return `customer/nutanix-devices/virtual_machines/${deviceId}/monitoring/sensor_data/`;
         case DeviceMapping.ESXI: return `rest/vmware/esxi_vms/${deviceId}/monitoring/sensor_data/`;
         case DeviceMapping.OPENSTACK_VIRTUAL_MACHINE: return `rest/openstack/migration/${deviceId}/monitoring/sensor_data/`;
         case DeviceMapping.MAC_MINI: return `customer/macdevices/${deviceId}/monitoring/sensor_data/`;
@@ -2724,6 +2735,7 @@ export const TRIGGERS_BY_DEVICE_TYPE = (deviceType: DeviceMapping, deviceId: str
         case DeviceMapping.VERGEIO_NETWORK: return `customer/vergeio/networks/${deviceId}/monitoring/triggers/${triggerId ? triggerId.concat('/') : ''}`;
         case DeviceMapping.VCLOUD: return `customer/vclouds/virtual_machines/${deviceId}/monitoring/triggers/${triggerId ? triggerId.concat('/') : ''}`;
         case DeviceMapping.HYPER_V: return `customer/hyperv/vms/${deviceId}/monitoring/triggers/${triggerId ? triggerId.concat('/') : ''}`;
+        case DeviceMapping.NUTANIX_VIRTUAL_MACHINE: return `customer/nutanix-devices/virtual_machines/${deviceId}/monitoring/triggers/${triggerId ? triggerId.concat('/') : ''}`;
         case DeviceMapping.ESXI: return `rest/vmware/esxi_vms/${deviceId}/monitoring/triggers/${triggerId ? triggerId.concat('/') : ''}`;
         case DeviceMapping.OPENSTACK_VIRTUAL_MACHINE: return `rest/openstack/migration/${deviceId}/monitoring/triggers/${triggerId ? triggerId.concat('/') : ''}`;
         case DeviceMapping.MAC_MINI: return `customer/macdevices/${deviceId}/monitoring/triggers/${triggerId ? triggerId.concat('/') : ''}`;
@@ -2810,6 +2822,7 @@ export const GET_SCRIPT = (deviceType?: DeviceMapping) => {
         case DeviceMapping.PROXMOX: return `ssr/scripts/?device=Virtual%20Machines`;
         case DeviceMapping.VMWARE_VIRTUAL_MACHINE: return `ssr/scripts/?device=Virtual%20Machines`;
         case DeviceMapping.HYPER_V: return `ssr/scripts/?device=Virtual%20Machines`;
+        case DeviceMapping.NUTANIX_VIRTUAL_MACHINE: return `ssr/scripts/?device=Virtual%20Machines`;
         case DeviceMapping.G3_KVM: return `ssr/scripts/?device=Virtual%20Machines`;
         case DeviceMapping.OPENSTACK_VIRTUAL_MACHINE: return `ssr/scripts/?device=Virtual%20Machines`;
         default: return `ssr/scripts/`;
@@ -2962,6 +2975,7 @@ export const ZABBIX_DEVICE_GRAPH_BY_DEVICE_TYPE = (deviceType: DeviceMapping, de
         case DeviceMapping.VERGEIO_NETWORK: return `customer/vergeio/networks/${deviceId}/monitoring/preview_graph_image/${graphId}/`;
         case DeviceMapping.VCLOUD: return `customer/vclouds/virtual_machines/${deviceId}/monitoring/preview_graph_image/${graphId}/`;
         case DeviceMapping.HYPER_V: return `customer/hyperv/vms/${deviceId}/monitoring/preview_graph_image/${graphId}/`;
+        case DeviceMapping.NUTANIX_VIRTUAL_MACHINE: return `customer/nutanix-devices/virtual_machines/${deviceId}/monitoring/preview_graph_image/${graphId}/`;
         case DeviceMapping.ESXI: return `customer/vmware/esxi_vms/${deviceId}/monitoring/preview_graph_image/${graphId}/`;
         case DeviceMapping.OPENSTACK_VIRTUAL_MACHINE: return `customer/openstack/migration/${deviceId}/monitoring/preview_graph_image/${graphId}/`;
         case DeviceMapping.CUSTOM_VIRTUAL_MACHINE: return `/customer/virtual_machines/${deviceId}/monitoring/preview_graph_image/${graphId}/`;
@@ -4086,6 +4100,7 @@ export const ZABBIX_DEVICE_EVENTS_BY_DEVICE_TYPE_AND_DEVICE_ID = (deviceType: De
         case DeviceMapping.VERGEIO_NETWORK: return `customer/vergeio/networks/${deviceId}/monitoring/events/`;
         case DeviceMapping.VCLOUD: return `customer/vclouds/virtual_machines/${deviceId}/monitoring/events/`;
         case DeviceMapping.HYPER_V: return `customer/hyperv/vms/${deviceId}/monitoring/events/`;
+        case DeviceMapping.NUTANIX_VIRTUAL_MACHINE: return `customer/nutanix-devices/virtual_machines/${deviceId}/monitoring/events/`;
         case DeviceMapping.ESXI: return `rest/vmware/esxi_vms/${deviceId}/monitoring/events/`;
         case DeviceMapping.OPENSTACK_VIRTUAL_MACHINE: return `rest/openstack/migration/${deviceId}/monitoring/events/`;
         case DeviceMapping.MAC_MINI: return `customer/macdevices/${deviceId}/monitoring/events/`;

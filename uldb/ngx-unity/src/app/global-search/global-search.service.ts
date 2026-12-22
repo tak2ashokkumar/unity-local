@@ -57,6 +57,10 @@ export class GlobalSearchService {
 
   getMonitoringPath(device: GlobalAdvancedSearchViewData) {
     if (device.monitoring) {
+      // Nutanix VM pages open by numeric id. Without the id, the Nutanix VM list is opened instead.
+      if (device.deviceType == 'nutanix') {
+        return device.deviceId ? `/${device.deviceId}/zbx/nutanix-details` : undefined;
+      }
       if (!device.monitoring.configured && !device.monitoring.enabled && !device.monitoring.observium && !device.monitoring.zabbix) {
         return;
       }
@@ -115,6 +119,7 @@ export class GlobalSearchService {
       case 'esxi': return `/unitycloud/devices/vms/esxi`;
       case 'hyperv': return `/unitycloud/devices/vms/hyperv`;
       case 'proxmox': return `/unitycloud/devices/vms/proxmox/`;
+      case 'nutanix': return `/unitycloud/devices/vms/nutanix`;
       case 'g3_kvm': return `/unitycloud/devices/vms/g3kvm/`;
       case 'virtual_machine': return `/unitycloud/devices/vms/custom`;
       case 'aws_vm': return `/unitycloud/devices/vms/aws`;
@@ -129,7 +134,7 @@ export class GlobalSearchService {
     let viewData: GlobalAdvancedSearchViewData[] = [];
     inventory.map(iv => {
       let a: GlobalAdvancedSearchViewData = new GlobalAdvancedSearchViewData();
-      a.deviceId = iv.uuid;
+      a.deviceId = iv.device_type == 'nutanix' ? iv.id?.toString() : iv.uuid;
       a.deviceName = iv.name;
       a.deviceType = iv.device_type;
       a.managementIp = iv.ip_address ? iv.ip_address : 'N/A';
@@ -276,6 +281,11 @@ export const deviceTypes: SharedDOMObjectType[] = [
     name: "proxmox",
     displayName: "Proxmox Virtual Machine",
     mapping: DeviceMapping.PROXMOX
+  },
+  {
+    name: "nutanix",
+    displayName: "Nutanix Virtual Machine",
+    mapping: DeviceMapping.NUTANIX_VIRTUAL_MACHINE
   },
   {
     name: "g3_kvm",

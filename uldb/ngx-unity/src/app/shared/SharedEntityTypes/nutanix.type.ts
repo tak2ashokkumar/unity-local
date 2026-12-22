@@ -355,4 +355,6 @@ export interface NutanixVMDetailsType {
     protection_status: string;
     network_adapters: number;
     cluster_uuid: string;
+    os_type?: string;
+    monitoring?: DeviceMonitoringType;
 }

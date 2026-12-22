@@ -39,7 +39,8 @@ export class AutoRemediationCrudComponent implements OnInit, OnDestroy {
   selectedTask: OrchestrationTaskCrudDataType;
   devices: devicesType[] = [];
   items: ZabbixAnomalyDetectionTriggerGraphItemsType[] = [];
-  deviceTypes: Array<DeviceTypesOptionsType> = deviceTypesOptions;
+  // deviceTypesOptions is shared with the device interface form, which does not support Nutanix VMs.
+  deviceTypes: Array<DeviceTypesOptionsType> = [...deviceTypesOptions, { label: 'Nutanix VM', value: 'nutanix' }];
   autoRemediationDetails: any;
   credentialList: DeviceDiscoveryCredentials[] = [];
   selectedDeviceTypes: string[] = [];

@@ -1,7 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router, ActivatedRoute, ParamMap } from '@angular/router';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { from, Subject, Subscription } from 'rxjs';
+import { mergeMap, takeUntil } from 'rxjs/operators';
 import { cloneDeep as _clone } from 'lodash-es';
 import { AppNotificationService } from 'src/app/shared/app-notification/app-notification.service';
 import { Notification } from 'src/app/shared/app-notification/notification.type';
@@ -21,7 +21,7 @@ import { NutanixVMViewData, VmsListNutanixService } from './vms-list-nutanix.ser
   styleUrls: ['./vms-list-nutanix.component.scss'],
   providers: [VmsListNutanixService]
 })
-export class VmsListNutanixComponent implements OnInit {
+export class VmsListNutanixComponent implements OnInit, OnDestroy {
 
   private pcId: string;
   private ngUnsubscribe = new Subject();
@@ -29,6 +29,7 @@ export class VmsListNutanixComponent implements OnInit {
   currentCriteria: SearchCriteria;
 
   count: number;
+  private monitoringSubscription: Subscription;
 
   constructor(private router: Router,
     private route: ActivatedRoute,
@@ -63,6 +64,7 @@ export class VmsListNutanixComponent implements OnInit {
   }
 
   onSearched(event: string) {
+    this.spinner.start('main');
     this.currentCriteria.searchValue = event;
     this.currentCriteria.pageNo = 1;
     this.getVMData();
@@ -100,6 +102,7 @@ export class VmsListNutanixComponent implements OnInit {
     this.svc.getVMs(this.pcId, this.currentCriteria).pipe(takeUntil(this.ngUnsubscribe)).subscribe(res => {
       this.count = res.count;
       this.viewData = this.svc.converToViewData(res.results);
+      this.getDeviceData();
       this.spinner.stop('main');
     }, () => {
       this.spinner.stop('main');
@@ -110,10 +113,19 @@ export class VmsListNutanixComponent implements OnInit {
     this.svc.getAllNutanixVms(this.currentCriteria).pipe(takeUntil(this.ngUnsubscribe)).subscribe(res => {
       this.count = res.count;
       this.viewData = this.svc.converToViewData(res.results);
+      this.getDeviceData();
       this.spinner.stop('main');
     }, () => {
       this.spinner.stop('main');
     });
+  }
+
+  getDeviceData() {
+    this.monitoringSubscription?.unsubscribe();
+    this.monitoringSubscription = from(this.viewData).pipe(
+      mergeMap(view => this.svc.getDeviceData(view), 4),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
   }
 
   getPercentage(value: string): number {
@@ -128,9 +140,17 @@ export class VmsListNutanixComponent implements OnInit {
   }
 
   goToDetails(view: NutanixVMViewData) {
-    this.storageService.put('device', { name: view.name, deviceType: DeviceMapping.NUTANIX_VIRTUAL_MACHINE }, StorageType.SESSIONSTORAGE);
-    let id = this.pcId ? view.uuid : view.id;
-    this.router.navigate([id, 'details'], { relativeTo: this.route });
+    this.storageService.put('device', { name: view.name, deviceType: DeviceMapping.NUTANIX_VIRTUAL_MACHINE, configured: view.monitoring?.configured }, StorageType.SESSIONSTORAGE);
+    this.router.navigate([view.id, 'zbx', 'nutanix-details'], { relativeTo: this.route });
+  }
+
+  goToStats(view: NutanixVMViewData) {
+    this.storageService.put('device', { name: view.name, deviceType: DeviceMapping.NUTANIX_VIRTUAL_MACHINE, configured: view.monitoring?.configured }, StorageType.SESSIONSTORAGE);
+    if (view.monitoring?.configured && view.monitoring?.enabled) {
+      this.router.navigate([view.id, 'zbx', 'monitoring-graphs'], { relativeTo: this.route });
+    } else {
+      this.router.navigate([view.id, 'zbx', 'configure'], { relativeTo: this.route });
+    }
   }
 
   // saveCriteria() {

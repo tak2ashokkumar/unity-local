@@ -18,12 +18,22 @@ export class NutanixVmsDetailsService {
     return this.http.get<NutanixVMDetailsType>(`customer/nutanix-devices/virtual_machines/${vmId}/`);
   }
 
+  // Nutanix sends the guest OS as free text (e.g. "Ubuntu Linux (64-bit)"); trigger scripts need Windows or Linux.
+  getSSROS(osType: string): string {
+    const os = (osType || '').toLowerCase();
+    if (os.includes('windows')) {
+      return 'Windows';
+    }
+    return ['linux', 'ubuntu', 'centos', 'red hat', 'rhel', 'debian', 'suse', 'fedora'].some(name => os.includes(name)) ? 'Linux' : null;
+  }
+
   buildForm(data: NutanixVMDetailsType): FormGroup {
     return this.builder.group({
       'name': [data.name, [Validators.required]],
       'uuid': [data.uuid, [Validators.required]],
       'cluster': [data.cluster, [Validators.required]],
       'power_state': [data.power_state, [Validators.required]],
+      'os_type': [data.os_type || 'Not Available'],
       'host_name': [data.host_name, [Validators.required]],
       'host_uuid': [data.host_uuid, [Validators.required]],
       'ip_address': [data.ip_address[0] ? data.ip_address[0] :'' , [Validators.required, RxwebValidators.ip({ version: IpVersion.AnyOne })]],

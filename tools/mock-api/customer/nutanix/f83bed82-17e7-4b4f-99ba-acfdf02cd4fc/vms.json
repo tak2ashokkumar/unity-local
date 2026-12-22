@@ -22,7 +22,14 @@
     "flash_mode": false,
     "free_storage_pct": "95.52 %",
     "memory_capacity_bytes": 8589934592,
-    "total_storage_bytes": 75161927680
+    "total_storage_bytes": 75161927680,
+    "id": 511,
+    "monitoring": {
+      "configured": false,
+      "enabled": false,
+      "zabbix": true,
+      "observium": false
+    }
   },
   {
     "name": "prism-central-vm",
@@ -47,7 +54,14 @@
     "flash_mode": false,
     "free_storage_pct": "95.65 %",
     "memory_capacity_bytes": 27917287424,
-    "total_storage_bytes": 688743888896
+    "total_storage_bytes": 688743888896,
+    "id": 512,
+    "monitoring": {
+      "configured": false,
+      "enabled": false,
+      "zabbix": true,
+      "observium": false
+    }
   },
   {
     "name": "prism-central",
@@ -70,6 +84,13 @@
     "flash_mode": false,
     "free_storage_pct": "97.67 %",
     "memory_capacity_bytes": 27917287424,
-    "total_storage_bytes": 688743888896
+    "total_storage_bytes": 688743888896,
+    "id": 513,
+    "monitoring": {
+      "configured": false,
+      "enabled": false,
+      "zabbix": true,
+      "observium": false
+    }
   }
 ]

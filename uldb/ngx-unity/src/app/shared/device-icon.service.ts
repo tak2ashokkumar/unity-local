@@ -29,6 +29,7 @@ export class DeviceIconService {
       case DeviceMapping.ESXI:
       case DeviceMapping.HYPER_V:
       case DeviceMapping.PROXMOX:
+      case DeviceMapping.NUTANIX_VIRTUAL_MACHINE:
       case DeviceMapping.G3_KVM:
       case DeviceMapping.CUSTOM_VIRTUAL_MACHINE:
       case DeviceMapping.VIRTUAL_MACHINE: return FaIconMapping.VIRTUAL_MACHINE;
@@ -55,6 +56,7 @@ export class DeviceIconService {
       case DeviceMapping.ESXI:
       case DeviceMapping.HYPER_V:
       case DeviceMapping.PROXMOX:
+      case DeviceMapping.NUTANIX_VIRTUAL_MACHINE:
       case DeviceMapping.G3_KVM:
       case DeviceMapping.CUSTOM_VIRTUAL_MACHINE:
       case DeviceMapping.VIRTUAL_MACHINE: return VM_SVG_ICON(nodeColors, badgeColors);

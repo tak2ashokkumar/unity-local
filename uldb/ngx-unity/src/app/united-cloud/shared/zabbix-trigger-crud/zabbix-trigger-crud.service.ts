@@ -41,6 +41,12 @@ export class ZabbixTriggerCrudService {
       case DeviceMapping.G3_KVM:
         params = params.append('device', 'Virtual Machines').append('ssr_os', device.ssr_os);
         break;
+      case DeviceMapping.NUTANIX_VIRTUAL_MACHINE:
+        params = params.append('device', 'Virtual Machines');
+        if (device.ssr_os) {
+          params = params.append('ssr_os', device.ssr_os);
+        }
+        break;
     }
     return this.http.get<ZabbixTriggerScriptViewdata[]>(ZABBIX_TRIGGER_SCRIPTS(), { params: params });
   }

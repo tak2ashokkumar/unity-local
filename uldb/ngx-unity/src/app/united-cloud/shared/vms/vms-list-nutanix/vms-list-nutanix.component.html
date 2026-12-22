@@ -17,8 +17,8 @@
             <div class="card-body py-2">
                 <div class="row mx-0 d-flex justify-content-between align-items-center pb-2">
                     <div class="w-25">
-                        <!-- <search-box [searchValue]="currentCriteria.searchValue"
-                            (searched)="onSearched($event)"></search-box> -->
+                        <search-box [searchValue]="currentCriteria.searchValue"
+                            (searched)="onSearched($event)"></search-box>
                     </div>
                     <div>
                         <table-page-size [currentPageSize]="currentCriteria.pageSize" [totalCount]="count"
@@ -29,6 +29,7 @@
                     <thead class="bg-light">
                         <tr>
                             <th>VM Name</th>
+                            <th>Status</th>
                             <th>Host</th>
                             <th>IP Address</th>
                             <th>Cores</th>
@@ -46,6 +47,14 @@
                                     moduleName="Monitoring" accessType="View Monitoring"
                                     elementType="div">{{view.name}}</button>
                             </td>
+                            <td class="tdw-10">
+                                <div [popover]="monitoringDetails" triggers="mouseenter:mouseleave" container="body">
+                                    <shared-device-status [status]="view.deviceStatus"></shared-device-status>
+                                </div>
+                                <ng-template #monitoringDetails>
+                                    <devices-popover [data]="view.popOverDetails"></devices-popover>
+                                </ng-template>
+                            </td>
                             <td class="tdw-15">
                                 <div [tooltip]="view.hostName">{{view.hostName}}</div>
                             </td>
@@ -55,7 +64,7 @@
                             <td class="tdw-5">
                                 <div [tooltip]="view.cores">{{view.cores}}</div>
                             </td>
-                            <td class="tdw-20">
+                            <td class="tdw-15">
                                 <ng-container [ngTemplateOutlet]='storageCapacity'
                                     [ngTemplateOutletContext]="{view:view}"></ng-container>
                             </td>
@@ -66,6 +75,10 @@
                                 <div [tooltip]="view.memoryUsage">{{view.memoryUsage}}</div>
                             </td>
                             <td class="action-icons-column">
+                                <button class="action-icons mb-0 fas fa-chart-line font-sm ml-1" container="body"
+                                    [tooltip]="view.statsTooltipMessage" (click)="goToStats(view)" accessControl
+                                    moduleName="Monitoring" accessType="View Monitoring"
+                                    elementType="actionbtn"></button>
                                 <button class="action-icons mb-0 fas fa-ticket-alt font-sm ml-1"
                                     tooltip="Manage by creating support ticket" (click)="createTicket(view)"></button>
                                 <button class="action-icons mb-0 fas fa-folder-open font-sm ml-1"

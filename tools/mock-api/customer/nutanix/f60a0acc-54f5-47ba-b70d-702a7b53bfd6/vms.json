@@ -26,7 +26,14 @@
       "flash_mode": false,
       "free_storage_pct": "79.99 %",
       "memory_capacity_bytes": 17179869184.0,
-      "total_storage_bytes": 542067822592.0
+      "total_storage_bytes": 542067822592.0,
+      "id": 501,
+      "monitoring": {
+        "configured": true,
+        "enabled": true,
+        "zabbix": true,
+        "observium": false
+      }
     },
     {
       "name": "NTNX-NTNX1-CVM",
@@ -53,7 +60,14 @@
       "flash_mode": false,
       "free_storage_pct": null,
       "memory_capacity_bytes": 21474836480.0,
-      "total_storage_bytes": null
+      "total_storage_bytes": null,
+      "id": 502,
+      "monitoring": {
+        "configured": false,
+        "enabled": false,
+        "zabbix": true,
+        "observium": false
+      }
     },
     {
       "name": "Deepak_BSM_Windows",
@@ -78,7 +92,14 @@
       "flash_mode": false,
       "free_storage_pct": "100.00 %",
       "memory_capacity_bytes": 2147483648.0,
-      "total_storage_bytes": 37409165312.0
+      "total_storage_bytes": 37409165312.0,
+      "id": 503,
+      "monitoring": {
+        "configured": true,
+        "enabled": false,
+        "zabbix": true,
+        "observium": false
+      }
     },
     {
       "name": "sdxdcinfrasnocp",
@@ -103,7 +124,14 @@
       "flash_mode": false,
       "free_storage_pct": "0.27 %",
       "memory_capacity_bytes": 34359738368.0,
-      "total_storage_bytes": 130137509376.0
+      "total_storage_bytes": 130137509376.0,
+      "id": 504,
+      "monitoring": {
+        "configured": true,
+        "enabled": true,
+        "zabbix": true,
+        "observium": false
+      }
     },
     {
       "name": "Veeam_proxy_server",
@@ -128,7 +156,14 @@
       "flash_mode": false,
       "free_storage_pct": "69.89 %",
       "memory_capacity_bytes": 8589934592.0,
-      "total_storage_bytes": 59023588352.0
+      "total_storage_bytes": 59023588352.0,
+      "id": 505,
+      "monitoring": {
+        "configured": false,
+        "enabled": false,
+        "zabbix": true,
+        "observium": false
+      }
     },
     {
       "name": "NTNX-NTNX2-CVM",
@@ -155,7 +190,14 @@
       "flash_mode": false,
       "free_storage_pct": null,
       "memory_capacity_bytes": 21474836480.0,
-      "total_storage_bytes": null
+      "total_storage_bytes": null,
+      "id": 506,
+      "monitoring": {
+        "configured": false,
+        "enabled": false,
+        "zabbix": true,
+        "observium": false
+      }
     },
     {
       "name": "rhel_mig1",
@@ -180,7 +222,14 @@
       "flash_mode": false,
       "free_storage_pct": "92.99 %",
       "memory_capacity_bytes": 17179869184.0,
-      "total_storage_bytes": 183609851904.0
+      "total_storage_bytes": 183609851904.0,
+      "id": 507,
+      "monitoring": {
+        "configured": false,
+        "enabled": false,
+        "zabbix": true,
+        "observium": false
+      }
     },
     {
       "name": "NTNX-NTNX3-CVM",
@@ -207,7 +256,14 @@
       "flash_mode": false,
       "free_storage_pct": null,
       "memory_capacity_bytes": 21474836480.0,
-      "total_storage_bytes": null
+      "total_storage_bytes": null,
+      "id": 508,
+      "monitoring": {
+        "configured": false,
+        "enabled": false,
+        "zabbix": true,
+        "observium": false
+      }
     },
     {
       "name": "Linux_VM",
@@ -232,7 +288,14 @@
       "flash_mode": false,
       "free_storage_pct": "80.15 %",
       "memory_capacity_bytes": 4294967296.0,
-      "total_storage_bytes": 53687091200.0
+      "total_storage_bytes": 53687091200.0,
+      "id": 509,
+      "monitoring": {
+        "configured": false,
+        "enabled": false,
+        "zabbix": true,
+        "observium": false
+      }
     },
     {
       "name": "pranesh_js",
@@ -257,7 +320,14 @@
       "flash_mode": false,
       "free_storage_pct": "50.62 %",
       "memory_capacity_bytes": 17179869184.0,
-      "total_storage_bytes": 536870912000.0
+      "total_storage_bytes": 536870912000.0,
+      "id": 510,
+      "monitoring": {
+        "configured": false,
+        "enabled": false,
+        "zabbix": true,
+        "observium": false
+      }
     }
   ]
 }

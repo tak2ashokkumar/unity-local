@@ -6,7 +6,7 @@
                     <div class="w-75 py-1">
                         <span> Details</span>
                     </div>
-                    <div class="w-25 text-right text-warning font-weight-normal">
+                    <div class="w-25 text-right text-warning font-weight-normal" *ngIf="!isMonitoringTab">
                         <a class="nav-link py-0" (click)="goBack()">
                             <i class="fa fa-arrow-left">&nbsp;</i>
                             <span>Nutanix List</span>
@@ -42,6 +42,13 @@
                                         formControlName="power_state" [class.is-invalid]="detailFormErrors.power_state">
                                     <div class="invalid-feedback text-left" *ngIf="detailFormErrors.power_state">
                                         {{detailFormErrors.power_state}}</div>
+                                </div>
+                            </div>
+
+                            <div class="form-group row">
+                                <label for="os_type" class="col-3 col-form-label">OS Type</label>
+                                <div class="col-9">
+                                    <input id="os_type" class="form-control" type="text" formControlName="os_type">
                                 </div>
                             </div>
 

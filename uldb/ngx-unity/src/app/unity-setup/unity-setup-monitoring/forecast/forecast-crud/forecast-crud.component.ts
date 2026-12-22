@@ -35,7 +35,8 @@ export class ForecastCrudComponent implements OnInit {
   credentialList: DeviceDiscoveryCredentials[] = [];
   forecastDetails: any;
   nonFieldErr: string = "";
-  deviceTypes: Array<DeviceTypesOptionsType> = deviceTypesOptions;
+  // deviceTypesOptions is shared with the device interface form, which does not support Nutanix VMs.
+  deviceTypes: Array<DeviceTypesOptionsType> = [...deviceTypesOptions, { label: 'Nutanix VM', value: 'nutanix' }];
   devices: devicesType[] = [];
   items: ZabbixAnomalyDetectionTriggerGraphItemsType[] = [];
   operators = OPERATORS;

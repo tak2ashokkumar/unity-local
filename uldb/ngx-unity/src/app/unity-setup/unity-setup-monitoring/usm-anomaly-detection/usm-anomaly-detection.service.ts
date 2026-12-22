@@ -31,6 +31,8 @@ export class UsmAnomalyDetectionService {
       view.deviceName = d.device_name;
       view.deviceType = d.device_type;
       view.deviceId = d.device_uuid;
+      // Nutanix VM trigger APIs need the numeric id, the other devices use the uuid.
+      view.triggerDeviceId = d.device_type == 'nutanix' && d.device_id ? d.device_id.toString() : d.device_uuid;
       view.triggerId = d.trigger_details?.trigger_id;
       view.triggerName = d.trigger_details?.name;
       view.triggerCreatedOn = d.created_on ? this.utilSvc.toUnityOneDateFormat(d.created_on) : 'NA';
@@ -70,17 +72,17 @@ export class UsmAnomalyDetectionService {
 
   enableTrigger(device: anomalyDetectionViewData, triggerId: string) {
     let deviceTypeMapped = this.utilSvc.getDeviceMappingByDeviceType(device.deviceType);
-    return this.http.post(ENABLE_TRIGGER(deviceTypeMapped, device.deviceId, triggerId), {});
+    return this.http.post(ENABLE_TRIGGER(deviceTypeMapped, device.triggerDeviceId, triggerId), {});
   }
 
   disableTrigger(device: anomalyDetectionViewData, triggerId: string) {
     let deviceTypeMapped = this.utilSvc.getDeviceMappingByDeviceType(device.deviceType);
-    return this.http.post(DISABLE_TRIGGER(deviceTypeMapped, device.deviceId, triggerId), {});
+    return this.http.post(DISABLE_TRIGGER(deviceTypeMapped, device.triggerDeviceId, triggerId), {});
   }
 
   deleteTrigger(device: anomalyDetectionViewData, triggerId: string) {
     let deviceTypeMapped = this.utilSvc.getDeviceMappingByDeviceType(device.deviceType);
-    return this.http.delete(TRIGGERS_BY_DEVICE_TYPE(deviceTypeMapped, device.deviceId, triggerId));
+    return this.http.delete(TRIGGERS_BY_DEVICE_TYPE(deviceTypeMapped, device.triggerDeviceId, triggerId));
   }
 
 }
@@ -93,6 +95,7 @@ export class anomalyDetectionViewData {
   deviceName: string;
   deviceType: string;
   deviceId: string;
+  triggerDeviceId: string;
 
   triggerId: number;
   triggerName: string;
@@ -117,6 +120,7 @@ export interface anomalyDetectionType {
   device_name: string;
   device_type: string;
   device_uuid: string;
+  device_id?: number;
   created_on: string;
   trigger_details: anomalyDetectionTriggerDetailsType;
 }

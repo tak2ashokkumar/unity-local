@@ -1,4 +1,5 @@
 export interface GlobalAdvancedSearchResult {
+    id?: number;
     uuid: string;
     name: string;
     device_type: string;

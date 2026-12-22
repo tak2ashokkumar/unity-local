@@ -109,6 +109,8 @@ export class DevicesMonitoringConfigComponent implements OnInit, OnDestroy {
       DeviceMapping.VERGEIO_CLUSTER,
       DeviceMapping.VERGEIO_DATASTORE,
       DeviceMapping.VERGEIO_NETWORK,
+      DeviceMapping.NUTANIX_ACCOUNT,
+      DeviceMapping.NUTANIX_VIRTUAL_MACHINE,
       DeviceMapping.RFID_READER
     ]);
     this.isAPIOptionRequired = apiDeviceTypes.has(this.device?.deviceType) || this.device?.hasPureOs || this.device?.devicePlatform === 'Dell Storage';
@@ -175,7 +177,8 @@ export class DevicesMonitoringConfigComponent implements OnInit, OnDestroy {
     this.spinnerService.start('main');
     this.configSvc.getDeviceMonitoring(this.itemId, this.device.deviceType).pipe(takeUntil(this.ngUnsubscribe)).subscribe(res => {
       this.monitoring = res.monitoring;
-      this.platformType = res.os_type || '';
+      // Nutanix sends the guest OS as free text (e.g. "Ubuntu Linux (64-bit)"), so keep both SSH and WinRM available.
+      this.platformType = this.device.deviceType == DeviceMapping.NUTANIX_VIRTUAL_MACHINE ? '' : (res.os_type || '');
       this.getMonitoringDetails();
     }, err => {
       this.spinnerService.stop('main');
@@ -334,6 +337,8 @@ export class DevicesMonitoringConfigComponent implements OnInit, OnDestroy {
         DeviceMapping.VERGEIO_CLUSTER,
         DeviceMapping.VERGEIO_DATASTORE,
         DeviceMapping.VERGEIO_NETWORK,
+        DeviceMapping.NUTANIX_ACCOUNT,
+        DeviceMapping.NUTANIX_VIRTUAL_MACHINE,
         DeviceMapping.RFID_READER]
         .includes(this.device.deviceType) || this.device.hasPureOs || this.device.devicePlatform === 'Dell Storage';
       this.showSNMPTrap = false;
@@ -389,6 +394,8 @@ export class DevicesMonitoringConfigComponent implements OnInit, OnDestroy {
             DeviceMapping.VERGEIO_CLUSTER,
             DeviceMapping.VERGEIO_DATASTORE,
             DeviceMapping.VERGEIO_NETWORK,
+            DeviceMapping.NUTANIX_ACCOUNT,
+            DeviceMapping.NUTANIX_VIRTUAL_MACHINE,
             DeviceMapping.RFID_READER]
             .includes(this.device.deviceType) || this.device.hasPureOs;
         }
@@ -535,7 +542,8 @@ export class DevicesMonitoringConfigComponent implements OnInit, OnDestroy {
       }
       let arr = [DeviceMapping.AZURE_VIRTUAL_MACHINE, DeviceMapping.VMWARE_VIRTUAL_MACHINE, DeviceMapping.VCLOUD, DeviceMapping.HYPER_V,
       DeviceMapping.ESXI, DeviceMapping.OPENSTACK_VIRTUAL_MACHINE, DeviceMapping.CUSTOM_VIRTUAL_MACHINE, DeviceMapping.HYPERVISOR,
-      DeviceMapping.STORAGE_DEVICES, DeviceMapping.CONTAINER_CONTROLLER, DeviceMapping.MAC_MINI, DeviceMapping.VERGEIO_VIRTUAL_MACHINE]
+      DeviceMapping.STORAGE_DEVICES, DeviceMapping.CONTAINER_CONTROLLER, DeviceMapping.MAC_MINI, DeviceMapping.VERGEIO_VIRTUAL_MACHINE,
+      DeviceMapping.NUTANIX_VIRTUAL_MACHINE]
       if (this.form.get('connection_type').value == 'Agent' && !arr.includes(this.device.deviceType)) {
         return;
       }
@@ -560,6 +568,11 @@ export class DevicesMonitoringConfigComponent implements OnInit, OnDestroy {
         });
       }
     }
+  }
+
+  // API monitoring of a Nutanix VM belongs to the Nutanix account, so it can be disabled but not deleted here.
+  isMonitoredByNutanixAccount(): boolean {
+    return this.device?.deviceType == DeviceMapping.NUTANIX_VIRTUAL_MACHINE && this.monitoringDetails?.connection_type == 'API';
   }
 
   deleteMonitoringConfig() {

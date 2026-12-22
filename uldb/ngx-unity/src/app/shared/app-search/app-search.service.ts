@@ -48,6 +48,10 @@ export class AppSearchService {
 
   getMonitoringPath(device: GlobalSearchResultViewData) {
     if (device.monitoring) {
+      // Nutanix VM pages open by numeric id. Without the id, the Nutanix VM list is opened instead.
+      if (device.type == 'nutanix') {
+        return device.id ? `/${device.id}/zbx/nutanix-details` : undefined;
+      }
       if (!device.monitoring.configured && !device.monitoring.enabled && !device.monitoring.observium && !device.monitoring.zabbix) {
         return;
       }
@@ -104,6 +108,7 @@ export class AppSearchService {
       case 'esxi': return `/unitycloud/devices/vms/esxi`;
       case 'hyperv': return `/unitycloud/devices/vms/hyperv`;
       case 'proxmox': return `/unitycloud/devices/vms/proxmox/`;
+      case 'nutanix': return `/unitycloud/devices/vms/nutanix`;
       case 'g3_kvm': return `/unitycloud/devices/vms/g3kvm/`;
       case 'virtual_machine': return `/unitycloud/devices/vms/custom`;
       case 'aws_vm': return `/unitycloud/devices/vms/aws`;
@@ -118,7 +123,7 @@ export class AppSearchService {
     let viewData: GlobalSearchResultViewData[] = [];
     results.map(res => {
       let a: GlobalSearchResultViewData = new GlobalSearchResultViewData();
-      a.id = res.uuid;
+      a.id = res.device_type == 'nutanix' ? res.id?.toString() : res.uuid;
       a.name = res.name;
       a.type = res.device_type;
       a.tags = res.tags;

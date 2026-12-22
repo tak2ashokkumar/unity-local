@@ -9,11 +9,22 @@ import { ZabbixVmsDetailsComponent } from "./zabbix-vms-details/zabbix-vms-detai
 import { ZabbixVmsGraphsComponent } from "./zabbix-vms-graphs/zabbix-vms-graphs.component";
 import { SharedInterfaceDetailsComponent } from "src/app/shared/shared-interface-details/shared-interface-details.component";
 import { ZabbixGraphsComponent } from "../../zabbix-graphs/zabbix-graphs.component";
+import { NutanixVmsDetailsComponent } from "../vms-list-nutanix/nutanix-vms-details/nutanix-vms-details.component";
 
 export const ZABBIX_VMS_ROUTES: Routes = [
   {
     path: 'details',
     component: ZabbixVmsDetailsComponent,
+    data: {
+      breadcrumb: {
+        title: 'Details',
+        stepbackCount: 0
+      }
+    }
+  },
+  {
+    path: 'nutanix-details',
+    component: NutanixVmsDetailsComponent,
     data: {
       breadcrumb: {
         title: 'Details',

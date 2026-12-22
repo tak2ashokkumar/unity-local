@@ -206,9 +206,9 @@ export class AllDevicesVmsService {
     data.map(vm => {
       let a: AllVMViewData = new AllVMViewData();
       a.name = vm.name;
-      a.vmId = vm.uuid;
+      a.vmId = vm.id;
       a.deviceType = DeviceMapping.NUTANIX_VIRTUAL_MACHINE;
-      a.deviceStatus = vm?.status == 'Running' ? 'Up' : 'Down';
+      a.deviceStatus = vm.power_state == 'on' ? 'Up' : 'Down';
       a.statsTooltipMessage = 'Nutanix VM Statistics';
       a.monitoring = vm.monitoring;
       viewData.push(a);
@@ -217,6 +217,9 @@ export class AllDevicesVmsService {
   }
 
   getDeviceData(device: AllVMViewData) {
+    if (!device.monitoring) {
+      return EMPTY;
+    }
     if (device.monitoring && !device.monitoring.configured) {
       device.popOverDetails.uptime = '0';
       if (device.deviceType == DeviceMapping.CUSTOM_VIRTUAL_MACHINE || device.deviceType == DeviceMapping.VMWARE_VIRTUAL_MACHINE) {

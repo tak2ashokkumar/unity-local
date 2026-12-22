@@ -279,6 +279,10 @@ export const deviceTypesOptions: Array<DeviceTypesOptionsType> = [
     label: 'Hyper-V VM',
     value: 'hyperv'
   },
+  {
+    label: 'Nutanix VM',
+    value: 'nutanix'
+  },
   // {
   //   label: 'PDU',
   //   value: 'pdu'

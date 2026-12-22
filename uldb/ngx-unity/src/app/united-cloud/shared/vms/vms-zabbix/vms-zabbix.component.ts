@@ -69,7 +69,14 @@ export class VmsZabbixComponent implements OnInit, OnDestroy {
       case DeviceMapping.VCLOUD:
       case DeviceMapping.OPENSTACK_VIRTUAL_MACHINE:
       case DeviceMapping.G3_KVM:
-      case DeviceMapping.PROXMOX: tabs.shift(); break;
+      case DeviceMapping.PROXMOX:
+        // No Details tab for these VMs. Use a copy, so the shared tab list stays complete for the other VM types.
+        tabs = tabs.slice(1);
+        break;
+      // Nutanix VMs have their own details page, so only the url of the Details tab differs.
+      case DeviceMapping.NUTANIX_VIRTUAL_MACHINE:
+        tabs = tabs.map(tab => tab.url == 'details' ? { ...tab, url: 'nutanix-details' } : tab);
+        break;
     }
     this.tabData = tabs;
     this.tabData.forEach(tab => {
