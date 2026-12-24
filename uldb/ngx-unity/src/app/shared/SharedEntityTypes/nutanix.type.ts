@@ -27,6 +27,8 @@ export interface NutanixAccountCollector {
 }
 
 export interface NutanixClusterType {
+    id?: number; // sent by the list API only, used in the statistics URLs
+    monitoring?: DeviceMonitoringType;
     name: string;
     uuid: string;
     aos_version: string;
@@ -142,6 +144,8 @@ export interface NutanixHostType {
 }
 
 export interface NutanixHostDetailsType {
+    id?: number; // sent by the list API only, used in the statistics URLs
+    monitoring?: DeviceMonitoringType;
     name: string;
     uuid: string;
     host_ip: string;
@@ -180,6 +184,8 @@ export interface NutanixHostDetailsType {
 
 //Need to Check the list and details API resp( Now both uses same model ) -  if both same no need for details API.
 export interface NutanixDiskType {
+    id?: number; // sent by the list API only, used in the statistics URLs
+    monitoring?: DeviceMonitoringType;
     disk_id: string;
     uuid: string;
     serial_number: string;
@@ -198,6 +204,8 @@ export interface NutanixDiskType {
 }
 
 export interface NutanixStorageContainerType {
+    id?: number; // sent by the list API only, used in the statistics URLs
+    monitoring?: DeviceMonitoringType;
     name: string;
     uuid: string;
     replication_factor: number;
@@ -241,6 +249,8 @@ export interface NutanixStorageContainerDetailsType {
 
 //Need to reverify the API resp with model
 export interface NutanixStoragePoolType {
+    id?: number; // sent by the list API only, used in the statistics URLs
+    monitoring?: DeviceMonitoringType;
     uuid: string;
     name: string;
     disks: number;

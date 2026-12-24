@@ -137,6 +137,11 @@ export class AppUtilityService {
       case 'United_private_cloud_vcenter': return DeviceMapping.UNITED_PRIVATE_CLOUD_VCENTER;
       case 'custom': return DeviceMapping.OTHER_DEVICES;
       case 'nutanix': return DeviceMapping.NUTANIX_VIRTUAL_MACHINE;
+      case 'nutanix_host': return DeviceMapping.NUTANIX_HOST;
+      case 'nutanix_cluster': return DeviceMapping.NUTANIX_CLUSTER;
+      case 'nutanix_storage_pool': return DeviceMapping.NUTANIX_STORAGE_POOL;
+      case 'nutanix_storage_container': return DeviceMapping.NUTANIX_STORAGE_CONTAINER;
+      case 'nutanix_disk': return DeviceMapping.NUTANIX_DISK;
       case 'vergeio': return DeviceMapping.VERGEIO_VIRTUAL_MACHINE;
       case 'sdwan': return DeviceMapping.SDWAN_ACCOUNTS;
       case 'sdwan_device': return DeviceMapping.SDWAN_DEVICES;
@@ -716,6 +721,11 @@ export enum DeviceMapping {
   G3_KVM = 'UnitedPrivateCloud - KVM',
   NUTANIX_ACCOUNT = 'Nutanix',
   NUTANIX_VIRTUAL_MACHINE = 'Nutanix VM',
+  NUTANIX_CLUSTER = 'Nutanix Cluster',
+  NUTANIX_HOST = 'Nutanix Host',
+  NUTANIX_STORAGE_POOL = 'Nutanix Storage Pool',
+  NUTANIX_STORAGE_CONTAINER = 'Nutanix Storage Container',
+  NUTANIX_DISK = 'Nutanix Disk',
   VERGEIO_ACCOUNT = 'VergeIO',
   VERGEIO_VIRTUAL_MACHINE = 'VergeIO VM',
   VERGEIO_CLUSTER = 'VergeIO Cluster',

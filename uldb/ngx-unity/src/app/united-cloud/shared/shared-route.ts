@@ -373,6 +373,17 @@ const NUTANIX_ROUTES: Routes = [
         }
     },
     {
+        path: 'clusters/:deviceid/zbx',
+        component: NutanixZabbixComponent,
+        data: {
+            breadcrumb: {
+                title: 'Clusters',
+                stepbackCount: 2
+            }
+        },
+        children: NUTANIX_ZABBIX_ROUTES
+    },
+    {
         path: 'clusters/:clusterId/details',
         component: NutanixClusterDetailsComponent,
         data: {
@@ -391,6 +402,17 @@ const NUTANIX_ROUTES: Routes = [
                 stepbackCount: 0
             }
         }
+    },
+    {
+        path: 'hosts/:deviceid/zbx',
+        component: NutanixZabbixComponent,
+        data: {
+            breadcrumb: {
+                title: 'Hosts',
+                stepbackCount: 2
+            }
+        },
+        children: NUTANIX_ZABBIX_ROUTES
     },
     {
         path: 'hosts/:hostId/details',
@@ -413,6 +435,17 @@ const NUTANIX_ROUTES: Routes = [
         }
     },
     {
+        path: 'disks/:deviceid/zbx',
+        component: NutanixZabbixComponent,
+        data: {
+            breadcrumb: {
+                title: 'Disks',
+                stepbackCount: 2
+            }
+        },
+        children: NUTANIX_ZABBIX_ROUTES
+    },
+    {
         path: 'disks/:deviceId/details',
         component: NutanixDiskDetailsComponent,
         data: {
@@ -431,6 +464,17 @@ const NUTANIX_ROUTES: Routes = [
                 stepbackCount: 0
             }
         }
+    },
+    {
+        path: 'storagecontainers/:deviceid/zbx',
+        component: NutanixZabbixComponent,
+        data: {
+            breadcrumb: {
+                title: 'Storage Containers',
+                stepbackCount: 2
+            }
+        },
+        children: NUTANIX_ZABBIX_ROUTES
     },
     {
         path: 'storagecontainers/:scId/details',
@@ -471,6 +515,17 @@ const NUTANIX_ROUTES: Routes = [
                 stepbackCount: 0
             }
         }
+    },
+    {
+        path: 'storagepools/:deviceid/zbx',
+        component: NutanixZabbixComponent,
+        data: {
+            breadcrumb: {
+                title: 'Storage Pools',
+                stepbackCount: 2
+            }
+        },
+        children: NUTANIX_ZABBIX_ROUTES
     },
     {
         path: 'storagepools/:spId/details',

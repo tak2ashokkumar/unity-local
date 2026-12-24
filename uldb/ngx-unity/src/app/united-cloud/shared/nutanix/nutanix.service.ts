@@ -7,7 +7,7 @@ import { AppLevelService } from 'src/app/app-level.service';
 import { CeleryTask } from 'src/app/shared/SharedEntityTypes/celery-task.type';
 import { KubernetesPodType } from 'src/app/shared/SharedEntityTypes/kubernetes.type';
 import { PaginatedResult } from 'src/app/shared/SharedEntityTypes/paginated.type';
-import { PrivateCloudType } from 'src/app/shared/SharedEntityTypes/private-cloud.type';
+import { PrivateCloudRemoteWebAccessType, PrivateCloudType } from 'src/app/shared/SharedEntityTypes/private-cloud.type';
 import { TaskStatus } from 'src/app/shared/SharedEntityTypes/task-status.type';
 import { PRIVATE_CLOUD_BY_ID, VM_LIST_BY_PLATFORM, PRIVATE_CLOUD_WIDGET_DATA, PRIVATE_CLOUD_ESXI_WIDGET_DATA, PRIVATE_CLOUD_CUSTOM_DEVICES, PRIVATE_CLOUD_CONTAINERS_PODS, POLL_PRIVATE_CLOUD_UPDATE } from 'src/app/shared/api-endpoint.const';
 import { PlatFormMapping } from 'src/app/shared/app-utility/app-utility.service';
@@ -96,6 +96,16 @@ export class NutanixService {
         view.newTabWebAccessUrl = data.proxy.proxy_fqdn;
         view.newTabTooltipMessage = view.isNewTabEnabled ? 'Manage In New Tab' : 'Device Not Configured';
         view.deviceType = 'vclouds/instance';
+      } else if (platFormType == PlatFormMapping.NUTANIX) {
+        view.remoteWebAccess = data.remote_web_access;
+        view.isSameTabEnabled = false;
+        view.sameTabWebAccessUrl = null;
+        view.sameTabTooltipMessage = 'Remote web access opens in a new viewer tab';
+        view.isNewTabEnabled = !!data.remote_web_access?.can_create_session;
+        view.showRemoteWebAccessButton = view.isNewTabEnabled;
+        view.newTabWebAccessUrl = null;
+        view.newTabTooltipMessage = data.remote_web_access?.message || 'Remote web access unavailable';
+        view.deviceType = 'private_cloud';
       }
     } else {
       view.isSameTabEnabled = false;
@@ -199,6 +209,8 @@ export class IconViewData {
   isNewTabEnabled: boolean;
   newTabTooltipMessage: string;
   newTabWebAccessUrl: string;
+  remoteWebAccess?: PrivateCloudRemoteWebAccessType;
+  showRemoteWebAccessButton?: boolean;
 
   canChangePassword: boolean;
   deviceType: string;

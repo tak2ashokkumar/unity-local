@@ -18,7 +18,7 @@ import { ClientSideSearchPipe } from 'src/app/app-filters/client-side-search.pip
 import { UserInfoService } from 'src/app/shared/user-info.service';
 import { DeviceTabData } from '../device-tab/device-tab.component';
 import { SNMPCrudType } from '../entities/snmp-crud.type';
-import { DevicesMonitoringConfigService } from './devices-monitoring-config.service';
+import { DevicesMonitoringConfigService, NUTANIX_RESOURCE_TYPES } from './devices-monitoring-config.service';
 import { AUTH_ALGOS, CRYPTO_ALGOS } from '../../../app-constants'
 import { DeviceDiscoveryAgentConfigurationType } from 'src/app/unity-setup/unity-setup-on-boarding/advanced-discovery-connectivity/agent-config.type';
 
@@ -111,13 +111,14 @@ export class DevicesMonitoringConfigComponent implements OnInit, OnDestroy {
       DeviceMapping.VERGEIO_NETWORK,
       DeviceMapping.NUTANIX_ACCOUNT,
       DeviceMapping.NUTANIX_VIRTUAL_MACHINE,
+      ...NUTANIX_RESOURCE_TYPES,
       DeviceMapping.RFID_READER
     ]);
     this.isAPIOptionRequired = apiDeviceTypes.has(this.device?.deviceType) || this.device?.hasPureOs || this.device?.devicePlatform === 'Dell Storage';
     this.isAgentOptionRequired = !(this.device?.deviceType == DeviceMapping.STORAGE_DEVICES || this.device?.deviceType == DeviceMapping.VIPTELA_ACCOUNT || this.device?.deviceType == DeviceMapping.MERAKI_ACCOUNT || this.device?.deviceType == DeviceMapping.SENSOR || this.device?.deviceType == DeviceMapping.SMART_PDU || this.device?.deviceType == DeviceMapping.RFID_READER);
     this.isSNMPOptionRequired = !(this.device?.deviceType == DeviceMapping.VIPTELA_ACCOUNT || this.device?.deviceType == DeviceMapping.MERAKI_ACCOUNT);
     this.isWmiSshOptionRequired = (this.device?.deviceType == DeviceMapping.VMWARE_VIRTUAL_MACHINE || this.device?.deviceType == DeviceMapping.CUSTOM_VIRTUAL_MACHINE || this.device?.deviceType == DeviceMapping.HYPER_V || this.device?.deviceType == DeviceMapping.VCLOUD || this.device?.deviceType == DeviceMapping.AWS_VIRTUAL_MACHINE || this.device?.deviceType == DeviceMapping.AZURE_VIRTUAL_MACHINE || this.device?.deviceType == DeviceMapping.GCP_VIRTUAL_MACHINE || this.device?.deviceType == DeviceMapping.NUTANIX_VIRTUAL_MACHINE || this.device?.deviceType == DeviceMapping.CONTAINER_CONTROLLER);
-    this.isAPIOnly = this.device?.deviceType === DeviceMapping.VERGEIO_VIRTUAL_MACHINE;
+    this.isAPIOnly = this.device?.deviceType === DeviceMapping.VERGEIO_VIRTUAL_MACHINE || NUTANIX_RESOURCE_TYPES.includes(this.device?.deviceType);
     if (this.isAPIOnly) {
       this.isAgentOptionRequired = false;
       this.isSNMPOptionRequired = false;
@@ -339,6 +340,7 @@ export class DevicesMonitoringConfigComponent implements OnInit, OnDestroy {
         DeviceMapping.VERGEIO_NETWORK,
         DeviceMapping.NUTANIX_ACCOUNT,
         DeviceMapping.NUTANIX_VIRTUAL_MACHINE,
+        ...NUTANIX_RESOURCE_TYPES,
         DeviceMapping.RFID_READER]
         .includes(this.device.deviceType) || this.device.hasPureOs || this.device.devicePlatform === 'Dell Storage';
       this.showSNMPTrap = false;
@@ -396,6 +398,7 @@ export class DevicesMonitoringConfigComponent implements OnInit, OnDestroy {
             DeviceMapping.VERGEIO_NETWORK,
             DeviceMapping.NUTANIX_ACCOUNT,
             DeviceMapping.NUTANIX_VIRTUAL_MACHINE,
+            ...NUTANIX_RESOURCE_TYPES,
             DeviceMapping.RFID_READER]
             .includes(this.device.deviceType) || this.device.hasPureOs;
         }
@@ -570,9 +573,10 @@ export class DevicesMonitoringConfigComponent implements OnInit, OnDestroy {
     }
   }
 
-  // API monitoring of a Nutanix VM belongs to the Nutanix account, so it can be disabled but not deleted here.
+  // API monitoring of a Nutanix VM or resource belongs to the Nutanix account, so it can be disabled but not deleted here.
   isMonitoredByNutanixAccount(): boolean {
-    return this.device?.deviceType == DeviceMapping.NUTANIX_VIRTUAL_MACHINE && this.monitoringDetails?.connection_type == 'API';
+    return NUTANIX_RESOURCE_TYPES.includes(this.device?.deviceType) ||
+      (this.device?.deviceType == DeviceMapping.NUTANIX_VIRTUAL_MACHINE && this.monitoringDetails?.connection_type == 'API');
   }
 
   deleteMonitoringConfig() {

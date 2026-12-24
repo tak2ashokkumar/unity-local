@@ -104,6 +104,15 @@ export class NutanixDisksComponent implements OnInit, OnDestroy {
     this.router.navigate([view.uuid, 'details'], { relativeTo: this.route });
   }
 
+  goToStats(view: NutanixDiskViewData) {
+    this.storageService.put('device', { name: `Disk ${view.diskId}`, deviceType: DeviceMapping.NUTANIX_DISK, configured: view.monitoring?.configured }, StorageType.SESSIONSTORAGE);
+    if (view.monitoring?.configured && view.monitoring?.enabled) {
+      this.router.navigate([view.id, 'zbx', 'monitoring-graphs'], { relativeTo: this.route });
+    } else {
+      this.router.navigate([view.id, 'zbx', 'configure'], { relativeTo: this.route });
+    }
+  }
+
   createTicket(data: NutanixDiskViewData) {
     this.ticketService.createTicket({
       subject: TICKET_SUBJECT(DeviceMapping.DISK, data.hostName), metadata: DISK_TICKET_METADATA(DeviceMapping.DISK, data.hostName, data.storageUsage.toString())

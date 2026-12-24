@@ -1,5 +1,5 @@
 {
-  "status": "done",
+  "status": "compile",
   "assets": {
     "main-88ff548537e9494e2cb4.js": {
       "name": "main-88ff548537e9494e2cb4.js",
@@ -800,21 +800,421 @@
       "name": "vendor-88ff548537e9494e2cb4.js.map.gz",
       "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\vendor-88ff548537e9494e2cb4.js.map.gz",
       "publicPath": "http://localhost:8091/vendor-88ff548537e9494e2cb4.js.map.gz"
+    },
+    "main-16ac821f9568b7fc2863.js": {
+      "name": "main-16ac821f9568b7fc2863.js",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\main-16ac821f9568b7fc2863.js",
+      "publicPath": "http://localhost:8091/main-16ac821f9568b7fc2863.js"
+    },
+    "polyfills-16ac821f9568b7fc2863.js": {
+      "name": "polyfills-16ac821f9568b7fc2863.js",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\polyfills-16ac821f9568b7fc2863.js",
+      "publicPath": "http://localhost:8091/polyfills-16ac821f9568b7fc2863.js"
+    },
+    "runtime-16ac821f9568b7fc2863.js": {
+      "name": "runtime-16ac821f9568b7fc2863.js",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\runtime-16ac821f9568b7fc2863.js",
+      "publicPath": "http://localhost:8091/runtime-16ac821f9568b7fc2863.js"
+    },
+    "vendor-16ac821f9568b7fc2863.js": {
+      "name": "vendor-16ac821f9568b7fc2863.js",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\vendor-16ac821f9568b7fc2863.js",
+      "publicPath": "http://localhost:8091/vendor-16ac821f9568b7fc2863.js"
+    },
+    "main-16ac821f9568b7fc2863.js.map": {
+      "name": "main-16ac821f9568b7fc2863.js.map",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\main-16ac821f9568b7fc2863.js.map",
+      "publicPath": "http://localhost:8091/main-16ac821f9568b7fc2863.js.map"
+    },
+    "polyfills-16ac821f9568b7fc2863.js.map": {
+      "name": "polyfills-16ac821f9568b7fc2863.js.map",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\polyfills-16ac821f9568b7fc2863.js.map",
+      "publicPath": "http://localhost:8091/polyfills-16ac821f9568b7fc2863.js.map"
+    },
+    "runtime-16ac821f9568b7fc2863.js.map": {
+      "name": "runtime-16ac821f9568b7fc2863.js.map",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\runtime-16ac821f9568b7fc2863.js.map",
+      "publicPath": "http://localhost:8091/runtime-16ac821f9568b7fc2863.js.map"
+    },
+    "vendor-16ac821f9568b7fc2863.js.map": {
+      "name": "vendor-16ac821f9568b7fc2863.js.map",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\vendor-16ac821f9568b7fc2863.js.map",
+      "publicPath": "http://localhost:8091/vendor-16ac821f9568b7fc2863.js.map"
+    },
+    "runtime-16ac821f9568b7fc2863.js.gz": {
+      "name": "runtime-16ac821f9568b7fc2863.js.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\runtime-16ac821f9568b7fc2863.js.gz",
+      "publicPath": "http://localhost:8091/runtime-16ac821f9568b7fc2863.js.gz"
+    },
+    "runtime-16ac821f9568b7fc2863.js.map.gz": {
+      "name": "runtime-16ac821f9568b7fc2863.js.map.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\runtime-16ac821f9568b7fc2863.js.map.gz",
+      "publicPath": "http://localhost:8091/runtime-16ac821f9568b7fc2863.js.map.gz"
+    },
+    "polyfills-16ac821f9568b7fc2863.js.gz": {
+      "name": "polyfills-16ac821f9568b7fc2863.js.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\polyfills-16ac821f9568b7fc2863.js.gz",
+      "publicPath": "http://localhost:8091/polyfills-16ac821f9568b7fc2863.js.gz"
+    },
+    "polyfills-16ac821f9568b7fc2863.js.map.gz": {
+      "name": "polyfills-16ac821f9568b7fc2863.js.map.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\polyfills-16ac821f9568b7fc2863.js.map.gz",
+      "publicPath": "http://localhost:8091/polyfills-16ac821f9568b7fc2863.js.map.gz"
+    },
+    "main-16ac821f9568b7fc2863.js.gz": {
+      "name": "main-16ac821f9568b7fc2863.js.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\main-16ac821f9568b7fc2863.js.gz",
+      "publicPath": "http://localhost:8091/main-16ac821f9568b7fc2863.js.gz"
+    },
+    "main-16ac821f9568b7fc2863.js.map.gz": {
+      "name": "main-16ac821f9568b7fc2863.js.map.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\main-16ac821f9568b7fc2863.js.map.gz",
+      "publicPath": "http://localhost:8091/main-16ac821f9568b7fc2863.js.map.gz"
+    },
+    "vendor-16ac821f9568b7fc2863.js.gz": {
+      "name": "vendor-16ac821f9568b7fc2863.js.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\vendor-16ac821f9568b7fc2863.js.gz",
+      "publicPath": "http://localhost:8091/vendor-16ac821f9568b7fc2863.js.gz"
+    },
+    "vendor-16ac821f9568b7fc2863.js.map.gz": {
+      "name": "vendor-16ac821f9568b7fc2863.js.map.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\vendor-16ac821f9568b7fc2863.js.map.gz",
+      "publicPath": "http://localhost:8091/vendor-16ac821f9568b7fc2863.js.map.gz"
+    },
+    "main-b17e521774495f22b8c6.js": {
+      "name": "main-b17e521774495f22b8c6.js",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\main-b17e521774495f22b8c6.js",
+      "publicPath": "http://localhost:8091/main-b17e521774495f22b8c6.js"
+    },
+    "polyfills-b17e521774495f22b8c6.js": {
+      "name": "polyfills-b17e521774495f22b8c6.js",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\polyfills-b17e521774495f22b8c6.js",
+      "publicPath": "http://localhost:8091/polyfills-b17e521774495f22b8c6.js"
+    },
+    "runtime-b17e521774495f22b8c6.js": {
+      "name": "runtime-b17e521774495f22b8c6.js",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\runtime-b17e521774495f22b8c6.js",
+      "publicPath": "http://localhost:8091/runtime-b17e521774495f22b8c6.js"
+    },
+    "vendor-b17e521774495f22b8c6.js": {
+      "name": "vendor-b17e521774495f22b8c6.js",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\vendor-b17e521774495f22b8c6.js",
+      "publicPath": "http://localhost:8091/vendor-b17e521774495f22b8c6.js"
+    },
+    "main-b17e521774495f22b8c6.js.map": {
+      "name": "main-b17e521774495f22b8c6.js.map",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\main-b17e521774495f22b8c6.js.map",
+      "publicPath": "http://localhost:8091/main-b17e521774495f22b8c6.js.map"
+    },
+    "polyfills-b17e521774495f22b8c6.js.map": {
+      "name": "polyfills-b17e521774495f22b8c6.js.map",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\polyfills-b17e521774495f22b8c6.js.map",
+      "publicPath": "http://localhost:8091/polyfills-b17e521774495f22b8c6.js.map"
+    },
+    "runtime-b17e521774495f22b8c6.js.map": {
+      "name": "runtime-b17e521774495f22b8c6.js.map",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\runtime-b17e521774495f22b8c6.js.map",
+      "publicPath": "http://localhost:8091/runtime-b17e521774495f22b8c6.js.map"
+    },
+    "vendor-b17e521774495f22b8c6.js.map": {
+      "name": "vendor-b17e521774495f22b8c6.js.map",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\vendor-b17e521774495f22b8c6.js.map",
+      "publicPath": "http://localhost:8091/vendor-b17e521774495f22b8c6.js.map"
+    },
+    "runtime-b17e521774495f22b8c6.js.gz": {
+      "name": "runtime-b17e521774495f22b8c6.js.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\runtime-b17e521774495f22b8c6.js.gz",
+      "publicPath": "http://localhost:8091/runtime-b17e521774495f22b8c6.js.gz"
+    },
+    "runtime-b17e521774495f22b8c6.js.map.gz": {
+      "name": "runtime-b17e521774495f22b8c6.js.map.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\runtime-b17e521774495f22b8c6.js.map.gz",
+      "publicPath": "http://localhost:8091/runtime-b17e521774495f22b8c6.js.map.gz"
+    },
+    "polyfills-b17e521774495f22b8c6.js.gz": {
+      "name": "polyfills-b17e521774495f22b8c6.js.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\polyfills-b17e521774495f22b8c6.js.gz",
+      "publicPath": "http://localhost:8091/polyfills-b17e521774495f22b8c6.js.gz"
+    },
+    "polyfills-b17e521774495f22b8c6.js.map.gz": {
+      "name": "polyfills-b17e521774495f22b8c6.js.map.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\polyfills-b17e521774495f22b8c6.js.map.gz",
+      "publicPath": "http://localhost:8091/polyfills-b17e521774495f22b8c6.js.map.gz"
+    },
+    "main-b17e521774495f22b8c6.js.gz": {
+      "name": "main-b17e521774495f22b8c6.js.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\main-b17e521774495f22b8c6.js.gz",
+      "publicPath": "http://localhost:8091/main-b17e521774495f22b8c6.js.gz"
+    },
+    "main-b17e521774495f22b8c6.js.map.gz": {
+      "name": "main-b17e521774495f22b8c6.js.map.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\main-b17e521774495f22b8c6.js.map.gz",
+      "publicPath": "http://localhost:8091/main-b17e521774495f22b8c6.js.map.gz"
+    },
+    "vendor-b17e521774495f22b8c6.js.gz": {
+      "name": "vendor-b17e521774495f22b8c6.js.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\vendor-b17e521774495f22b8c6.js.gz",
+      "publicPath": "http://localhost:8091/vendor-b17e521774495f22b8c6.js.gz"
+    },
+    "vendor-b17e521774495f22b8c6.js.map.gz": {
+      "name": "vendor-b17e521774495f22b8c6.js.map.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\vendor-b17e521774495f22b8c6.js.map.gz",
+      "publicPath": "http://localhost:8091/vendor-b17e521774495f22b8c6.js.map.gz"
+    },
+    "main-226f562cc76c3d12c04d.js": {
+      "name": "main-226f562cc76c3d12c04d.js",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\main-226f562cc76c3d12c04d.js",
+      "publicPath": "http://localhost:8091/main-226f562cc76c3d12c04d.js"
+    },
+    "polyfills-226f562cc76c3d12c04d.js": {
+      "name": "polyfills-226f562cc76c3d12c04d.js",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\polyfills-226f562cc76c3d12c04d.js",
+      "publicPath": "http://localhost:8091/polyfills-226f562cc76c3d12c04d.js"
+    },
+    "runtime-226f562cc76c3d12c04d.js": {
+      "name": "runtime-226f562cc76c3d12c04d.js",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\runtime-226f562cc76c3d12c04d.js",
+      "publicPath": "http://localhost:8091/runtime-226f562cc76c3d12c04d.js"
+    },
+    "vendor-226f562cc76c3d12c04d.js": {
+      "name": "vendor-226f562cc76c3d12c04d.js",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\vendor-226f562cc76c3d12c04d.js",
+      "publicPath": "http://localhost:8091/vendor-226f562cc76c3d12c04d.js"
+    },
+    "main-226f562cc76c3d12c04d.js.map": {
+      "name": "main-226f562cc76c3d12c04d.js.map",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\main-226f562cc76c3d12c04d.js.map",
+      "publicPath": "http://localhost:8091/main-226f562cc76c3d12c04d.js.map"
+    },
+    "polyfills-226f562cc76c3d12c04d.js.map": {
+      "name": "polyfills-226f562cc76c3d12c04d.js.map",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\polyfills-226f562cc76c3d12c04d.js.map",
+      "publicPath": "http://localhost:8091/polyfills-226f562cc76c3d12c04d.js.map"
+    },
+    "runtime-226f562cc76c3d12c04d.js.map": {
+      "name": "runtime-226f562cc76c3d12c04d.js.map",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\runtime-226f562cc76c3d12c04d.js.map",
+      "publicPath": "http://localhost:8091/runtime-226f562cc76c3d12c04d.js.map"
+    },
+    "vendor-226f562cc76c3d12c04d.js.map": {
+      "name": "vendor-226f562cc76c3d12c04d.js.map",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\vendor-226f562cc76c3d12c04d.js.map",
+      "publicPath": "http://localhost:8091/vendor-226f562cc76c3d12c04d.js.map"
+    },
+    "runtime-226f562cc76c3d12c04d.js.gz": {
+      "name": "runtime-226f562cc76c3d12c04d.js.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\runtime-226f562cc76c3d12c04d.js.gz",
+      "publicPath": "http://localhost:8091/runtime-226f562cc76c3d12c04d.js.gz"
+    },
+    "runtime-226f562cc76c3d12c04d.js.map.gz": {
+      "name": "runtime-226f562cc76c3d12c04d.js.map.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\runtime-226f562cc76c3d12c04d.js.map.gz",
+      "publicPath": "http://localhost:8091/runtime-226f562cc76c3d12c04d.js.map.gz"
+    },
+    "polyfills-226f562cc76c3d12c04d.js.gz": {
+      "name": "polyfills-226f562cc76c3d12c04d.js.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\polyfills-226f562cc76c3d12c04d.js.gz",
+      "publicPath": "http://localhost:8091/polyfills-226f562cc76c3d12c04d.js.gz"
+    },
+    "polyfills-226f562cc76c3d12c04d.js.map.gz": {
+      "name": "polyfills-226f562cc76c3d12c04d.js.map.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\polyfills-226f562cc76c3d12c04d.js.map.gz",
+      "publicPath": "http://localhost:8091/polyfills-226f562cc76c3d12c04d.js.map.gz"
+    },
+    "main-226f562cc76c3d12c04d.js.gz": {
+      "name": "main-226f562cc76c3d12c04d.js.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\main-226f562cc76c3d12c04d.js.gz",
+      "publicPath": "http://localhost:8091/main-226f562cc76c3d12c04d.js.gz"
+    },
+    "main-226f562cc76c3d12c04d.js.map.gz": {
+      "name": "main-226f562cc76c3d12c04d.js.map.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\main-226f562cc76c3d12c04d.js.map.gz",
+      "publicPath": "http://localhost:8091/main-226f562cc76c3d12c04d.js.map.gz"
+    },
+    "vendor-226f562cc76c3d12c04d.js.gz": {
+      "name": "vendor-226f562cc76c3d12c04d.js.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\vendor-226f562cc76c3d12c04d.js.gz",
+      "publicPath": "http://localhost:8091/vendor-226f562cc76c3d12c04d.js.gz"
+    },
+    "vendor-226f562cc76c3d12c04d.js.map.gz": {
+      "name": "vendor-226f562cc76c3d12c04d.js.map.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\vendor-226f562cc76c3d12c04d.js.map.gz",
+      "publicPath": "http://localhost:8091/vendor-226f562cc76c3d12c04d.js.map.gz"
+    },
+    "main-903647805bf1ac910a70.js": {
+      "name": "main-903647805bf1ac910a70.js",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\main-903647805bf1ac910a70.js",
+      "publicPath": "http://localhost:8091/main-903647805bf1ac910a70.js"
+    },
+    "polyfills-903647805bf1ac910a70.js": {
+      "name": "polyfills-903647805bf1ac910a70.js",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\polyfills-903647805bf1ac910a70.js",
+      "publicPath": "http://localhost:8091/polyfills-903647805bf1ac910a70.js"
+    },
+    "runtime-903647805bf1ac910a70.js": {
+      "name": "runtime-903647805bf1ac910a70.js",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\runtime-903647805bf1ac910a70.js",
+      "publicPath": "http://localhost:8091/runtime-903647805bf1ac910a70.js"
+    },
+    "vendor-903647805bf1ac910a70.js": {
+      "name": "vendor-903647805bf1ac910a70.js",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\vendor-903647805bf1ac910a70.js",
+      "publicPath": "http://localhost:8091/vendor-903647805bf1ac910a70.js"
+    },
+    "main-903647805bf1ac910a70.js.map": {
+      "name": "main-903647805bf1ac910a70.js.map",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\main-903647805bf1ac910a70.js.map",
+      "publicPath": "http://localhost:8091/main-903647805bf1ac910a70.js.map"
+    },
+    "polyfills-903647805bf1ac910a70.js.map": {
+      "name": "polyfills-903647805bf1ac910a70.js.map",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\polyfills-903647805bf1ac910a70.js.map",
+      "publicPath": "http://localhost:8091/polyfills-903647805bf1ac910a70.js.map"
+    },
+    "runtime-903647805bf1ac910a70.js.map": {
+      "name": "runtime-903647805bf1ac910a70.js.map",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\runtime-903647805bf1ac910a70.js.map",
+      "publicPath": "http://localhost:8091/runtime-903647805bf1ac910a70.js.map"
+    },
+    "vendor-903647805bf1ac910a70.js.map": {
+      "name": "vendor-903647805bf1ac910a70.js.map",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\vendor-903647805bf1ac910a70.js.map",
+      "publicPath": "http://localhost:8091/vendor-903647805bf1ac910a70.js.map"
+    },
+    "runtime-903647805bf1ac910a70.js.gz": {
+      "name": "runtime-903647805bf1ac910a70.js.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\runtime-903647805bf1ac910a70.js.gz",
+      "publicPath": "http://localhost:8091/runtime-903647805bf1ac910a70.js.gz"
+    },
+    "runtime-903647805bf1ac910a70.js.map.gz": {
+      "name": "runtime-903647805bf1ac910a70.js.map.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\runtime-903647805bf1ac910a70.js.map.gz",
+      "publicPath": "http://localhost:8091/runtime-903647805bf1ac910a70.js.map.gz"
+    },
+    "polyfills-903647805bf1ac910a70.js.gz": {
+      "name": "polyfills-903647805bf1ac910a70.js.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\polyfills-903647805bf1ac910a70.js.gz",
+      "publicPath": "http://localhost:8091/polyfills-903647805bf1ac910a70.js.gz"
+    },
+    "polyfills-903647805bf1ac910a70.js.map.gz": {
+      "name": "polyfills-903647805bf1ac910a70.js.map.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\polyfills-903647805bf1ac910a70.js.map.gz",
+      "publicPath": "http://localhost:8091/polyfills-903647805bf1ac910a70.js.map.gz"
+    },
+    "main-903647805bf1ac910a70.js.gz": {
+      "name": "main-903647805bf1ac910a70.js.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\main-903647805bf1ac910a70.js.gz",
+      "publicPath": "http://localhost:8091/main-903647805bf1ac910a70.js.gz"
+    },
+    "main-903647805bf1ac910a70.js.map.gz": {
+      "name": "main-903647805bf1ac910a70.js.map.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\main-903647805bf1ac910a70.js.map.gz",
+      "publicPath": "http://localhost:8091/main-903647805bf1ac910a70.js.map.gz"
+    },
+    "vendor-903647805bf1ac910a70.js.gz": {
+      "name": "vendor-903647805bf1ac910a70.js.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\vendor-903647805bf1ac910a70.js.gz",
+      "publicPath": "http://localhost:8091/vendor-903647805bf1ac910a70.js.gz"
+    },
+    "vendor-903647805bf1ac910a70.js.map.gz": {
+      "name": "vendor-903647805bf1ac910a70.js.map.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\vendor-903647805bf1ac910a70.js.map.gz",
+      "publicPath": "http://localhost:8091/vendor-903647805bf1ac910a70.js.map.gz"
+    },
+    "main-543b3d2d2682a30c2232.js": {
+      "name": "main-543b3d2d2682a30c2232.js",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\main-543b3d2d2682a30c2232.js",
+      "publicPath": "http://localhost:8091/main-543b3d2d2682a30c2232.js"
+    },
+    "polyfills-543b3d2d2682a30c2232.js": {
+      "name": "polyfills-543b3d2d2682a30c2232.js",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\polyfills-543b3d2d2682a30c2232.js",
+      "publicPath": "http://localhost:8091/polyfills-543b3d2d2682a30c2232.js"
+    },
+    "runtime-543b3d2d2682a30c2232.js": {
+      "name": "runtime-543b3d2d2682a30c2232.js",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\runtime-543b3d2d2682a30c2232.js",
+      "publicPath": "http://localhost:8091/runtime-543b3d2d2682a30c2232.js"
+    },
+    "vendor-543b3d2d2682a30c2232.js": {
+      "name": "vendor-543b3d2d2682a30c2232.js",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\vendor-543b3d2d2682a30c2232.js",
+      "publicPath": "http://localhost:8091/vendor-543b3d2d2682a30c2232.js"
+    },
+    "main-543b3d2d2682a30c2232.js.map": {
+      "name": "main-543b3d2d2682a30c2232.js.map",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\main-543b3d2d2682a30c2232.js.map",
+      "publicPath": "http://localhost:8091/main-543b3d2d2682a30c2232.js.map"
+    },
+    "polyfills-543b3d2d2682a30c2232.js.map": {
+      "name": "polyfills-543b3d2d2682a30c2232.js.map",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\polyfills-543b3d2d2682a30c2232.js.map",
+      "publicPath": "http://localhost:8091/polyfills-543b3d2d2682a30c2232.js.map"
+    },
+    "runtime-543b3d2d2682a30c2232.js.map": {
+      "name": "runtime-543b3d2d2682a30c2232.js.map",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\runtime-543b3d2d2682a30c2232.js.map",
+      "publicPath": "http://localhost:8091/runtime-543b3d2d2682a30c2232.js.map"
+    },
+    "vendor-543b3d2d2682a30c2232.js.map": {
+      "name": "vendor-543b3d2d2682a30c2232.js.map",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\vendor-543b3d2d2682a30c2232.js.map",
+      "publicPath": "http://localhost:8091/vendor-543b3d2d2682a30c2232.js.map"
+    },
+    "runtime-543b3d2d2682a30c2232.js.gz": {
+      "name": "runtime-543b3d2d2682a30c2232.js.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\runtime-543b3d2d2682a30c2232.js.gz",
+      "publicPath": "http://localhost:8091/runtime-543b3d2d2682a30c2232.js.gz"
+    },
+    "runtime-543b3d2d2682a30c2232.js.map.gz": {
+      "name": "runtime-543b3d2d2682a30c2232.js.map.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\runtime-543b3d2d2682a30c2232.js.map.gz",
+      "publicPath": "http://localhost:8091/runtime-543b3d2d2682a30c2232.js.map.gz"
+    },
+    "polyfills-543b3d2d2682a30c2232.js.gz": {
+      "name": "polyfills-543b3d2d2682a30c2232.js.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\polyfills-543b3d2d2682a30c2232.js.gz",
+      "publicPath": "http://localhost:8091/polyfills-543b3d2d2682a30c2232.js.gz"
+    },
+    "polyfills-543b3d2d2682a30c2232.js.map.gz": {
+      "name": "polyfills-543b3d2d2682a30c2232.js.map.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\polyfills-543b3d2d2682a30c2232.js.map.gz",
+      "publicPath": "http://localhost:8091/polyfills-543b3d2d2682a30c2232.js.map.gz"
+    },
+    "main-543b3d2d2682a30c2232.js.gz": {
+      "name": "main-543b3d2d2682a30c2232.js.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\main-543b3d2d2682a30c2232.js.gz",
+      "publicPath": "http://localhost:8091/main-543b3d2d2682a30c2232.js.gz"
+    },
+    "main-543b3d2d2682a30c2232.js.map.gz": {
+      "name": "main-543b3d2d2682a30c2232.js.map.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\main-543b3d2d2682a30c2232.js.map.gz",
+      "publicPath": "http://localhost:8091/main-543b3d2d2682a30c2232.js.map.gz"
+    },
+    "vendor-543b3d2d2682a30c2232.js.gz": {
+      "name": "vendor-543b3d2d2682a30c2232.js.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\vendor-543b3d2d2682a30c2232.js.gz",
+      "publicPath": "http://localhost:8091/vendor-543b3d2d2682a30c2232.js.gz"
+    },
+    "vendor-543b3d2d2682a30c2232.js.map.gz": {
+      "name": "vendor-543b3d2d2682a30c2232.js.map.gz",
+      "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\vendor-543b3d2d2682a30c2232.js.map.gz",
+      "publicPath": "http://localhost:8091/vendor-543b3d2d2682a30c2232.js.map.gz"
     }
   },
   "chunks": {
     "main": [
       {
-        "name": "main-88ff548537e9494e2cb4.js",
-        "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\main-88ff548537e9494e2cb4.js",
-        "publicPath": "http://localhost:8091/main-88ff548537e9494e2cb4.js"
+        "name": "main-543b3d2d2682a30c2232.js",
+        "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\main-543b3d2d2682a30c2232.js",
+        "publicPath": "http://localhost:8091/main-543b3d2d2682a30c2232.js"
       }
     ],
     "polyfills": [
       {
-        "name": "polyfills-88ff548537e9494e2cb4.js",
-        "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\polyfills-88ff548537e9494e2cb4.js",
-        "publicPath": "http://localhost:8091/polyfills-88ff548537e9494e2cb4.js"
+        "name": "polyfills-543b3d2d2682a30c2232.js",
+        "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\polyfills-543b3d2d2682a30c2232.js",
+        "publicPath": "http://localhost:8091/polyfills-543b3d2d2682a30c2232.js"
       }
     ],
     "styles": [
@@ -826,9 +1226,9 @@
     ],
     "runtime": [
       {
-        "name": "runtime-88ff548537e9494e2cb4.js",
-        "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\runtime-88ff548537e9494e2cb4.js",
-        "publicPath": "http://localhost:8091/runtime-88ff548537e9494e2cb4.js"
+        "name": "runtime-543b3d2d2682a30c2232.js",
+        "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\runtime-543b3d2d2682a30c2232.js",
+        "publicPath": "http://localhost:8091/runtime-543b3d2d2682a30c2232.js"
       }
     ],
     "null": [
@@ -854,9 +1254,9 @@
     ],
     "vendor": [
       {
-        "name": "vendor-88ff548537e9494e2cb4.js",
-        "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\vendor-88ff548537e9494e2cb4.js",
-        "publicPath": "http://localhost:8091/vendor-88ff548537e9494e2cb4.js"
+        "name": "vendor-543b3d2d2682a30c2232.js",
+        "path": "C:\\Users\\AshokKumar\\Desktop\\unity-local\\uldb\\ngx-unity\\dist\\vendor-543b3d2d2682a30c2232.js",
+        "publicPath": "http://localhost:8091/vendor-543b3d2d2682a30c2232.js"
       }
     ],
     "scripts": [

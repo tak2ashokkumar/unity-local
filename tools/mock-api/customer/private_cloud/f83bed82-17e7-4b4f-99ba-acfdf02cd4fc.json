@@ -4,6 +4,18 @@
   "proxy": {},
   "name": "Nutanix",
   "uuid": "f83bed82-17e7-4b4f-99ba-acfdf02cd4fc",
+  "remote_web_access": {
+    "supported": true,
+    "resource_type": "nutanix",
+    "resource_id": "5d85dd62-bb1e-4235-85b9-fe42fe01e2d5",
+    "web_access_enabled": true,
+    "has_permission": true,
+    "collector_associated": true,
+    "collector_state": "online",
+    "collector_state_allows_session": true,
+    "can_create_session": true,
+    "message": "Open Web Console"
+  },
   "platform_type": "Nutanix",
   "customer": {
     "url": "https://unity.unitedlayer.com/rest/fast/org/417/",

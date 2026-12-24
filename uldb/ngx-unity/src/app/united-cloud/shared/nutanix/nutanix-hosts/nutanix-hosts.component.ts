@@ -104,6 +104,15 @@ export class NutanixHostsComponent implements OnInit, OnDestroy {
     this.router.navigate([view.uuid, 'details'], { relativeTo: this.route });
   }
 
+  goToStats(view: NutanixHostViewData) {
+    this.storageService.put('device', { name: view.name, deviceType: DeviceMapping.NUTANIX_HOST, configured: view.monitoring?.configured }, StorageType.SESSIONSTORAGE);
+    if (view.monitoring?.configured && view.monitoring?.enabled) {
+      this.router.navigate([view.id, 'zbx', 'monitoring-graphs'], { relativeTo: this.route });
+    } else {
+      this.router.navigate([view.id, 'zbx', 'configure'], { relativeTo: this.route });
+    }
+  }
+
   createTicket(data: NutanixHostViewData) {
     this.ticketService.createTicket({
       subject: TICKET_SUBJECT(DeviceMapping.HOST, data.name), metadata: HOST_TICKET_METADATA(DeviceMapping.HOST, data.name, data.memoryUsage.toString())

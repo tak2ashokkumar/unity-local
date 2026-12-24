@@ -104,6 +104,15 @@ export class NutanixStorageContainersComponent implements OnInit,OnDestroy {
     this.router.navigate([view.uuid, 'details'], { relativeTo: this.route });
   }
 
+  goToStats(view: NutanixStorageContainersViewData) {
+    this.storageService.put('device', { name: view.name, deviceType: DeviceMapping.NUTANIX_STORAGE_CONTAINER, configured: view.monitoring?.configured }, StorageType.SESSIONSTORAGE);
+    if (view.monitoring?.configured && view.monitoring?.enabled) {
+      this.router.navigate([view.id, 'zbx', 'monitoring-graphs'], { relativeTo: this.route });
+    } else {
+      this.router.navigate([view.id, 'zbx', 'configure'], { relativeTo: this.route });
+    }
+  }
+
   createTicket(data: NutanixStorageContainersViewData) {
     this.ticketService.createTicket({
       subject: TICKET_SUBJECT(DeviceMapping.STORAGE_CONTAINERS, data.name), metadata: STORAGE_CONTAINERS_TICKET_METADATA(DeviceMapping.STORAGE_CONTAINERS, data.name)

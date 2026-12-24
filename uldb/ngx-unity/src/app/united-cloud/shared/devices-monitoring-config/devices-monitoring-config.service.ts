@@ -11,6 +11,15 @@ import { AuthLevelMapping, DeviceMapping, NoWhitespaceValidator, SNMPVersionMapp
 import { SNMPCrudType } from '../entities/snmp-crud.type';
 import { DeviceDiscoveryAgentConfigurationType } from 'src/app/unity-setup/unity-setup-on-boarding/advanced-discovery-connectivity/agent-config.type';
 
+// Nutanix resources with API monitoring only: their hosts are discovered through the Nutanix account.
+export const NUTANIX_RESOURCE_TYPES: DeviceMapping[] = [
+  DeviceMapping.NUTANIX_CLUSTER,
+  DeviceMapping.NUTANIX_HOST,
+  DeviceMapping.NUTANIX_STORAGE_POOL,
+  DeviceMapping.NUTANIX_STORAGE_CONTAINER,
+  DeviceMapping.NUTANIX_DISK
+];
+
 @Injectable({
   providedIn: 'root'
 })
@@ -108,7 +117,7 @@ export class DevicesMonitoringConfigService {
   }
 
   buildForm(obj: SNMPCrudType, deviceType?: string, onPublicCloudVmConfig?: boolean, devicePlatform?: string) {
-    if (deviceType === DeviceMapping.VERGEIO_VIRTUAL_MACHINE || deviceType === DeviceMapping.VERGEIO_CLUSTER || deviceType === DeviceMapping.VERGEIO_DATASTORE || deviceType === DeviceMapping.VERGEIO_NETWORK) {
+    if (deviceType === DeviceMapping.VERGEIO_VIRTUAL_MACHINE || deviceType === DeviceMapping.VERGEIO_CLUSTER || deviceType === DeviceMapping.VERGEIO_DATASTORE || deviceType === DeviceMapping.VERGEIO_NETWORK || NUTANIX_RESOURCE_TYPES.includes(deviceType as DeviceMapping)) {
       this.form = this.builder.group({
         connection_type: ['API', [Validators.required, NoWhitespaceValidator]]
       });

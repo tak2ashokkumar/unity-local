@@ -37,7 +37,7 @@ export class UnityTopologyViewService {
       index === self.findIndex((t) => (t.uuid === value.uuid))
     )
     nodes.map(n => {
-      n.displayType = this.util.getDeviceMappingByDeviceType(n.device_type);
+      n.displayType = this.util.getDeviceMappingByDeviceType(n.device_type) || n.resource_label;
       n.deviceMapping = this.util.getDeviceMappingByDeviceType(n.device_type);
       n.redirectLink = this.dataSvc.getNodeRedirectLink(n);
       n.fa_icon = this.iconService.getIconByDeviceType(this.util.getDeviceMappingByDeviceType(n.device_type));

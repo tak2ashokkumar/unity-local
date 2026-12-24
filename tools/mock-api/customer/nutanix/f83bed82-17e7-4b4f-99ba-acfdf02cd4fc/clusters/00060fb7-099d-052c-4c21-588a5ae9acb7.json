@@ -1,0 +1,83 @@
+{
+  "alert_summary" : {
+    "Critical" : 0,
+    "Information" : 0,
+    "Warning" : 1
+  },
+  "alerts_list" : [
+    {
+      "acknowledged" : false,
+      "alert_id" : "A1001",
+      "durations" : "2 days",
+      "name" : "Cluster has only one host",
+      "resolved" : false,
+      "resolved_time" : null,
+      "severity" : "Warning",
+      "uuid" : "5b7b1c0e-3c52-4f0e-9d2a-6a1f0c8e7d11"
+    }
+  ],
+  "aos_version" : "6.5.2",
+  "cluster_runway" : null,
+  "cpu_capacity" : "67.168 GHz",
+  "cpu_usage" : "10.88 %",
+  "free_storage_pct" : "98.30 %",
+  "health_summary" : {
+    "cluster" : {
+      "error" : 1,
+      "good" : 0,
+      "total" : 1,
+      "warning" : 0
+    },
+    "disk" : {
+      "error" : 0,
+      "good" : 7,
+      "total" : 7,
+      "warning" : 0
+    },
+    "host" : {
+      "error" : 1,
+      "good" : 0,
+      "total" : 1,
+      "warning" : 0
+    },
+    "storage_container" : {
+      "error" : 0,
+      "good" : 3,
+      "total" : 3,
+      "warning" : 0
+    },
+    "storage_pool" : {
+      "error" : 0,
+      "good" : 1,
+      "total" : 1,
+      "warning" : 0
+    },
+    "virtual_disks" : {
+      "total" : 0
+    },
+    "virtual_machine" : {
+      "error" : 0,
+      "good" : 3,
+      "total" : 3,
+      "warning" : 0
+    }
+  },
+  "host_count" : 1,
+  "hypervisor_summary" : "AHV",
+  "hypervisors" : "AHV",
+  "inefficient_vms" : null,
+  "ip_address" : null,
+  "memory_capacity" : "377.5 GB",
+  "memory_usage" : "25.25 %",
+  "name" : "UL-Nutanix-Test",
+  "total_storage" : "4.0 TB",
+  "total_vms" : 3,
+  "upgrade_status" : null,
+  "used_storage" : "69.2 GB",
+  "uuid" : "00060fb7-099d-052c-4c21-588a5ae9acb7",
+  "vm_count" : 3,
+  "vm_summary" : {
+    "off" : 0,
+    "on" : 3
+  }
+}

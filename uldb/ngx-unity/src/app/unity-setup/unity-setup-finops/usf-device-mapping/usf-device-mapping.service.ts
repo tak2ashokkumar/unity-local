@@ -105,6 +105,7 @@ export const deviceTypes: { label: string, value: string }[] = [
   { label: 'ESXI Virtual Machine', value: 'esxi' },
   { label: 'Hyper-V Virtual Machine', value: 'hyperv' },
   { label: 'Nutanix Virtual Machine', value: 'nutanix' },
+  { label: 'Nutanix Host', value: 'nutanix_host' },
   { label: 'OpenStack Virtual Machine', value: 'open_stack' },
   { label: 'Custom Virtual Machine', value: 'virtual_machine' },
 ];

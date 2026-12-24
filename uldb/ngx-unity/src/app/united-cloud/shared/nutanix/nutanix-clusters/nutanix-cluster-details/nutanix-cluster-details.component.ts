@@ -6,6 +6,7 @@ import { StorageService, StorageType } from 'src/app/shared/app-storage/storage.
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntil } from 'rxjs/operators';
 import { AppSpinnerService } from 'src/app/shared/app-spinner/app-spinner.service';
+import { DeviceMapping } from 'src/app/shared/app-utility/app-utility.service';
 import { cloneDeep as _clone } from 'lodash-es';
 import { DeviceTabData } from '../../../device-tab/device-tab.component';
 import { NutanixClusterDetailsType } from 'src/app/shared/SharedEntityTypes/nutanix.type';
@@ -43,7 +44,7 @@ export class NutanixClusterDetailsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.device = <DeviceTabData>this.storageService.getByKey('device', StorageType.SESSIONSTORAGE);
+    this.device = <DeviceTabData>this.storageService.getByKey('device', StorageType.SESSIONSTORAGE) || { name: '', deviceType: DeviceMapping.CLUSTER };
     this.route.paramMap.subscribe((params: ParamMap) => this.device.uuid = params.get('clusterId'));
     this.getClusterDetails();
     this.getClusterGraphs();
@@ -67,6 +68,7 @@ export class NutanixClusterDetailsComponent implements OnInit, OnDestroy {
     this.clusterUsageViewData.form = _clone(this.svc.getForm('CPU'));
     this.svc.getClusterDetails(this.pcId, this.clusterId).pipe(takeUntil(this.ngUnsubscribe)).subscribe(res => {
       this.clusterDetails = res;
+      this.device.name = res?.name || this.device.name;
       this.vmSummaryViewData.chartData = this.svc.convertToVMSummaryChartData(res);
       this.componentSummaryViewData.chartData = this.svc.convertToComponentSummaryChartData(res);
       this.clusterUsageViewData.chartData = this.svc.convertToClusterUsageChartData(this.clusterUsageViewData.options[0], res);

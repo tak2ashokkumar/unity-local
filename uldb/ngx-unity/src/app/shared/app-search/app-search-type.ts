@@ -6,6 +6,7 @@ export interface GlobalSearchResult {
     tags: string[];
     dc_uuid: string;
     monitoring?: GlobalSearchDeviceMonitoringDetails;
+    details_url?: string;
     // account_uuid: string;
 }
 

@@ -1,0 +1,421 @@
+{
+  "links" : [
+    {
+      "relationship" : "contains",
+      "source_uuid" : "f83bed82-17e7-4b4f-99ba-acfdf02cd4fc",
+      "target_uuid" : "00060fb7-099d-052c-4c21-588a5ae9acb7"
+    },
+    {
+      "relationship" : "cluster_member",
+      "source_uuid" : "00060fb7-099d-052c-4c21-588a5ae9acb7",
+      "target_uuid" : "e5babff0-40b7-4639-a7fb-a9395d2c9740"
+    },
+    {
+      "relationship" : "contains",
+      "source_uuid" : "00060fb7-099d-052c-4c21-588a5ae9acb7",
+      "target_uuid" : "d0dd1da6-88db-4538-a384-59dc805baf43"
+    },
+    {
+      "relationship" : "contains",
+      "source_uuid" : "d0dd1da6-88db-4538-a384-59dc805baf43",
+      "target_uuid" : "e92b21cc-bc29-4b6d-a6f9-403f1c3fab60"
+    },
+    {
+      "relationship" : "contains",
+      "source_uuid" : "d0dd1da6-88db-4538-a384-59dc805baf43",
+      "target_uuid" : "2313c063-59b8-4f87-85e9-1a6104751b66"
+    },
+    {
+      "relationship" : "contains",
+      "source_uuid" : "d0dd1da6-88db-4538-a384-59dc805baf43",
+      "target_uuid" : "9b1ab956-ccd0-4182-9e60-11739cdfbc88"
+    },
+    {
+      "relationship" : "hosted_on",
+      "source_uuid" : "e5babff0-40b7-4639-a7fb-a9395d2c9740",
+      "target_uuid" : "1b0e77a5-a4d0-48d1-b4bc-a098ba2deb8d"
+    },
+    {
+      "relationship" : "storage_attachment",
+      "source_uuid" : "e92b21cc-bc29-4b6d-a6f9-403f1c3fab60",
+      "target_uuid" : "1b0e77a5-a4d0-48d1-b4bc-a098ba2deb8d"
+    },
+    {
+      "relationship" : "hosted_on",
+      "source_uuid" : "e5babff0-40b7-4639-a7fb-a9395d2c9740",
+      "target_uuid" : "378a52f6-1c50-4806-96b0-fc5681f9b2a8"
+    },
+    {
+      "relationship" : "storage_attachment",
+      "source_uuid" : "e92b21cc-bc29-4b6d-a6f9-403f1c3fab60",
+      "target_uuid" : "378a52f6-1c50-4806-96b0-fc5681f9b2a8"
+    },
+    {
+      "relationship" : "hosted_on",
+      "source_uuid" : "e5babff0-40b7-4639-a7fb-a9395d2c9740",
+      "target_uuid" : "47c4d01f-f79b-436d-a62a-bf1117cc0f6d"
+    },
+    {
+      "relationship" : "contains",
+      "source_uuid" : "e5babff0-40b7-4639-a7fb-a9395d2c9740",
+      "target_uuid" : "84f12752-5553-4bc9-9916-eae8a7056d4a"
+    },
+    {
+      "relationship" : "contains",
+      "source_uuid" : "e5babff0-40b7-4639-a7fb-a9395d2c9740",
+      "target_uuid" : "499ba0f4-b379-486f-9879-c684697208dc"
+    }
+  ],
+  "nodes" : [
+    {
+      "datacenter" : "DC1",
+      "device_type" : "private_cloud",
+      "ip_address" : "",
+      "name" : "Nutanix",
+      "platform_type" : "Nutanix",
+      "status" : "1",
+      "uuid" : "f83bed82-17e7-4b4f-99ba-acfdf02cd4fc"
+    },
+    {
+      "alert_count" : 0,
+      "alert_data" : [
+        [
+          "Critical",
+          0
+        ],
+        [
+          "Warning",
+          0
+        ],
+        [
+          "Information",
+          0
+        ]
+      ],
+      "configured" : false,
+      "details_url" : "/unitycloud/pccloud/f83bed82-17e7-4b4f-99ba-acfdf02cd4fc/clusters/00060fb7-099d-052c-4c21-588a5ae9acb7/details",
+      "device_type" : "nutanix_cluster",
+      "ip_address" : "",
+      "monitoring_enabled" : false,
+      "name" : "UL-Nutanix-Test",
+      "onboarded" : true,
+      "os" : "",
+      "platform_type" : "Nutanix",
+      "private_cloud_uuid" : "f83bed82-17e7-4b4f-99ba-acfdf02cd4fc",
+      "resource_label" : "Cluster",
+      "resource_type" : "cluster",
+      "status" : "-1",
+      "uuid" : "00060fb7-099d-052c-4c21-588a5ae9acb7"
+    },
+    {
+      "alert_count" : 0,
+      "alert_data" : [
+        [
+          "Critical",
+          0
+        ],
+        [
+          "Warning",
+          0
+        ],
+        [
+          "Information",
+          0
+        ]
+      ],
+      "configured" : false,
+      "details_url" : "/unitycloud/pccloud/f83bed82-17e7-4b4f-99ba-acfdf02cd4fc/hosts/e5babff0-40b7-4639-a7fb-a9395d2c9740/details",
+      "device_type" : "nutanix_host",
+      "ip_address" : "10.192.5.210",
+      "monitoring_enabled" : false,
+      "name" : "NTNX-83323128-A",
+      "onboarded" : true,
+      "os" : "",
+      "platform_type" : "Nutanix",
+      "private_cloud_uuid" : "f83bed82-17e7-4b4f-99ba-acfdf02cd4fc",
+      "resource_label" : "Host",
+      "resource_type" : "host",
+      "status" : "-1",
+      "uuid" : "e5babff0-40b7-4639-a7fb-a9395d2c9740"
+    },
+    {
+      "alert_count" : 0,
+      "alert_data" : [
+        [
+          "Critical",
+          0
+        ],
+        [
+          "Warning",
+          0
+        ],
+        [
+          "Information",
+          0
+        ]
+      ],
+      "configured" : false,
+      "details_url" : "/unitycloud/pccloud/f83bed82-17e7-4b4f-99ba-acfdf02cd4fc/storagepools/d0dd1da6-88db-4538-a384-59dc805baf43/details",
+      "device_type" : "nutanix_storage_pool",
+      "ip_address" : "",
+      "monitoring_enabled" : false,
+      "name" : "default-storage-pool-39150495798959",
+      "onboarded" : true,
+      "os" : "",
+      "platform_type" : "Nutanix",
+      "private_cloud_uuid" : "f83bed82-17e7-4b4f-99ba-acfdf02cd4fc",
+      "resource_label" : "Storage Pool",
+      "resource_type" : "storage_pool",
+      "status" : "-1",
+      "uuid" : "d0dd1da6-88db-4538-a384-59dc805baf43"
+    },
+    {
+      "alert_count" : 0,
+      "alert_data" : [
+        [
+          "Critical",
+          0
+        ],
+        [
+          "Warning",
+          0
+        ],
+        [
+          "Information",
+          0
+        ]
+      ],
+      "configured" : false,
+      "details_url" : "/unitycloud/pccloud/f83bed82-17e7-4b4f-99ba-acfdf02cd4fc/storagecontainers/e92b21cc-bc29-4b6d-a6f9-403f1c3fab60/details",
+      "device_type" : "nutanix_storage_container",
+      "ip_address" : "",
+      "monitoring_enabled" : false,
+      "name" : "default-container-39150495798959",
+      "onboarded" : true,
+      "os" : "",
+      "platform_type" : "Nutanix",
+      "private_cloud_uuid" : "f83bed82-17e7-4b4f-99ba-acfdf02cd4fc",
+      "resource_label" : "Storage Container",
+      "resource_type" : "storage_container",
+      "status" : "-1",
+      "uuid" : "e92b21cc-bc29-4b6d-a6f9-403f1c3fab60"
+    },
+    {
+      "alert_count" : 0,
+      "alert_data" : [
+        [
+          "Critical",
+          0
+        ],
+        [
+          "Warning",
+          0
+        ],
+        [
+          "Information",
+          0
+        ]
+      ],
+      "configured" : false,
+      "details_url" : "/unitycloud/pccloud/f83bed82-17e7-4b4f-99ba-acfdf02cd4fc/storagecontainers/2313c063-59b8-4f87-85e9-1a6104751b66/details",
+      "device_type" : "nutanix_storage_container",
+      "ip_address" : "",
+      "monitoring_enabled" : false,
+      "name" : "NutanixManagementShare",
+      "onboarded" : true,
+      "os" : "",
+      "platform_type" : "Nutanix",
+      "private_cloud_uuid" : "f83bed82-17e7-4b4f-99ba-acfdf02cd4fc",
+      "resource_label" : "Storage Container",
+      "resource_type" : "storage_container",
+      "status" : "-1",
+      "uuid" : "2313c063-59b8-4f87-85e9-1a6104751b66"
+    },
+    {
+      "alert_count" : 0,
+      "alert_data" : [
+        [
+          "Critical",
+          0
+        ],
+        [
+          "Warning",
+          0
+        ],
+        [
+          "Information",
+          0
+        ]
+      ],
+      "configured" : false,
+      "details_url" : "/unitycloud/pccloud/f83bed82-17e7-4b4f-99ba-acfdf02cd4fc/storagecontainers/9b1ab956-ccd0-4182-9e60-11739cdfbc88/details",
+      "device_type" : "nutanix_storage_container",
+      "ip_address" : "",
+      "monitoring_enabled" : false,
+      "name" : "SelfServiceContainer",
+      "onboarded" : true,
+      "os" : "",
+      "platform_type" : "Nutanix",
+      "private_cloud_uuid" : "f83bed82-17e7-4b4f-99ba-acfdf02cd4fc",
+      "resource_label" : "Storage Container",
+      "resource_type" : "storage_container",
+      "status" : "-1",
+      "uuid" : "9b1ab956-ccd0-4182-9e60-11739cdfbc88"
+    },
+    {
+      "alert_count" : 0,
+      "alert_data" : [
+        [
+          "Critical",
+          0
+        ],
+        [
+          "Warning",
+          0
+        ],
+        [
+          "Information",
+          0
+        ]
+      ],
+      "configured" : true,
+      "details_url" : "/unitycloud/devices/vms/nutanix/511/zbx/nutanix-details",
+      "device_type" : "nutanix",
+      "ip_address" : "10.192.5.213",
+      "monitoring_enabled" : true,
+      "name" : "TestVM",
+      "onboarded" : true,
+      "os" : "",
+      "platform_type" : "Nutanix",
+      "private_cloud_uuid" : "f83bed82-17e7-4b4f-99ba-acfdf02cd4fc",
+      "resource_label" : "Virtual Machine",
+      "resource_type" : "vm",
+      "status" : "1",
+      "uuid" : "1b0e77a5-a4d0-48d1-b4bc-a098ba2deb8d"
+    },
+    {
+      "alert_count" : 0,
+      "alert_data" : [
+        [
+          "Critical",
+          0
+        ],
+        [
+          "Warning",
+          0
+        ],
+        [
+          "Information",
+          0
+        ]
+      ],
+      "configured" : true,
+      "details_url" : "/unitycloud/devices/vms/nutanix/512/zbx/nutanix-details",
+      "device_type" : "nutanix",
+      "ip_address" : "10.192.5.214",
+      "monitoring_enabled" : true,
+      "name" : "prism-central-vm",
+      "onboarded" : true,
+      "os" : "",
+      "platform_type" : "Nutanix",
+      "private_cloud_uuid" : "f83bed82-17e7-4b4f-99ba-acfdf02cd4fc",
+      "resource_label" : "Virtual Machine",
+      "resource_type" : "vm",
+      "status" : "1",
+      "uuid" : "378a52f6-1c50-4806-96b0-fc5681f9b2a8"
+    },
+    {
+      "alert_count" : 2,
+      "alert_data" : [
+        [
+          "Critical",
+          0
+        ],
+        [
+          "Warning",
+          2
+        ],
+        [
+          "Information",
+          0
+        ]
+      ],
+      "configured" : true,
+      "details_url" : "/unitycloud/devices/vms/nutanix/513/zbx/nutanix-details",
+      "device_type" : "nutanix",
+      "ip_address" : "10.192.5.215",
+      "monitoring_enabled" : true,
+      "name" : "prism-central",
+      "onboarded" : true,
+      "os" : "",
+      "platform_type" : "Nutanix",
+      "private_cloud_uuid" : "f83bed82-17e7-4b4f-99ba-acfdf02cd4fc",
+      "resource_label" : "Virtual Machine",
+      "resource_type" : "vm",
+      "status" : "0",
+      "uuid" : "47c4d01f-f79b-436d-a62a-bf1117cc0f6d"
+    },
+    {
+      "alert_count" : 0,
+      "alert_data" : [
+        [
+          "Critical",
+          0
+        ],
+        [
+          "Warning",
+          0
+        ],
+        [
+          "Information",
+          0
+        ]
+      ],
+      "configured" : false,
+      "details_url" : "/unitycloud/pccloud/f83bed82-17e7-4b4f-99ba-acfdf02cd4fc/disks/84f12752-5553-4bc9-9916-eae8a7056d4a/details",
+      "device_type" : "nutanix_disk",
+      "ip_address" : "",
+      "monitoring_enabled" : false,
+      "name" : "Disk 16",
+      "onboarded" : true,
+      "os" : "",
+      "platform_type" : "Nutanix",
+      "private_cloud_uuid" : "f83bed82-17e7-4b4f-99ba-acfdf02cd4fc",
+      "resource_label" : "Disk",
+      "resource_type" : "disk",
+      "status" : "-1",
+      "uuid" : "84f12752-5553-4bc9-9916-eae8a7056d4a"
+    },
+    {
+      "alert_count" : 0,
+      "alert_data" : [
+        [
+          "Critical",
+          0
+        ],
+        [
+          "Warning",
+          0
+        ],
+        [
+          "Information",
+          0
+        ]
+      ],
+      "configured" : false,
+      "details_url" : "/unitycloud/pccloud/f83bed82-17e7-4b4f-99ba-acfdf02cd4fc/disks/499ba0f4-b379-486f-9879-c684697208dc/details",
+      "device_type" : "nutanix_disk",
+      "ip_address" : "",
+      "monitoring_enabled" : false,
+      "name" : "Disk 17",
+      "onboarded" : true,
+      "os" : "",
+      "platform_type" : "Nutanix",
+      "private_cloud_uuid" : "f83bed82-17e7-4b4f-99ba-acfdf02cd4fc",
+      "resource_label" : "Disk",
+      "resource_type" : "disk",
+      "status" : "-1",
+      "uuid" : "499ba0f4-b379-486f-9879-c684697208dc"
+    }
+  ]
+}

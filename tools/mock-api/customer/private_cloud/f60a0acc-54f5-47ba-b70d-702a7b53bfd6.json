@@ -4,6 +4,18 @@
   "proxy": {},
   "name": "SDC-LAB -Nutanix",
   "uuid": "f60a0acc-54f5-47ba-b70d-702a7b53bfd6",
+  "remote_web_access": {
+    "supported": true,
+    "resource_type": "nutanix",
+    "resource_id": "0c7f1a52-6c0e-4b57-9a35-3f0f6a1f7c21",
+    "web_access_enabled": true,
+    "has_permission": true,
+    "collector_associated": false,
+    "collector_state": "unknown",
+    "collector_state_allows_session": false,
+    "can_create_session": false,
+    "message": "Nutanix private cloud is not assigned to a Collector."
+  },
   "platform_type": "Nutanix",
   "customer": {
     "url": "https://unity.unitedlayer.com/rest/fast/org/538/",

@@ -2,6 +2,8 @@
   {
     "name": "default-container-39150495798959",
     "uuid": "e92b21cc-bc29-4b6d-a6f9-403f1c3fab60",
+    "id": 41,
+    "monitoring": { "configured": true, "enabled": true },
     "replication_factor": 1,
     "node_uuid": null,
     "compression": false,
@@ -21,6 +23,8 @@
   {
     "name": "NutanixManagementShare",
     "uuid": "2313c063-59b8-4f87-85e9-1a6104751b66",
+    "id": 42,
+    "monitoring": { "configured": true, "enabled": false },
     "replication_factor": 1,
     "node_uuid": null,
     "compression": true,
@@ -40,6 +44,8 @@
   {
     "name": "SelfServiceContainer",
     "uuid": "9b1ab956-ccd0-4182-9e60-11739cdfbc88",
+    "id": 43,
+    "monitoring": { "configured": false, "enabled": false },
     "replication_factor": 1,
     "node_uuid": null,
     "compression": false,

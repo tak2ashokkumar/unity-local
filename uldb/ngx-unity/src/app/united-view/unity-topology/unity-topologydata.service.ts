@@ -41,6 +41,13 @@ export class UnityTopologydataService {
       case 'open_stack': return `/unitycloud/devices/vms/openstack/`;
       case 'g3_kvm': return `/unitycloud/devices/vms/g3kvm/`;
       case 'proxmox': return `/unitycloud/devices/vms/proxmox/`;
+      // The server sends the details page link for all Nutanix resources.
+      case 'nutanix':
+      case 'nutanix_cluster':
+      case 'nutanix_host':
+      case 'nutanix_storage_pool':
+      case 'nutanix_storage_container':
+      case 'nutanix_disk': return node.details_url || null;
       case 'vm':
       case 'virtual_machine': return `/unitycloud/devices/vms/custom/${node.uuid}/zbx/details`;
       case 'instance': return `/unitycloud/devices/vms/aws/`;

@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { DeviceMonitoringType } from 'src/app/shared/SharedEntityTypes/devices-monitoring.type';
 import { NutanixHostDetailsType } from 'src/app/shared/SharedEntityTypes/nutanix.type';
 import { PaginatedResult } from 'src/app/shared/SharedEntityTypes/paginated.type';
 import { SearchCriteria } from 'src/app/shared/table-functionality/search-criteria';
@@ -21,6 +22,7 @@ export class NutanixHostsService {
     let viewData: NutanixHostViewData[] = [];
     data.map(d => {
       let a = new NutanixHostViewData();
+      a.id = d.id;
       a.uuid = d.uuid;
       a.name = d.name;
       a.hostIp = d.host_ip;
@@ -38,6 +40,8 @@ export class NutanixHostsService {
       a.diskIops = d.disk_iops;
       a.diskIoBandwidth = d.disk_io_bandwidth;
       
+      a.monitoring = d.monitoring;
+      a.statsTooltipMessage = !d.monitoring?.configured ? 'Configure Monitoring' : !d.monitoring.enabled ? 'Enable monitoring' : 'Statistics';
       viewData.push(a);
     });
     return viewData;
@@ -45,6 +49,7 @@ export class NutanixHostsService {
 }
 export class NutanixHostViewData {
   constructor() { }
+  id: number;
   name: string;
   uuid: string;
   hostIp: string;
@@ -65,4 +70,6 @@ export class NutanixHostViewData {
   memoryCapacityBytes: string;
   totalStorageBytes: string;
   cpuCapacityHz: string;
+  monitoring: DeviceMonitoringType;
+  statsTooltipMessage: string;
 }

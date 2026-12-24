@@ -47,6 +47,10 @@ export class AppSearchService {
   }
 
   getMonitoringPath(device: GlobalSearchResultViewData) {
+    // Nutanix Hosts and Clusters open directly on the details link sent by the server.
+    if (device.type == 'nutanix_host' || device.type == 'nutanix_cluster') {
+      return;
+    }
     if (device.monitoring) {
       // Nutanix VM pages open by numeric id. Without the id, the Nutanix VM list is opened instead.
       if (device.type == 'nutanix') {
@@ -109,6 +113,8 @@ export class AppSearchService {
       case 'hyperv': return `/unitycloud/devices/vms/hyperv`;
       case 'proxmox': return `/unitycloud/devices/vms/proxmox/`;
       case 'nutanix': return `/unitycloud/devices/vms/nutanix`;
+      case 'nutanix_host':
+      case 'nutanix_cluster': return device.details_url;
       case 'g3_kvm': return `/unitycloud/devices/vms/g3kvm/`;
       case 'virtual_machine': return `/unitycloud/devices/vms/custom`;
       case 'aws_vm': return `/unitycloud/devices/vms/aws`;

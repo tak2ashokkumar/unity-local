@@ -82,6 +82,8 @@ export interface UnityViewNetworkTopologyNode {
     Memory?: string;
     unique_id?: string;
     icon?: string;
+    resource_label?: string;
+    details_url?: string;
 
     //custom added from ui
     fa_icon?: string;

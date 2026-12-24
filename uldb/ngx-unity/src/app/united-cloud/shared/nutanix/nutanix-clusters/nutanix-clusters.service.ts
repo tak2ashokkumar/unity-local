@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { DeviceMonitoringType } from 'src/app/shared/SharedEntityTypes/devices-monitoring.type';
 import { NutanixClusterType } from 'src/app/shared/SharedEntityTypes/nutanix.type';
 import { PaginatedResult } from 'src/app/shared/SharedEntityTypes/paginated.type';
 import { NUTANIX_CLUSTER } from 'src/app/shared/api-endpoint.const';
@@ -22,6 +23,7 @@ export class NutanixClustersService {
     let viewData: NutanixClusterViewData[] = [];
     data.map(d => {
       let a = new NutanixClusterViewData();
+      a.id = d.id;
       a.uuid = d.uuid;
       a.name = d.name;
       a.aosVersion = d.aos_version ? d.aos_version : 'NA';
@@ -37,6 +39,8 @@ export class NutanixClustersService {
       a.upgradeStatus = d.upgrade_status;
       a.clusterRunway = d.cluster_runway;
       a.inefficientVms = d.inefficient_vms;
+      a.monitoring = d.monitoring;
+      a.statsTooltipMessage = !d.monitoring?.configured ? 'Configure Monitoring' : !d.monitoring.enabled ? 'Enable monitoring' : 'Statistics';
       viewData.push(a);
     });
     return viewData;
@@ -45,6 +49,7 @@ export class NutanixClustersService {
 
 export class NutanixClusterViewData {
   constructor() { }
+  id: number;
   uuid: string;
   name: string;
   aosVersion: string;
@@ -60,4 +65,6 @@ export class NutanixClusterViewData {
   upgradeStatus: string;
   clusterRunway: string;
   inefficientVms: number;
+  monitoring: DeviceMonitoringType;
+  statsTooltipMessage: string;
 }

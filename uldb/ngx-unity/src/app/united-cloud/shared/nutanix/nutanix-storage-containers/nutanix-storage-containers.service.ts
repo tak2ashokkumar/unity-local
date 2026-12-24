@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { DeviceMonitoringType } from 'src/app/shared/SharedEntityTypes/devices-monitoring.type';
 import { NutanixStorageContainerType } from 'src/app/shared/SharedEntityTypes/nutanix.type';
 import { PaginatedResult } from 'src/app/shared/SharedEntityTypes/paginated.type';
 import { SearchCriteria } from 'src/app/shared/table-functionality/search-criteria';
@@ -21,6 +22,7 @@ export class NutanixStorageContainersService {
     let viewData: NutanixStorageContainersViewData[] = [];
     data.map(d => {
       let a = new NutanixStorageContainersViewData();
+      a.id = d.id;
       a.uuid = d.uuid;
       a.name = d.name;
       a.replicationFactor = d.replication_factor;
@@ -38,6 +40,8 @@ export class NutanixStorageContainersService {
       // a.status = d.status == 'Enabled' ? true : false;
       // a.statusIcon = a.status ? 'fa-toggle-on' : 'fa-toggle-off';
       // a.statusTooltip = a.status ? 'Enable' : 'Disable';
+      a.monitoring = d.monitoring;
+      a.statsTooltipMessage = !d.monitoring?.configured ? 'Configure Monitoring' : !d.monitoring.enabled ? 'Enable monitoring' : 'Statistics';
       viewData.push(a);
     });
     return viewData;
@@ -46,6 +50,7 @@ export class NutanixStorageContainersService {
 
 export class NutanixStorageContainersViewData {
   constructor(){}
+  id: number;
   name: string;
   uuid: string;
   replicationFactor: number;
@@ -62,4 +67,6 @@ export class NutanixStorageContainersViewData {
   controllerLatency: string;
   freeSpaceBytes: string;
   usedSpaceBytes: string;
+  monitoring: DeviceMonitoringType;
+  statsTooltipMessage: string;
 }

@@ -2,7 +2,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router, ParamMap } from '@angular/router';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { finalize, takeUntil } from 'rxjs/operators';
+import { AppLevelService } from 'src/app/app-level.service';
 import { PrivateCloudType } from 'src/app/shared/SharedEntityTypes/private-cloud.type';
 import { AppNotificationService } from 'src/app/shared/app-notification/app-notification.service';
 import { Notification } from 'src/app/shared/app-notification/notification.type';
@@ -12,6 +13,7 @@ import { StorageService } from 'src/app/shared/app-storage/storage.service';
 import { FaIconMapping, PlatFormMapping, AppUtilityService, DeviceMapping } from 'src/app/shared/app-utility/app-utility.service';
 import { TICKET_SUBJECT, SUMMARY_TICKET_METADATA } from 'src/app/shared/create-ticket.const';
 import { PcCrudService } from 'src/app/app-shared-crud/pc-crud/pc-crud.service';
+import { RemoteAccessService } from 'src/app/shared/remote-access/remote-access.service';
 import { SharedCreateTicketService } from 'src/app/shared/shared-create-ticket/shared-create-ticket.service';
 import { environment } from 'src/environments/environment';
 import { NutanixDataStore } from '../entities/nutanix.type';
@@ -41,6 +43,7 @@ export class NutanixComponent implements OnInit, OnDestroy {
   statsPercent: UsageStatsPercent = { vcpuPercent: 0, ramPercent: 0, storageDiskPercent: 0 };
   isNutanix: boolean = false;
   nutanixDatastores: NutanixDataStore[] = [];
+  remoteWebLaunching: boolean = false;
 
   constructor(private svc: NutanixService,
     private crudSvc: PcCrudService,
@@ -50,7 +53,9 @@ export class NutanixComponent implements OnInit, OnDestroy {
     private spinnerService: AppSpinnerService,
     private storageSvc: StorageService,
     private ticketSvc: SharedCreateTicketService,
-    private notificationSvc: AppNotificationService,) {
+    private notificationSvc: AppNotificationService,
+    private appSvc: AppLevelService,
+    private remoteAccessSvc: RemoteAccessService) {
     this.route.parent.paramMap.pipe(takeUntil(this.ngUnsubscribe)).subscribe((params: ParamMap) => {
       this.pcId = params.get('pcId');
     });
@@ -75,6 +80,7 @@ export class NutanixComponent implements OnInit, OnDestroy {
     this.svc.getPrivateCloud(this.pcId).pipe(takeUntil(this.ngUnsubscribe)).subscribe((data: PrivateCloudType) => {
       this.privateCloud = data;
       this.platformType = this.utilSvc.getCloudTypeByPlatformType(this.privateCloud.platform_type);
+      this.view = this.svc.getActionIconViewData(this.privateCloud, this.platformType);
       this.summaryData = this.svc.getSummaryComponentViewData(this.privateCloud);
       this.getUsageData();
       this.pollForUsageDataUpdate();
@@ -150,5 +156,57 @@ export class NutanixComponent implements OnInit, OnDestroy {
     } else {
       this.router.navigate(['zbx', 'configure'], { relativeTo: this.route });
     }
+  }
+
+  webAccessNewTab(view: IconViewData) {
+    if (!view?.isNewTabEnabled || this.remoteWebLaunching) {
+      return;
+    }
+    const resourceId = view.remoteWebAccess?.resource_id;
+    if (!resourceId) {
+      this.notificationSvc.error(new Notification('Unable to open Nutanix web console. Resource identifier is missing.'));
+      return;
+    }
+    const viewerWindow = this.openIsolatedViewerTab();
+    if (!viewerWindow) {
+      this.notificationSvc.error(new Notification('Popup blocked. Allow popups for UnityOne and try opening the web console again.'));
+      return;
+    }
+
+    this.remoteWebLaunching = true;
+    const resourceType = view.remoteWebAccess?.resource_type || 'nutanix';
+    this.remoteAccessSvc.createWebLaunch(resourceId, resourceType)
+      .pipe(
+        takeUntil(this.ngUnsubscribe),
+        finalize(() => this.remoteWebLaunching = false)
+      )
+      .subscribe(launch => {
+        if (!launch.viewerUrl) {
+          viewerWindow.close();
+          this.notificationSvc.error(new Notification('Remote web viewer URL was not returned by UnityOne.'));
+          return;
+        }
+        this.appSvc.updateActivityLog(view.deviceType, view.vmId);
+        viewerWindow.location.replace(launch.viewerUrl);
+      }, err => {
+        viewerWindow.close();
+        this.notificationSvc.error(new Notification(this.remoteWebErrorMessage(err)));
+      });
+  }
+
+  private openIsolatedViewerTab(): Window | null {
+    const viewerWindow = window.open('about:blank', '_blank');
+    if (viewerWindow) {
+      viewerWindow.opener = null;
+      try {
+        viewerWindow.document.title = 'Opening UnityOne Remote Web Viewer';
+        viewerWindow.document.body.innerHTML = '<div style="font-family:Arial,sans-serif;padding:24px;">Opening UnityOne Remote Web Viewer...</div>';
+      } catch (e) { }
+    }
+    return viewerWindow;
+  }
+
+  private remoteWebErrorMessage(err: any): string {
+    return err?.error?.error || err?.error?.detail || err?.message || 'Unable to create remote web session. Please try again or contact support.';
   }
 }

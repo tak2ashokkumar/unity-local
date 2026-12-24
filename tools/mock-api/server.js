@@ -262,6 +262,9 @@ require("./utils/publicCloudResources")(app);
 // Curated Collection detail: in-memory GET / PATCH so the dashboard order persists (see utils/collections.js).
 require("./utils/collections")(app);
 
+// Unity View topology, Private Cloud view (see utils/unityTopology.js).
+require("./utils/unityTopology")(app);
+
 app.get("/task/:id/", (req, res) => {
   res.json(getTask(req.params.id));
 });

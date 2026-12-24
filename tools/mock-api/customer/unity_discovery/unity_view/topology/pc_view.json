@@ -1,0 +1,25 @@
+{
+  "links" : [
+    {
+      "source_uuid" : "93d513c5-01db-4ebb-b403-531e82cac146",
+      "target_uuid" : "f83bed82-17e7-4b4f-99ba-acfdf02cd4fc"
+    }
+  ],
+  "nodes" : [
+    {
+      "device_type" : "organization",
+      "name" : "Tenant A01",
+      "status" : "-1",
+      "uuid" : "93d513c5-01db-4ebb-b403-531e82cac146"
+    },
+    {
+      "datacenter" : "DC1",
+      "device_type" : "private_cloud",
+      "ip_address" : "",
+      "name" : "Nutanix",
+      "platform_type" : "Nutanix",
+      "status" : "1",
+      "uuid" : "f83bed82-17e7-4b4f-99ba-acfdf02cd4fc"
+    }
+  ]
+}

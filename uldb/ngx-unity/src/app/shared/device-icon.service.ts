@@ -34,6 +34,11 @@ export class DeviceIconService {
       case DeviceMapping.CUSTOM_VIRTUAL_MACHINE:
       case DeviceMapping.VIRTUAL_MACHINE: return FaIconMapping.VIRTUAL_MACHINE;
       case DeviceMapping.SDWAN_DEVICES: return FaIconMapping.SDWAN;
+      case DeviceMapping.NUTANIX_CLUSTER: return FaIconMapping.CLUSTER;
+      case DeviceMapping.NUTANIX_HOST: return FaIconMapping.HOST;
+      case DeviceMapping.NUTANIX_STORAGE_POOL: return FaIconMapping.STORAGE_POOLS;
+      case DeviceMapping.NUTANIX_STORAGE_CONTAINER: return FaIconMapping.STORAGE_CONTAINERS;
+      case DeviceMapping.NUTANIX_DISK: return FaIconMapping.DISK;
       default: return FaIconMapping.DEFAULT;
     }
   }
@@ -60,6 +65,11 @@ export class DeviceIconService {
       case DeviceMapping.G3_KVM:
       case DeviceMapping.CUSTOM_VIRTUAL_MACHINE:
       case DeviceMapping.VIRTUAL_MACHINE: return VM_SVG_ICON(nodeColors, badgeColors);
+      case DeviceMapping.NUTANIX_CLUSTER: return CLUSTER_SVG_ICON(nodeColors, badgeColors);
+      case DeviceMapping.NUTANIX_HOST: return HYPERVISOR_SVG_ICON(nodeColors, badgeColors);
+      case DeviceMapping.NUTANIX_STORAGE_POOL: return DATABASE_SVG_ICON(nodeColors, badgeColors);
+      case DeviceMapping.NUTANIX_STORAGE_CONTAINER: return CABINET_SVG_ICON(nodeColors, badgeColors);
+      case DeviceMapping.NUTANIX_DISK: return STORAGE_SVG_ICON(nodeColors, badgeColors);
       case DeviceMapping.APPLICATION_HOST: return APPLICATION_HOST_ICON(nodeColors, badgeColors);
       case DeviceMapping.APPLICATION: return APPLICATION_SVG_ICON(nodeColors, badgeColors);
       case DeviceMapping.APPLICATION_SERVICE: return APPLICATION_SERVICE_SVG_ICON(nodeColors, badgeColors);
@@ -207,6 +217,13 @@ ${ALERT_BADGE(badgeColors)}
 export const HYPERVISOR_SVG_ICON = (nodeColors: UnityAttributeColors, badgeColors: UnityAttributeColors) => `<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
 <circle cx="17.5" cy="17.5" r="17" fill="${nodeColors.BG}" stroke="${nodeColors.BORDER}"/>
 <path fill="${nodeColors.ICON}" d="M24.0625 19.271H10.9375C10.4213 19.271 10 19.6923 10 20.2085V23.9585C10 24.4748 10.4213 24.896 10.9375 24.896H24.0625C24.5787 24.896 25 24.4748 25 23.9585V20.2085C25 19.6929 24.5781 19.271 24.0625 19.271ZM20.3125 22.7867C19.9243 22.7867 19.6094 22.4717 19.6094 22.0835C19.6094 21.6954 19.9243 21.3804 20.3125 21.3804C20.7007 21.3804 21.0156 21.6954 21.0156 22.0835C21.0156 22.4717 20.7021 22.7867 20.3125 22.7867ZM22.1875 22.7867C21.7993 22.7867 21.4844 22.4717 21.4844 22.0835C21.4844 21.6954 21.7993 21.3804 22.1875 21.3804C22.5757 21.3804 22.8906 21.6954 22.8906 22.0835C22.8906 22.4717 22.5771 22.7867 22.1875 22.7867ZM24.0625 11.771H10.9375C10.4213 11.771 10 12.1923 10 12.7085V16.4585C10 16.9747 10.4213 17.396 10.9375 17.396H24.0625C24.5787 17.396 25 16.9747 25 16.4585V12.7085C25 12.1923 24.5781 11.771 24.0625 11.771ZM20.3125 15.2866C19.9243 15.2866 19.6094 14.9717 19.6094 14.5835C19.6094 14.1953 19.9258 13.8804 20.3125 13.8804C20.6992 13.8804 21.0156 14.1968 21.0156 14.5835C21.0156 14.9702 20.7021 15.2866 20.3125 15.2866ZM22.1875 15.2866C21.7993 15.2866 21.4844 14.9717 21.4844 14.5835C21.4844 14.1953 21.8008 13.8804 22.1875 13.8804C22.5742 13.8804 22.8906 14.1968 22.8906 14.5835C22.8906 14.9702 22.5771 15.2866 22.1875 15.2866Z"/>
+${ALERT_BADGE(badgeColors)}
+</svg>`;
+
+export const CLUSTER_SVG_ICON = (nodeColors: UnityAttributeColors, badgeColors: UnityAttributeColors) => `<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle cx="17.5" cy="17.5" r="17" fill="${nodeColors.BG}" stroke="${nodeColors.BORDER}"/>
+<path stroke="${nodeColors.ICON}" stroke-width="1.5" d="M17.5 14V18M12 21V18H23V21"/>
+<path fill="${nodeColors.ICON}" d="M14.5 9H20.5V14H14.5V9ZM9 21H15V26H9V21ZM20 21H26V26H20V21Z"/>
 ${ALERT_BADGE(badgeColors)}
 </svg>`;
 

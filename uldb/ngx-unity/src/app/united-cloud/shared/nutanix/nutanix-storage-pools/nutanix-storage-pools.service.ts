@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { DeviceMonitoringType } from 'src/app/shared/SharedEntityTypes/devices-monitoring.type';
 import { NutanixStoragePoolType } from 'src/app/shared/SharedEntityTypes/nutanix.type';
 import { PaginatedResult } from 'src/app/shared/SharedEntityTypes/paginated.type';
 import { SearchCriteria } from 'src/app/shared/table-functionality/search-criteria';
@@ -21,6 +22,7 @@ export class NutanixStoragePoolsService {
     let viewData: NutanixStoragePoolViewData[] = [];
     data.map(d => {
       let a = new NutanixStoragePoolViewData();
+      a.id = d.id;
       a.uuid = d.uuid;
       a.name = d.name;
       a.disks = d.disks;
@@ -31,6 +33,8 @@ export class NutanixStoragePoolsService {
       a.controllerIOPS = d.controller_iops;
       a.controllerBW = d.controller_bw;
       a.controllerLatency = d.controller_latency
+      a.monitoring = d.monitoring;
+      a.statsTooltipMessage = !d.monitoring?.configured ? 'Configure Monitoring' : !d.monitoring.enabled ? 'Enable monitoring' : 'Statistics';
       viewData.push(a);
     });
     return viewData;
@@ -39,6 +43,7 @@ export class NutanixStoragePoolsService {
 
 export class NutanixStoragePoolViewData {
   constructor(){}
+  id: number;
   uuid: string;
   name: string;
   disks: number;
@@ -49,4 +54,6 @@ export class NutanixStoragePoolViewData {
   controllerBW: string;
   controllerLatency: string;
   freeStoragePct: string;
+  monitoring: DeviceMonitoringType;
+  statsTooltipMessage: string;
 }
