@@ -151,6 +151,13 @@ export class GlobalSearchComponent implements OnInit, OnDestroy {
         this.router.navigate([`${view.url}${url}`]);
       });
     } else {
+      if (view.deviceMapping == DeviceMapping.NUTANIX_HOST || view.deviceMapping == DeviceMapping.NUTANIX_CLUSTER) {
+        if (!view.url) {
+          this.notification.error(new Notification('Details page is not available for the selected device.'));
+          return;
+        }
+        this.storageService.put('device', { name: view.deviceName, deviceType: view.deviceMapping, configured: view.monitoring?.configured }, StorageType.SESSIONSTORAGE);
+      }
       this.router.navigate([view.url]);
     }
   }

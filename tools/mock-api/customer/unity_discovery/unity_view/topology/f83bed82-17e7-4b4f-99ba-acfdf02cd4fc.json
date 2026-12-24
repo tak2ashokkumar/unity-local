@@ -2,6 +2,11 @@
   "links" : [
     {
       "relationship" : "contains",
+      "source_uuid" : "1b0e77a5-a4d0-48d1-b4bc-a098ba2deb8d",
+      "target_uuid" : "7c1d5a0e-3b62-4f0e-9d3b-52a6c1f0b801"
+    },
+    {
+      "relationship" : "contains",
       "source_uuid" : "f83bed82-17e7-4b4f-99ba-acfdf02cd4fc",
       "target_uuid" : "00060fb7-099d-052c-4c21-588a5ae9acb7"
     },
@@ -416,6 +421,37 @@
       "resource_type" : "disk",
       "status" : "-1",
       "uuid" : "499ba0f4-b379-486f-9879-c684697208dc"
+    },
+    {
+      "alert_count" : 0,
+      "alert_data" : [
+        [
+          "Critical",
+          0
+        ],
+        [
+          "Warning",
+          0
+        ],
+        [
+          "Information",
+          0
+        ]
+      ],
+      "configured" : false,
+      "details_url" : "/unitycloud/pccloud/f83bed82-17e7-4b4f-99ba-acfdf02cd4fc/virtualdisks/7c1d5a0e-3b62-4f0e-9d3b-52a6c1f0b801/details",
+      "device_type" : "nutanix_virtual_disk",
+      "ip_address" : "",
+      "monitoring_enabled" : false,
+      "name" : "TestVM/scsi.0",
+      "onboarded" : true,
+      "os" : "",
+      "platform_type" : "Nutanix",
+      "private_cloud_uuid" : "f83bed82-17e7-4b4f-99ba-acfdf02cd4fc",
+      "resource_label" : "Virtual Disk",
+      "resource_type" : "virtual_disk",
+      "status" : "-1",
+      "uuid" : "7c1d5a0e-3b62-4f0e-9d3b-52a6c1f0b801"
     }
   ]
 }

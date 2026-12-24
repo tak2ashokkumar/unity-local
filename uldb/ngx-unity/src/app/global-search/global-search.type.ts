@@ -10,6 +10,7 @@ export interface GlobalAdvancedSearchResult {
     tags: string[];
     dc_uuid: string;
     account_uuid: string;
+    details_url?: string;
 }
 export interface GlobalAdvancedSearchResultMonitoring {
     configured: boolean;

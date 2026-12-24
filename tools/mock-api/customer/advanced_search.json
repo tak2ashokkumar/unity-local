@@ -1,0 +1,56 @@
+[
+  {
+    "ctype_id" : 401,
+    "dc_uuid" : null,
+    "device_type" : "nutanix",
+    "id" : 501,
+    "monitoring" : {
+      "configured" : true,
+      "enabled" : true,
+      "observium" : false,
+      "zabbix" : true
+    },
+    "name" : "sdxdcwinjspranesh",
+    "tags" : [],
+    "ip_address" : "10.192.5.216",
+    "os" : "",
+    "private_cloud" : [],
+    "uuid" : "27ed79f3-e9dd-469c-963a-38d691ae9b67"
+  },
+  {
+    "ctype_id" : 402,
+    "dc_uuid" : null,
+    "details_url" : "/unitycloud/pccloud/f83bed82-17e7-4b4f-99ba-acfdf02cd4fc/hosts/e5babff0-40b7-4639-a7fb-a9395d2c9740/details",
+    "device_type" : "nutanix_host",
+    "monitoring" : {
+      "configured" : false,
+      "enabled" : false,
+      "observium" : false,
+      "zabbix" : false
+    },
+    "name" : "NTNX-83323128-A",
+    "tags" : [],
+    "ip_address" : "",
+    "os" : "",
+    "private_cloud" : [],
+    "uuid" : "e5babff0-40b7-4639-a7fb-a9395d2c9740"
+  },
+  {
+    "ctype_id" : 403,
+    "dc_uuid" : null,
+    "details_url" : "/unitycloud/pccloud/f83bed82-17e7-4b4f-99ba-acfdf02cd4fc/clusters/00060fb7-099d-052c-4c21-588a5ae9acb7/details",
+    "device_type" : "nutanix_cluster",
+    "monitoring" : {
+      "configured" : false,
+      "enabled" : false,
+      "observium" : false,
+      "zabbix" : false
+    },
+    "name" : "UL-Nutanix-Test",
+    "tags" : [],
+    "ip_address" : "",
+    "os" : "",
+    "private_cloud" : [],
+    "uuid" : "00060fb7-099d-052c-4c21-588a5ae9acb7"
+  }
+]

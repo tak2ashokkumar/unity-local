@@ -142,6 +142,7 @@ export class AppUtilityService {
       case 'nutanix_storage_pool': return DeviceMapping.NUTANIX_STORAGE_POOL;
       case 'nutanix_storage_container': return DeviceMapping.NUTANIX_STORAGE_CONTAINER;
       case 'nutanix_disk': return DeviceMapping.NUTANIX_DISK;
+      case 'nutanix_virtual_disk': return DeviceMapping.NUTANIX_VIRTUAL_DISK;
       case 'vergeio': return DeviceMapping.VERGEIO_VIRTUAL_MACHINE;
       case 'sdwan': return DeviceMapping.SDWAN_ACCOUNTS;
       case 'sdwan_device': return DeviceMapping.SDWAN_DEVICES;
@@ -726,6 +727,7 @@ export enum DeviceMapping {
   NUTANIX_STORAGE_POOL = 'Nutanix Storage Pool',
   NUTANIX_STORAGE_CONTAINER = 'Nutanix Storage Container',
   NUTANIX_DISK = 'Nutanix Disk',
+  NUTANIX_VIRTUAL_DISK = 'Nutanix Virtual Disk',
   VERGEIO_ACCOUNT = 'VergeIO',
   VERGEIO_VIRTUAL_MACHINE = 'VergeIO VM',
   VERGEIO_CLUSTER = 'VergeIO Cluster',

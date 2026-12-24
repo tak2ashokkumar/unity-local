@@ -47,7 +47,8 @@ export class UnityTopologydataService {
       case 'nutanix_host':
       case 'nutanix_storage_pool':
       case 'nutanix_storage_container':
-      case 'nutanix_disk': return node.details_url || null;
+      case 'nutanix_disk':
+      case 'nutanix_virtual_disk': return node.details_url || null;
       case 'vm':
       case 'virtual_machine': return `/unitycloud/devices/vms/custom/${node.uuid}/zbx/details`;
       case 'instance': return `/unitycloud/devices/vms/aws/`;

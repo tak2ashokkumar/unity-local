@@ -1,0 +1,24 @@
+[
+  {
+    "id": 61,
+    "name": "TestVM/scsi.0",
+    "uuid": "7c1d5a0e-3b62-4f0e-9d3b-52a6c1f0b801",
+    "vm_uuid": "1b0e77a5-a4d0-48d1-b4bc-a098ba2deb8d",
+    "flash_mode": false,
+    "total_capacity": "40.0 GB",
+    "read_iops": 0,
+    "read_latency": "0.00 ms",
+    "write_iops": 1,
+    "write_latency": "1.20 ms",
+    "read_bw": "0 kBps",
+    "write_bw": "12 kBps",
+    "read_source_ssd": "0 kBps",
+    "random_io": "100 %",
+    "total_iops": 1,
+    "read_source_cache": "0 kBps",
+    "read_source_hdd": "0 kBps",
+    "read_working_set_size": "0 GB",
+    "write_working_set_size": "0.1 GB",
+    "union_working_set_size": "0.1 GB"
+  }
+]

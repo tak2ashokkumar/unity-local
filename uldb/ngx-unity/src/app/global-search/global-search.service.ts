@@ -56,6 +56,10 @@ export class GlobalSearchService {
   }
 
   getMonitoringPath(device: GlobalAdvancedSearchViewData) {
+    // Nutanix Hosts and Clusters open directly on the details link sent by the server.
+    if (device.deviceType == 'nutanix_host' || device.deviceType == 'nutanix_cluster') {
+      return;
+    }
     if (device.monitoring) {
       // Nutanix VM pages open by numeric id. Without the id, the Nutanix VM list is opened instead.
       if (device.deviceType == 'nutanix') {
@@ -120,6 +124,8 @@ export class GlobalSearchService {
       case 'hyperv': return `/unitycloud/devices/vms/hyperv`;
       case 'proxmox': return `/unitycloud/devices/vms/proxmox/`;
       case 'nutanix': return `/unitycloud/devices/vms/nutanix`;
+      case 'nutanix_host':
+      case 'nutanix_cluster': return device.details_url;
       case 'g3_kvm': return `/unitycloud/devices/vms/g3kvm/`;
       case 'virtual_machine': return `/unitycloud/devices/vms/custom`;
       case 'aws_vm': return `/unitycloud/devices/vms/aws`;
@@ -286,6 +292,16 @@ export const deviceTypes: SharedDOMObjectType[] = [
     name: "nutanix",
     displayName: "Nutanix Virtual Machine",
     mapping: DeviceMapping.NUTANIX_VIRTUAL_MACHINE
+  },
+  {
+    name: "nutanix_host",
+    displayName: "Nutanix Host",
+    mapping: DeviceMapping.NUTANIX_HOST
+  },
+  {
+    name: "nutanix_cluster",
+    displayName: "Nutanix Cluster",
+    mapping: DeviceMapping.NUTANIX_CLUSTER
   },
   {
     name: "g3_kvm",

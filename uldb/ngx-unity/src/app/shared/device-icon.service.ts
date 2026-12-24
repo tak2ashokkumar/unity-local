@@ -38,7 +38,8 @@ export class DeviceIconService {
       case DeviceMapping.NUTANIX_HOST: return FaIconMapping.HOST;
       case DeviceMapping.NUTANIX_STORAGE_POOL: return FaIconMapping.STORAGE_POOLS;
       case DeviceMapping.NUTANIX_STORAGE_CONTAINER: return FaIconMapping.STORAGE_CONTAINERS;
-      case DeviceMapping.NUTANIX_DISK: return FaIconMapping.DISK;
+      case DeviceMapping.NUTANIX_DISK:
+      case DeviceMapping.NUTANIX_VIRTUAL_DISK: return FaIconMapping.DISK;
       default: return FaIconMapping.DEFAULT;
     }
   }
@@ -69,7 +70,8 @@ export class DeviceIconService {
       case DeviceMapping.NUTANIX_HOST: return HYPERVISOR_SVG_ICON(nodeColors, badgeColors);
       case DeviceMapping.NUTANIX_STORAGE_POOL: return DATABASE_SVG_ICON(nodeColors, badgeColors);
       case DeviceMapping.NUTANIX_STORAGE_CONTAINER: return CABINET_SVG_ICON(nodeColors, badgeColors);
-      case DeviceMapping.NUTANIX_DISK: return STORAGE_SVG_ICON(nodeColors, badgeColors);
+      case DeviceMapping.NUTANIX_DISK:
+      case DeviceMapping.NUTANIX_VIRTUAL_DISK: return STORAGE_SVG_ICON(nodeColors, badgeColors);
       case DeviceMapping.APPLICATION_HOST: return APPLICATION_HOST_ICON(nodeColors, badgeColors);
       case DeviceMapping.APPLICATION: return APPLICATION_SVG_ICON(nodeColors, badgeColors);
       case DeviceMapping.APPLICATION_SERVICE: return APPLICATION_SERVICE_SVG_ICON(nodeColors, badgeColors);
